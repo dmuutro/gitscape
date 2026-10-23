@@ -3,6 +3,8 @@
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
 import { useEffect, useState } from "react";
+import WebGL from "three/examples/jsm/capabilities/WebGL.js";
+import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
@@ -16,6 +18,8 @@ import { CameraRig } from "./CameraRig";
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layout, setLayout] = useState<CityLayout>();
+    const [supported] = useState(() => WebGL.isWebGL2Available());
+    const [contextLost, setContextLost] = useState(false);
 
     useEffect(() => {
         const worker = new Worker(
@@ -32,33 +36,62 @@ export default function CityScene({ data }: { data: CityData }) {
     const width = maxX - minX;
     const depth = maxZ - minZ;
     const radius = Math.hypot(width, depth) / 2;
+    const fallback = !supported || contextLost;
 
     return (
         <>
-            <Canvas camera={{ position: [radius, radius, radius], fov: 45 }}>
-                <color attach="background" args={[sceneColors.skyTop]} />
-                <hemisphereLight
-                    args={[sceneColors.hemiSky, sceneColors.hemiGround, 1.5]}
-                />
-                <directionalLight
-                    color={sceneColors.sun}
-                    position={[1, 2, 1]}
-                />
-                <mesh rotation-x={-Math.PI / 2}>
-                    <planeGeometry
+            {supported && (
+                <Canvas
+                    camera={{ position: [radius, radius, radius], fov: 45 }}
+                    className={fallback ? "invisible" : undefined}
+                    onCreated={({ gl }) => {
+                        // three.js restores a lost context by itself; only the
+                        // fallback needs toggling.
+                        gl.domElement.addEventListener("webglcontextlost", () =>
+                            setContextLost(true),
+                        );
+                        gl.domElement.addEventListener(
+                            "webglcontextrestored",
+                            () => setContextLost(false),
+                        );
+                    }}
+                >
+                    <color attach="background" args={[sceneColors.skyTop]} />
+                    <hemisphereLight
                         args={[
-                            width + GROUND_MARGIN * 2,
-                            depth + GROUND_MARGIN * 2,
+                            sceneColors.hemiSky,
+                            sceneColors.hemiGround,
+                            1.5,
                         ]}
                     />
-                    <meshStandardMaterial color={sceneColors.islandTop} />
-                </mesh>
-                <Buildings matrices={layout.matrices} />
-                <CameraRig radius={radius} />
-                <ArrowNavigation matrices={layout.matrices} />
-            </Canvas>
-            <Tooltip repos={data.repos} />
-            <RepoList repos={data.repos} />
+                    <directionalLight
+                        color={sceneColors.sun}
+                        position={[1, 2, 1]}
+                    />
+                    <mesh rotation-x={-Math.PI / 2}>
+                        <planeGeometry
+                            args={[
+                                width + GROUND_MARGIN * 2,
+                                depth + GROUND_MARGIN * 2,
+                            ]}
+                        />
+                        <meshStandardMaterial color={sceneColors.islandTop} />
+                    </mesh>
+                    <Buildings matrices={layout.matrices} />
+                    <CameraRig radius={radius} />
+                    {!fallback && (
+                        <ArrowNavigation matrices={layout.matrices} />
+                    )}
+                </Canvas>
+            )}
+            {fallback ? (
+                <CityFallback data={data} layout={layout} />
+            ) : (
+                <>
+                    <Tooltip repos={data.repos} />
+                    <RepoList repos={data.repos} />
+                </>
+            )}
             <KeyboardShortcuts count={data.repos.length} />
             <RepoPanel data={data} />
         </>

@@ -45,6 +45,7 @@ src/
     types.ts                  CityData, CityLayout
     utils.ts                  shared helpers (formatting)
   constants/                  tuning values, one file per area (scene, ui, layout)
+  hooks/                      React hooks shared by scene and UI
   themes/                     one file per theme + registry
   workers/layout.worker.ts
   shaders/                    *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
