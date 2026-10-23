@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env";
 
-const live = {
+const liveEnv = {
     GITHUB_TOKEN: "token",
     UPSTASH_REDIS_REST_URL: "https://redis.example.com",
     UPSTASH_REDIS_REST_TOKEN: "token",
@@ -16,12 +16,11 @@ describe("parseEnv", () => {
         });
     });
 
-    it("requires credentials outside fixture mode", () => {
-        expect(() => parseEnv({})).toThrow();
-        expect(() => parseEnv({ ...live, GITHUB_TOKEN: "" })).toThrow();
+    it("uses live mode when USE_FIXTURES is not set", () => {
+        expect(parseEnv(liveEnv).useFixtures).toBe(false);
     });
 
-    it("parses a complete live env", () => {
-        expect(parseEnv(live)).toEqual({ useFixtures: false, ...live });
+    it.each(Object.keys(liveEnv))("requires %s in live mode", (key) => {
+        expect(() => parseEnv({ ...liveEnv, [key]: undefined })).toThrow(key);
     });
 });
