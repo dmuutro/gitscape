@@ -11,6 +11,7 @@
         "check:fix": "biome check --write",
         "typecheck": "next typegen && tsc --noEmit",
         "test": "vitest run",
+        "e2e": "playwright test",
         "prepare": "lefthook install",
         "check:colors": "node scripts/check-colors.ts"
     },
@@ -31,6 +32,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "^2.6.2",
+        "@playwright/test": "^1.64.1",
         "@tailwindcss/postcss": "^4.3.3",
         "@types/node": "^24.19.2",
         "@types/react": "^19",

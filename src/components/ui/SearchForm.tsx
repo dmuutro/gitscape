@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { USERNAME_PATTERN } from "@/constants/github";
 import { EDITABLE } from "@/constants/ui";
-import { usernameSchema } from "@/lib/schema";
 import { isWithin } from "@/lib/utils";
 
 export function SearchForm() {
@@ -26,12 +26,12 @@ export function SearchForm() {
 
     const onSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const username = usernameSchema.safeParse(input.current?.value);
-        if (!username.success) {
+        const username = input.current?.value.trim() ?? "";
+        if (!USERNAME_PATTERN.test(username)) {
             setInvalid(true);
             return;
         }
-        router.push(`/u/${username.data}`);
+        router.push(`/u/${username}`);
     };
 
     return (
