@@ -12,11 +12,7 @@ const liveSchema = z.object({
     NEXT_PUBLIC_SITE_URL: z.url(),
 });
 
-export function parseEnv(source: Record<string, string | undefined>) {
-    if (source.USE_FIXTURES === "1") {
-        return { useFixtures: true as const, ...fixtureSchema.parse(source) };
-    }
-    return { useFixtures: false as const, ...liveSchema.parse(source) };
-}
-
-export const env = parseEnv(process.env);
+export const env =
+    process.env.USE_FIXTURES === "1"
+        ? { useFixtures: true as const, ...fixtureSchema.parse(process.env) }
+        : { useFixtures: false as const, ...liveSchema.parse(process.env) };
