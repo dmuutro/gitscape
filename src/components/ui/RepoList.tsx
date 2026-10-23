@@ -1,12 +1,10 @@
 import { useEffect } from "react";
+import { INTERACTIVE } from "@/constants/ui";
 import type { CityData } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
 const optionId = (index: number) => `repo-option-${index}`;
-
-// Keys on these keep their own meaning (typing, pressing a button, a link).
-const OWN_KEYS = "a, button, input, textarea, select, [contenteditable]";
 
 export function RepoList({ repos }: { repos: CityData["repos"] }) {
     const focused = useSelection((state) => state.focused);
@@ -17,7 +15,7 @@ export function RepoList({ repos }: { repos: CityData["repos"] }) {
         const onKeyDown = (event: KeyboardEvent) => {
             if (
                 event.target instanceof Element &&
-                event.target.closest(OWN_KEYS) &&
+                event.target.closest(INTERACTIVE) &&
                 event.key !== "Escape"
             ) {
                 return;

@@ -32,3 +32,9 @@ export const cityDataSchema = z.object({
     // Reference date for all time-based values.
     fetchedAt: z.iso.datetime(),
 });
+
+// GitHub logins: up to 39 letters, digits or single hyphens, not at either end.
+export const usernameSchema = z
+    .string()
+    .trim()
+    .regex(/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i);

@@ -66,6 +66,7 @@ scripts/                      repo tooling (e.g. the color-literal check)
 - Constants (speeds, margins, tints and other tuning values) live in `constants/`, one file per area, never in components.
 - Types go in `types.ts` and helpers in `utils.ts`, kept apart from the code that uses them; shared ones live in `lib/`.
 - Component props stay inline.
+- shadcn components are added with the shadcn CLI into `components/ui/` (lowercase files, e.g. `button.tsx`) and may be edited there. Their color tokens are mapped onto the theme in `globals.css`.
 
 ## Config
 

@@ -1,4 +1,5 @@
 import { CityScene } from "@/components/scene";
+import { SearchForm } from "@/components/ui/SearchForm";
 import { demoCity } from "@/lib/demo";
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
                     Type a GitHub username and fly into a 3D city built from
                     their repos.
                 </p>
+                <SearchForm />
             </div>
         </main>
     );
