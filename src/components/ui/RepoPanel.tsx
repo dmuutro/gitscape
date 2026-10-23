@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import type { CityData } from "@/lib/types";
 import { formatDate, formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
@@ -8,15 +7,6 @@ const close = () => useSelection.setState({ selected: null });
 export function RepoPanel({ data }: { data: CityData }) {
     const selected = useSelection((state) => state.selected);
     const repo = selected === null ? null : data.repos[selected];
-
-    useEffect(() => {
-        if (!repo) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") close();
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [repo]);
 
     if (!repo) return null;
 

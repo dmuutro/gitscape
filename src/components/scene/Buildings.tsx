@@ -55,7 +55,8 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
             onClick={(event) => {
                 if (event.delta > CLICK_SLOP) return;
                 event.stopPropagation();
-                useSelection.setState({ selected: event.instanceId ?? null });
+                const repo = event.instanceId ?? null;
+                useSelection.setState({ selected: repo, focused: repo });
             }}
         >
             <instancedBufferAttribute
