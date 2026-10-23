@@ -1,4 +1,3 @@
-// Tooltip distance from the cursor, in pixels.
 export const TOOLTIP_OFFSET = 12;
 
 // Elements whose keys are their own: typing fields, then buttons and links.

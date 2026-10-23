@@ -10,7 +10,7 @@ export const cityDataSchema = z.object({
         avatarUrl: z.url(),
         createdAt: z.iso.datetime(),
     }),
-    // Already capped and ranked (SPEC › Ranking).
+    // Already capped and ranked.
     repos: z.array(
         z.object({
             name: z.string().min(1),

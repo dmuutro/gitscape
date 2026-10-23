@@ -7,8 +7,6 @@ import type { Vec2 } from "@/lib/types";
 import { gridDirection, isWithin, nearestInDirection } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
-// Arrow keys move the keyboard cursor along the grid axis that best matches
-// the arrow from the current camera angle, to the nearest building that way.
 export function ArrowNavigation({ matrices }: { matrices: Float32Array }) {
     const get = useThree((state) => state.get);
 

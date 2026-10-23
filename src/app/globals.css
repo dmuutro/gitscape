@@ -19,7 +19,6 @@
     --color-accent-fg: var(--ui-accent-fg);
     --color-danger: var(--ui-danger);
 
-    /* shadcn component tokens, mapped onto the theme. */
     --color-background: var(--ui-bg);
     --color-foreground: var(--ui-text);
     --color-card: var(--ui-surface);
@@ -36,7 +35,6 @@
     --color-input: var(--ui-border);
     --color-ring: var(--ui-accent);
 
-    /* shadcn controls use rounded-lg; DESIGN › Spacing wants 12px. */
     --radius-lg: 0.75rem;
 
     --font-sans: var(--font-space-grotesk);
