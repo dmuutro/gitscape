@@ -1,3 +1,5 @@
+import { demoCity } from "@/lib/demo";
+
 export default function Home() {
     return (
         <main className="flex min-h-full flex-col items-center justify-center gap-4 p-4">
@@ -7,7 +9,7 @@ export default function Home() {
                 repos.
             </p>
             <p className="font-medium font-mono text-sm text-accent tabular-nums">
-                coming soon
+                Demo city: {demoCity.user.login}, {demoCity.repos.length} repos
             </p>
         </main>
     );
