@@ -1,4 +1,4 @@
 allowBuilds:
-  lefthook: true
-  sharp: false
-  unrs-resolver: false
+    lefthook: true
+    sharp: false
+    unrs-resolver: false

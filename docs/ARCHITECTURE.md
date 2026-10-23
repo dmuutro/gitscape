@@ -75,26 +75,26 @@ scripts/                      repo tooling (e.g. the color-literal check)
 
 ```ts
 type CityData = {
-  version: 1;
-  user: {
-    login: string;
-    name: string | null;
-    avatarUrl: string;
-    createdAt: string;
-  };
-  repos: {
-    name: string;
-    description: string | null;
-    language: { name: string; color: string } | null;
-    stars: number;
-    commits: number; // default branch, all authors; 0 if empty
-    diskKb: number;
-    pushedAt: string;
-    isFork: boolean;
-    isArchived: boolean;
-  }[]; // already capped and ranked (SPEC › Ranking)
-  totals: { sources: number; forks: number; archived: number }; // before caps, for "+N more"
-  fetchedAt: string; // reference date for all time-based values
+    version: 1;
+    user: {
+        login: string;
+        name: string | null;
+        avatarUrl: string;
+        createdAt: string;
+    };
+    repos: {
+        name: string;
+        description: string | null;
+        language: { name: string; color: string } | null;
+        stars: number;
+        commits: number; // default branch, all authors; 0 if empty
+        diskKb: number;
+        pushedAt: string;
+        isFork: boolean;
+        isArchived: boolean;
+    }[]; // already capped and ranked (SPEC › Ranking)
+    totals: { sources: number; forks: number; archived: number }; // before caps, for "+N more"
+    fetchedAt: string; // reference date for all time-based values
 };
 ```
 
@@ -176,28 +176,28 @@ All repos in `CityData` are always laid out; filters only hide instances. Toggli
 
 ```ts
 type Shape =
-  | "house"
-  | "foundation"
-  | "glass"
-  | "tower"
-  | "cylinder"
-  | "stepped"
-  | "lowrise";
+    | "house"
+    | "foundation"
+    | "glass"
+    | "tower"
+    | "cylinder"
+    | "stepped"
+    | "lowrise";
 
 type CityLayout = {
-  meshes: Record<
-    Shape,
-    {
-      count: number;
-      repoIndex: Uint16Array; // instance → repo
-      matrices: Float32Array; // 16 per instance
-      attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
-    }
-  >;
-  instanceOf: Int32Array; // repo → (shape << 16 | instance)
-  districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
-  streets: Float32Array; // merged road geometry
-  bounds: Rect;
+    meshes: Record<
+        Shape,
+        {
+            count: number;
+            repoIndex: Uint16Array; // instance → repo
+            matrices: Float32Array; // 16 per instance
+            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
+        }
+    >;
+    instanceOf: Int32Array; // repo → (shape << 16 | instance)
+    districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
+    streets: Float32Array; // merged road geometry
+    bounds: Rect;
 };
 ```
 
