@@ -1,0 +1,266 @@
+# Gitscape: Architecture
+
+One Next.js app. The server fetches and caches GitHub data; the browser builds the layout and renders the city.
+
+## Flow
+
+```
+Browser                          Next.js (Vercel)                      External
+GET /u/<login> ────────────────► page.tsx (server component)
+                                   loading.tsx streams first
+                                   getCityData(login)
+                                     ├─ Redis ────────────────────────► Upstash
+                                     └─ on miss: GraphQL ─────────────► GitHub
+◄──────── HTML + CityData ─────────┘
+<CityScene>
+  ├─ worker: buildLayout(data, seed) → CityLayout
+  └─ <Canvas> renders it
+
+GET /api/city/<login> ─────────► getCityData → JSON
+GET /api/og/<login> ───────────► Redis only → OG image (never calls GitHub)
+```
+
+## Folders
+
+```
+app/
+  page.tsx                    landing
+  u/[username]/               page, loading, error, not-found
+  api/city/[username]/        JSON
+  api/og/[username]/          OG image
+components/
+  scene/                      everything inside <Canvas>
+  ui/                         DOM overlay
+lib/
+  env.ts                      Zod-validated env vars
+  github/                     queries, Zod schemas, normalize
+  cache/                      Redis, locks
+  city/getCityData.ts         cache + fetch orchestration
+  layout/                     pure layout functions (run in the worker)
+  mapping/                    data → visual values (SPEC rules)
+  types.ts                    CityData, CityLayout
+themes/                       one file per theme + registry
+workers/layout.worker.ts
+shaders/                      *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
+store/
+tests/
+  fixtures/                   recorded GitHub responses, landing demo city
+```
+
+### Boundaries
+
+- `lib/env`, `lib/github`, `lib/cache`, `lib/city` import `server-only`.
+- `lib/layout` and `lib/mapping` are pure: no React, no three.js, no server code.
+- `components/ui` never imports three.js; `components/scene` never imports server code.
+- No color literals outside `themes/` (CI check).
+
+## Config
+
+| Env var                                              | Purpose                              |
+| ---------------------------------------------------- | ------------------------------------ |
+| `GITHUB_TOKEN`                                       | Fine-grained token, public read only |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Cache, locks, rate limiting          |
+| `NEXT_PUBLIC_SITE_URL`                               | Absolute URLs for share links and OG |
+| `USE_FIXTURES`                                       | Fixture mode (below)                 |
+
+`lib/env.ts` parses them with Zod at startup and fails fast if anything required is missing.
+
+**Fixture mode** (`USE_FIXTURES=1`): GitHub is replaced by `tests/fixtures`, the cache by an in-memory map, rate limiting is off. `GITHUB_TOKEN` and Redis vars are not required. Used by local dev without credentials, tests and CI.
+
+## Data
+
+```ts
+type CityData = {
+  version: 1;
+  user: {
+    login: string;
+    name: string | null;
+    avatarUrl: string;
+    createdAt: string;
+  };
+  repos: {
+    name: string;
+    description: string | null;
+    language: { name: string; color: string } | null;
+    stars: number;
+    commits: number; // default branch, all authors; 0 if empty
+    diskKb: number;
+    pushedAt: string;
+    isFork: boolean;
+    isArchived: boolean;
+  }[]; // already capped and ranked (SPEC › Ranking)
+  totals: { sources: number; forks: number; archived: number }; // before caps, for "+N more"
+  fetchedAt: string; // reference date for all time-based values
+};
+```
+
+### Fetching (`getCityData`)
+
+1. Validate the username (Zod), else `notFound()`.
+2. **List per group:** three queries on owned repos, ordered by stars, light fields only:
+   - sources: `isFork: false, isArchived: false`
+   - forks: `isFork: true`
+   - archived: `isFork: false, isArchived: true`
+
+   Each pages (100 per page) until its cap is reached. While the last fetched repo ties on stars with the cap-th repo, fetch more, at most 2 extra pages. `totalCount` of each query is the group total.
+3. **Rank and cap** locally with the full SPEC tie-break.
+4. **Commits:** for the selected repos only (≤ 500), fetch `history.totalCount` via `nodes(ids:)`, 100 per request, in parallel.
+5. Parse with Zod, normalize, return.
+
+Every query requests `rateLimit { cost remaining resetAt }`; costs are logged.
+
+### Caching
+
+| Layer                   | Scope             | Purpose                                                                        |
+| ----------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| React `cache()`         | One server render | `generateMetadata` + page share one call. Does **not** cover separate requests |
+| Redis `city:v1:<login>` | All requests      | Real cache. Fresh 6 h, kept 7 days                                             |
+- **Fresh:** return.
+- **Stale (6 h – 7 d):** return it. Refresh with Next.js `after()` only if the lock is free and the requester is under their rate limit; otherwise just serve stale.
+- **Miss:** take lock `lock:city:<login>` (`SET NX EX 30`). The winner fetches and writes. Others poll the key every 250 ms for up to 8 s, then show "busy, try again".
+- **Redis down:** fail closed. No GitHub calls (there's no shared limiter to protect the quota); every city page shows "temporarily unavailable"; the landing demo still works. Logged.
+
+### Protection
+
+- Per-IP rate limit (Upstash) on every GitHub fetch, whatever triggers it: cache misses (page or `/api/city`) and background refreshes. 10 fetches/min/IP.
+- `/api/og` reads Redis only. On a miss or Redis error it returns a generic Gitscape card.
+- In place before the first public deploy with live data.
+
+### Errors
+
+| Case                                | Page                                  | API                 |
+| ----------------------------------- | ------------------------------------- | ------------------- |
+| Unknown user                        | `not-found.tsx`                       | 404                 |
+| Organization                        | `error.tsx`                           | 404                 |
+| GitHub rate limited, nothing cached | `error.tsx` with reset time           | 429 + `Retry-After` |
+| Our rate limit hit                  | `error.tsx`                           | 429                 |
+| Lock wait timed out                 | `error.tsx` "busy"                    | 503                 |
+| Redis down                          | `error.tsx` "temporarily unavailable" | 503                 |
+| GitHub down                         | `error.tsx`                           | 502                 |
+
+## Client
+
+### Boot
+
+1. `<CityScene>` (dynamic import, `ssr: false`) puts `CityData` in the store.
+2. The worker builds `CityLayout`, seeded with a hash of the username.
+3. Instance data uploads to the GPU once.
+4. Reveal + intro camera play. Input enables when the reveal ends (= "interactive").
+
+The landing page passes the bundled demo fixture to the same `<CityScene>`.
+
+### Store (Zustand)
+
+| Slice       | Holds                                                  |
+| ----------- | ------------------------------------------------------ |
+| `city`      | data, layout, status                                   |
+| `selection` | hovered and selected repo index                        |
+| `settings`  | theme, quality, reducedMotion, showForks, showArchived |
+- `settings` persists to `localStorage`.
+- `?repo=<name>` is parsed with Zod on load, resolved to a repo index, and written back with `history.replaceState`.
+- No per-frame React state; per-frame values go to uniforms via `getState()`.
+
+## Layout (worker)
+
+1. Compute height, footprint, shape, color, freshness per repo (`lib/mapping`, SPEC rules, `fetchedAt` as "now").
+2. Group **source** repos by language: top 6 + Outskirts.
+3. Districts: squarified treemap, inset for main roads.
+4. Lots: grid per district, tallest near the center, a street every few lots, small seeded jitter.
+5. Forks and archived repos go in an outer ring around the city.
+
+All repos in `CityData` are always laid out; filters only hide instances. Toggling a filter never moves another building.
+
+```ts
+type Shape =
+  | "house"
+  | "foundation"
+  | "glass"
+  | "tower"
+  | "cylinder"
+  | "stepped"
+  | "lowrise";
+
+type CityLayout = {
+  meshes: Record<
+    Shape,
+    {
+      count: number;
+      repoIndex: Uint16Array; // instance → repo
+      matrices: Float32Array; // 16 per instance
+      attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
+    }
+  >;
+  instanceOf: Int32Array; // repo → (shape << 16 | instance)
+  districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
+  streets: Float32Array; // merged road geometry
+  bounds: Rect;
+};
+```
+
+Typed arrays are transferred from the worker without copying. Hover and selection resolve `instanceId → repoIndex` and back through `instanceOf`.
+
+## Rendering
+
+```
+<Canvas>
+  <PerformanceMonitor/>   sets quality
+  <Sky/>                  gradient shader
+  <Lights/>               hemisphere + directional with shadows
+  <Island/>               slab + cliffs
+  <Districts/> <Streets/> merged geometry + labels
+  <Buildings/>            one InstancedMesh per shape (7 draw calls)
+  <Interaction/>          raycast hover / click
+  <CameraRig/>            CameraControls + GSAP
+  <Effects/>              subtle bloom, tilt-shift (postcard)
+</Canvas>
+<Overlay/>                DOM UI
+```
+
+**Buildings:** `MeshStandardMaterial` + `onBeforeCompile`. The shader handles reveal (`uReveal` + per-instance delay), windows, freshness, grey for archived, hover/select tint, dimming and hidden groups (`uShowForks`, `uShowArchived`, plus a per-instance "force show" for a shared hidden repo).
+
+**Reveal:** delay per building = rank × (1200 ms / count), each animates 300 ms. Total ≤ 1.5 s.
+
+**Animation ownership** (one owner per property):
+
+| What                         | Owner                                |
+| ---------------------------- | ------------------------------------ |
+| Intro, fly-to                | GSAP on the camera                   |
+| Reveal                       | GSAP on `uReveal`                    |
+| Hover / select tint, dimming | GSAP on uniforms                     |
+| Theme change                 | GSAP on scene colors / uniforms      |
+| Camera damping               | CameraControls (its own update loop) |
+| DOM UI                       | Motion                               |
+
+**Quality levels:**
+
+| Level  | DPR     | Shadows | Bloom |
+| ------ | ------- | ------- | ----- |
+| high   | up to 2 | on      | on    |
+| medium | 1.5     | on      | off   |
+| low    | 1       | off     | off   |
+
+Phones start at medium; `PerformanceMonitor` moves up or down.
+
+## Theming
+
+- A theme is `{ id, colorScheme, ui, scene }` in `themes/<id>.ts`, registered in `themes/index.ts`. Token names and values: [DESIGN](./DESIGN.md).
+- UI tokens become CSS variables under `[data-theme="<id>"]`; Tailwind 4 `@theme` and shadcn reference only those variables.
+- Scene components read `theme.scene` from the store for lights, fog and uniforms.
+- Adding a theme = one new file + one registry line.
+
+## Sharing
+
+- `generateMetadata` on `/u/[username]` sets `og:image` to `/api/og/<login>`. The OG skyline is drawn in 2D from repo heights.
+- Postcard: switch camera and effects to postcard mode, render one frame to an offscreen target at the export size, `toBlob()`, download.
+
+## Testing
+
+| What                     | Tool       | Checks                                                                                   |
+| ------------------------ | ---------- | ---------------------------------------------------------------------------------------- |
+| normalize, ranking, caps | Vitest     | Fixture snapshots, tie-breaks at the cutoff, totals                                      |
+| mapping, layout          | Vitest     | Determinism, clamps, shape precedence, no overlapping lots, filters don't move buildings |
+| getCityData              | Vitest     | Fresh / stale / miss / lock contention / Redis down / rate limit                         |
+| Smoke                    | Playwright | Landing → city → select via keyboard → panel                                             |
+| Flows + visuals          | Playwright | Share, error pages, screenshots of 3 fixture cities with animations off (`?test=1`)      |
+
+Tests and CI run in fixture mode.
