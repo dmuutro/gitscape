@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
 import { useEffect, useState } from "react";
+import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { GROUND_MARGIN, sceneColors } from "@/constants/scene";
@@ -54,6 +55,7 @@ export default function CityScene({ data }: { data: CityData }) {
                 <CameraRig radius={radius} />
             </Canvas>
             <Tooltip repos={data.repos} />
+            <RepoList repos={data.repos} />
             <RepoPanel data={data} />
         </>
     );
