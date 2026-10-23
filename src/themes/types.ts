@@ -1,4 +1,4 @@
-/** DOM UI colors. Each key becomes a `--ui-<key>` CSS variable. */
+// Each key becomes a `--ui-<key>` CSS variable, mapped to a Tailwind color in globals.css.
 export type UiTokens = {
     bg: string;
     surface: string;
@@ -12,7 +12,6 @@ export type UiTokens = {
     danger: string;
 };
 
-/** 3D scene colors, read by scene components from the store. */
 export type SceneTokens = {
     skyTop: string;
     skyMid: string;

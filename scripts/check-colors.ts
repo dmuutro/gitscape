@@ -1,13 +1,8 @@
-/**
- * Fails when a color literal appears outside src/themes/ (ARCHITECTURE › Boundaries).
- * Runs as part of `pnpm check`, so CI enforces it.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const SOURCE_EXTENSIONS = /\.(ts|tsx|js|jsx|mjs|mts|css|glsl|vert|frag)$/;
 
-/** Paths (relative, "/"-separated) that may contain color literals. */
 const ALLOWED = [
     /^src\/themes\//,
     /^tests\//, // recorded GitHub data includes language colors
@@ -22,7 +17,6 @@ const COLOR_PATTERNS: RegExp[] = [
     /(?<![\w&/])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/gi,
     // three.js-style 0xrrggbb
     /\b0x[0-9a-f]{6}\b/gi,
-    // CSS color functions
     /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/gi,
 ];
 

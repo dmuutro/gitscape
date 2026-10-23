@@ -1,11 +1,7 @@
 @import "tailwindcss";
 
-/*
- * Colors come only from the active theme (themes/), which defines the
- * --ui-* variables under [data-theme="<id>"]. Tailwind's default palette is
- * removed so only theme tokens exist as utilities (bg-surface, text-muted…).
- */
 @theme inline {
+    /* Drop Tailwind's palette so only theme tokens exist as color utilities. */
     --color-*: initial;
     --color-bg: var(--ui-bg);
     --color-surface: var(--ui-surface);

@@ -1,6 +1,5 @@
 import type { Theme } from "./types";
 
-/** Default theme. Values from docs/DESIGN.md › Dusk Theme. */
 export const dusk = {
     id: "dusk",
     colorScheme: "dark",
