@@ -1,0 +1,12 @@
+import { dusk } from "./dusk";
+import type { Theme } from "./types";
+
+export type { SceneTokens, Theme } from "./types";
+
+export const themes = {
+    dusk,
+} as const satisfies Record<string, Theme>;
+
+export type ThemeId = keyof typeof themes;
+
+export const defaultThemeId: ThemeId = "dusk";

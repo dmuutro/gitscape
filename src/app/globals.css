@@ -1,9 +1,22 @@
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+@import "tailwindcss";
+@import "../themes/dusk.css";
+
+@theme inline {
+    /* Drop Tailwind's palette so only theme tokens exist as color utilities. */
+    --color-*: initial;
+    --color-bg: var(--ui-bg);
+    --color-surface: var(--ui-surface);
+    --color-surface-raised: var(--ui-surface-raised);
+    --color-border: var(--ui-border);
+    --color-text: var(--ui-text);
+    --color-text-muted: var(--ui-text-muted);
+    --color-accent: var(--ui-accent);
+    --color-accent-hover: var(--ui-accent-hover);
+    --color-accent-fg: var(--ui-accent-fg);
+    --color-danger: var(--ui-danger);
+
+    --font-sans: var(--font-space-grotesk);
+    --font-mono: var(--font-jetbrains-mono);
 }
 
 html,
@@ -12,6 +25,9 @@ body {
 }
 
 body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
