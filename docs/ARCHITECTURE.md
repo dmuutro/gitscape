@@ -22,29 +22,33 @@ GET /api/og/<login> ───────────► Redis only → OG image
 
 ## Folders
 
+App code lives in `src/`; tooling and tests stay at the root. Paths elsewhere in the docs (`lib/…`, `themes/…`) are relative to `src/`. The `@/` import alias points to `src/`.
+
 ```
-app/
-  page.tsx                    landing
-  u/[username]/               page, loading, error, not-found
-  api/city/[username]/        JSON
-  api/og/[username]/          OG image
-components/
-  scene/                      everything inside <Canvas>
-  ui/                         DOM overlay
-lib/
-  env.ts                      Zod-validated env vars
-  github/                     queries, Zod schemas, normalize
-  cache/                      Redis, locks
-  city/getCityData.ts         cache + fetch orchestration
-  layout/                     pure layout functions (run in the worker)
-  mapping/                    data → visual values (SPEC rules)
-  types.ts                    CityData, CityLayout
-themes/                       one file per theme + registry
-workers/layout.worker.ts
-shaders/                      *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
-store/
+src/
+  app/
+    page.tsx                  landing
+    u/[username]/             page, loading, error, not-found
+    api/city/[username]/      JSON
+    api/og/[username]/        OG image
+  components/
+    scene/                    everything inside <Canvas>
+    ui/                       DOM overlay
+  lib/
+    env.ts                    Zod-validated env vars
+    github/                   queries, Zod schemas, normalize
+    cache/                    Redis, locks
+    city/getCityData.ts       cache + fetch orchestration
+    layout/                   pure layout functions (run in the worker)
+    mapping/                  data → visual values (SPEC rules)
+    types.ts                  CityData, CityLayout
+  themes/                     one file per theme + registry
+  workers/layout.worker.ts
+  shaders/                    *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
+  store/
 tests/
   fixtures/                   recorded GitHub responses, landing demo city
+scripts/                      repo tooling (e.g. the color-literal check)
 ```
 
 ### Boundaries
@@ -71,26 +75,26 @@ tests/
 
 ```ts
 type CityData = {
-  version: 1;
-  user: {
-    login: string;
-    name: string | null;
-    avatarUrl: string;
-    createdAt: string;
-  };
-  repos: {
-    name: string;
-    description: string | null;
-    language: { name: string; color: string } | null;
-    stars: number;
-    commits: number; // default branch, all authors; 0 if empty
-    diskKb: number;
-    pushedAt: string;
-    isFork: boolean;
-    isArchived: boolean;
-  }[]; // already capped and ranked (SPEC › Ranking)
-  totals: { sources: number; forks: number; archived: number }; // before caps, for "+N more"
-  fetchedAt: string; // reference date for all time-based values
+    version: 1;
+    user: {
+        login: string;
+        name: string | null;
+        avatarUrl: string;
+        createdAt: string;
+    };
+    repos: {
+        name: string;
+        description: string | null;
+        language: { name: string; color: string } | null;
+        stars: number;
+        commits: number; // default branch, all authors; 0 if empty
+        diskKb: number;
+        pushedAt: string;
+        isFork: boolean;
+        isArchived: boolean;
+    }[]; // already capped and ranked (SPEC › Ranking)
+    totals: { sources: number; forks: number; archived: number }; // before caps, for "+N more"
+    fetchedAt: string; // reference date for all time-based values
 };
 ```
 
@@ -172,28 +176,28 @@ All repos in `CityData` are always laid out; filters only hide instances. Toggli
 
 ```ts
 type Shape =
-  | "house"
-  | "foundation"
-  | "glass"
-  | "tower"
-  | "cylinder"
-  | "stepped"
-  | "lowrise";
+    | "house"
+    | "foundation"
+    | "glass"
+    | "tower"
+    | "cylinder"
+    | "stepped"
+    | "lowrise";
 
 type CityLayout = {
-  meshes: Record<
-    Shape,
-    {
-      count: number;
-      repoIndex: Uint16Array; // instance → repo
-      matrices: Float32Array; // 16 per instance
-      attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
-    }
-  >;
-  instanceOf: Int32Array; // repo → (shape << 16 | instance)
-  districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
-  streets: Float32Array; // merged road geometry
-  bounds: Rect;
+    meshes: Record<
+        Shape,
+        {
+            count: number;
+            repoIndex: Uint16Array; // instance → repo
+            matrices: Float32Array; // 16 per instance
+            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
+        }
+    >;
+    instanceOf: Int32Array; // repo → (shape << 16 | instance)
+    districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
+    streets: Float32Array; // merged road geometry
+    bounds: Rect;
 };
 ```
 
