@@ -44,6 +44,7 @@ src/
     schema.ts                 CityData Zod schema
     types.ts                  CityData, CityLayout
     utils.ts                  shared helpers (formatting)
+  constants/                  tuning values, one file per area (scene, ui, layout)
   themes/                     one file per theme + registry
   workers/layout.worker.ts
   shaders/                    *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
@@ -56,14 +57,14 @@ scripts/                      repo tooling (e.g. the color-literal check)
 ### Boundaries
 
 - `lib/env`, `lib/github`, `lib/cache`, `lib/city` import `server-only`.
-- `lib/layout` and `lib/mapping` are pure: no React, no three.js, no server code.
+- `lib/layout` and `lib/mapping` are pure: no React, no three.js, no server code. So is `constants/layout`, which they import.
 - `components/ui` never imports three.js; `components/scene` never imports server code.
 - No color literals outside `themes/` (CI check).
 
 ### File conventions
 
-- Each folder keeps its own `constants.ts`, `types.ts` and `utils.ts`, created only when it has something for them. Shared ones live in `lib/`.
-- Tuning numbers and derived values (speeds, margins, tints) go in `constants.ts`, not at the top of components.
+- Constants (speeds, margins, tints and other tuning values) live in `constants/`, one file per area, never in components.
+- Types go in `types.ts` and helpers in `utils.ts`, kept apart from the code that uses them; shared ones live in `lib/`.
 - Component props stay inline.
 
 ## Config

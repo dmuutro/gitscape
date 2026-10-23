@@ -2,7 +2,7 @@ import { CameraControls, CameraControlsImpl } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { Sphere, Spherical, Vector3 } from "three";
-import { LINE_HEIGHT, PINCH_SPEED, WHEEL_SPEED } from "./constants";
+import { LINE_HEIGHT, PINCH_SPEED, WHEEL_SPEED } from "@/constants/scene";
 
 export function CameraRig({ radius }: { radius: number }) {
     const controls = useRef<CameraControlsImpl>(null);

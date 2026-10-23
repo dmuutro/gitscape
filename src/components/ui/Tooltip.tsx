@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
+import { TOOLTIP_OFFSET } from "@/constants/ui";
 import type { CityData } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
-import { TOOLTIP_OFFSET } from "./constants";
 
 export function Tooltip({ repos }: { repos: CityData["repos"] }) {
     const hovered = useSelection((state) => state.hovered);

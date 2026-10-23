@@ -5,11 +5,11 @@ import { wrap } from "comlink";
 import { useEffect, useState } from "react";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { GROUND_MARGIN, sceneColors } from "@/constants/scene";
 import type { CityData, CityLayout } from "@/lib/types";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-import { GROUND_MARGIN, sceneColors } from "./constants";
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layout, setLayout] = useState<CityLayout>();

@@ -1,14 +1,14 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { BoxGeometry, Color, type InstancedBufferAttribute } from "three";
-import { useSelection } from "@/store/selection";
 import {
     buildingColor,
     CLICK_SLOP,
     DIMMED,
     HOVER_TINT,
     selectionColor,
-} from "./constants";
+} from "@/constants/scene";
+import { useSelection } from "@/store/selection";
 
 export function Buildings({ matrices }: { matrices: Float32Array }) {
     const count = matrices.length / 16;
