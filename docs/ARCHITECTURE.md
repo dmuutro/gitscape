@@ -96,7 +96,7 @@ type CityData = {
     repos: {
         name: string;
         description: string | null;
-        language: { name: string; color: string } | null;
+        language: { name: string; color: string | null } | null;
         stars: number;
         commits: number; // default branch, all authors; 0 if empty
         diskKb: number;

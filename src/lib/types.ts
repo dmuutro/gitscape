@@ -2,6 +2,8 @@ import type { z } from "zod";
 import type { cityDataSchema } from "./schema";
 
 export type CityData = z.infer<typeof cityDataSchema>;
+export type Repo = CityData["repos"][number];
+export type RepoGroup = keyof CityData["totals"];
 
 export type Vec2 = [number, number];
 

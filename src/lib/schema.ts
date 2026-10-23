@@ -17,7 +17,7 @@ export const cityDataSchema = z.object({
             name: z.string().min(1),
             description: z.string().nullable(),
             language: z
-                .object({ name: z.string(), color: z.string() })
+                .object({ name: z.string(), color: z.string().nullable() })
                 .nullable(),
             stars: count,
             // Default branch, all authors; 0 if empty.
