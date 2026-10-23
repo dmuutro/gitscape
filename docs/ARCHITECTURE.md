@@ -112,17 +112,21 @@ type CityData = {
 ### Fetching (`getCityData`)
 
 1. Validate the username (Zod), else `notFound()`.
-2. **List per group:** three queries on owned repos, ordered by stars, light fields only:
+2. **List per group:** three queries on owned repos, ordered by stars, light fields only, run in parallel:
    - sources: `isFork: false, isArchived: false`
-   - forks: `isFork: true`
+   - forks: `isFork: true` (archived forks included)
    - archived: `isFork: false, isArchived: true`
 
-   Each pages (100 per page) until its cap is reached. While the last fetched repo ties on stars with the cap-th repo, fetch more, at most 2 extra pages. `totalCount` of each query is the group total.
+   Each pages (100 per page) until its cap is reached. While the last fetched repo ties on stars with the cap-th repo, fetch more, at most 2 extra pages; when the cap falls on a page boundary this always costs one extra page. `totalCount` of each query is the group total.
+
+   The first query also asks for `repositoryOwner(login:) { __typename }`: `user` is `null` with a `NOT_FOUND` error both for organizations and for unknown logins, and `__typename` (`Organization` or `null`) tells them apart.
 3. **Rank and cap** locally with the full SPEC tie-break.
-4. **Commits:** for the selected repos only (≤ 500), fetch `history.totalCount` via `nodes(ids:)`, 100 per request, in parallel.
+4. **Commits:** for the selected repos only (≤ 500), fetch `history.totalCount` via `nodes(ids:)`, 25 per request, in parallel. Counting history is slow on big repos: 100 per request took up to 9 s, close to GitHub's 10 s limit. `defaultBranchRef: null` means an empty repo (0 commits).
 5. Parse with Zod, normalize, return.
 
 Every query requests `rateLimit { cost remaining resetAt }`; costs are logged.
+
+Every request costs 1 point: a fresh fetch is 4 points for a small account and about 24 for one with 1,000+ repos, out of 5,000 per hour. GitHub occasionally answers with an HTML error page instead of JSON; retry once.
 
 ### Caching
 
