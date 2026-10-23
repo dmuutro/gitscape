@@ -1,0 +1,452 @@
+{
+    "login": "torvalds",
+    "owner": "User",
+    "groups": {
+        "archived": [
+            {
+                "data": {
+                    "rateLimit": {
+                        "cost": 1,
+                        "remaining": 4892,
+                        "resetAt": "2026-10-23T21:12:31Z"
+                    },
+                    "repositoryOwner": {
+                        "__typename": "User"
+                    },
+                    "user": {
+                        "login": "torvalds",
+                        "name": "Linus Torvalds",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/1024025?v=4",
+                        "createdAt": "2011-09-03T15:26:22Z",
+                        "repositories": {
+                            "totalCount": 1,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": "Y3Vyc29yOnYyOpLNAkbOOBVydA=="
+                            },
+                            "nodes": [
+                                {
+                                    "id": "R_kgDOOBVydA",
+                                    "name": "1590A",
+                                    "description": "Random odd guitar pedal design in kicad",
+                                    "stargazerCount": 582,
+                                    "diskUsage": 10882,
+                                    "pushedAt": "2025-09-19T02:54:14Z",
+                                    "isFork": false,
+                                    "isArchived": true,
+                                    "primaryLanguage": {
+                                        "name": "OpenSCAD",
+                                        "color": "#e5cd45"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "forks": [
+            {
+                "data": {
+                    "rateLimit": {
+                        "cost": 1,
+                        "remaining": 4937,
+                        "resetAt": "2026-10-23T21:23:07Z"
+                    },
+                    "repositoryOwner": {
+                        "__typename": "User"
+                    },
+                    "user": {
+                        "login": "torvalds",
+                        "name": "Linus Torvalds",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/1024025?v=4",
+                        "createdAt": "2011-09-03T15:26:22Z",
+                        "repositories": {
+                            "totalCount": 3,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": "Y3Vyc29yOnYyOpLNAYvOHvWMNg=="
+                            },
+                            "nodes": [
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnk3ODY2NTAyMQ==",
+                                    "name": "subsurface-for-dirk",
+                                    "description": "Do not use - the real upstream is  Subsurface-divelog/subsurface",
+                                    "stargazerCount": 479,
+                                    "diskUsage": 172897,
+                                    "pushedAt": "2026-10-18T17:57:13Z",
+                                    "isFork": true,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C++",
+                                        "color": "#f34b7d"
+                                    }
+                                },
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnk3OTE3MTkwNg==",
+                                    "name": "libdc-for-dirk",
+                                    "description": "Only use for syncing with Dirk, don't use for anything else",
+                                    "stargazerCount": 411,
+                                    "diskUsage": 3743,
+                                    "pushedAt": "2024-12-26T20:12:43Z",
+                                    "isFork": true,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "R_kgDOHvWMNg",
+                                    "name": "libgit2",
+                                    "description": "A cross-platform, linkable library implementation of Git that you can use in your application.",
+                                    "stargazerCount": 395,
+                                    "diskUsage": 62768,
+                                    "pushedAt": "2023-12-19T11:45:42Z",
+                                    "isFork": true,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "sources": [
+            {
+                "data": {
+                    "rateLimit": {
+                        "cost": 1,
+                        "remaining": 4936,
+                        "resetAt": "2026-10-23T21:23:07Z"
+                    },
+                    "repositoryOwner": {
+                        "__typename": "User"
+                    },
+                    "user": {
+                        "login": "torvalds",
+                        "name": "Linus Torvalds",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/1024025?v=4",
+                        "createdAt": "2011-09-03T15:26:22Z",
+                        "repositories": {
+                            "totalCount": 8,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": "Y3Vyc29yOnYyOpLNAYHOSvG-mg=="
+                            },
+                            "nodes": [
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnkyMzI1Mjk4",
+                                    "name": "linux",
+                                    "description": "Linux kernel source tree",
+                                    "stargazerCount": 253288,
+                                    "diskUsage": 6422312,
+                                    "pushedAt": "2026-10-23T19:53:18Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "R_kgDOQ2ZvzA",
+                                    "name": "AudioNoise",
+                                    "description": "Random digital audio effects",
+                                    "stargazerCount": 4519,
+                                    "diskUsage": 1428,
+                                    "pushedAt": "2026-05-08T17:20:22Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "R_kgDOPxUIkg",
+                                    "name": "GuitarPedal",
+                                    "description": "Linus learns analog circuits",
+                                    "stargazerCount": 2465,
+                                    "diskUsage": 19024,
+                                    "pushedAt": "2026-10-15T18:30:33Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnkxMTc5MDA4MDU=",
+                                    "name": "uemacs",
+                                    "description": "Random version of microemacs with my private modificatons",
+                                    "stargazerCount": 2176,
+                                    "diskUsage": 758,
+                                    "pushedAt": "2026-08-06T18:30:25Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnk4NjEwNjQ5Mw==",
+                                    "name": "test-tlb",
+                                    "description": "Stupid memory latency and TLB tester",
+                                    "stargazerCount": 1075,
+                                    "diskUsage": 19,
+                                    "pushedAt": "2024-08-19T21:13:36Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "MDEwOlJlcG9zaXRvcnkxMTMwOTk4Mzc=",
+                                    "name": "pesconvert",
+                                    "description": "Brother PES file converter",
+                                    "stargazerCount": 585,
+                                    "diskUsage": 17,
+                                    "pushedAt": "2022-12-22T10:46:37Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "R_kgDOQ8XTDQ",
+                                    "name": "HunspellColorize",
+                                    "description": "Wrapper around 'less' to colorize spelling mistakes using Hunspell",
+                                    "stargazerCount": 395,
+                                    "diskUsage": 15,
+                                    "pushedAt": "2026-01-19T20:23:09Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                },
+                                {
+                                    "id": "R_kgDOSvG-mg",
+                                    "name": "ScrollWheel",
+                                    "description": "Minimalist RP2350 magnetic sensor scroll wheel toy project",
+                                    "stargazerCount": 385,
+                                    "diskUsage": 15,
+                                    "pushedAt": "2026-06-02T15:52:37Z",
+                                    "isFork": false,
+                                    "isArchived": false,
+                                    "primaryLanguage": {
+                                        "name": "C",
+                                        "color": "#555555"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "commits": [
+        {
+            "data": {
+                "rateLimit": {
+                    "cost": 1,
+                    "remaining": 4891,
+                    "resetAt": "2026-10-23T21:12:31Z"
+                },
+                "nodes": [
+                    {
+                        "id": "R_kgDOOBVydA",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 57
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnk3ODY2NTAyMQ==",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 21476
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnk3OTE3MTkwNg==",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 1691
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "R_kgDOHvWMNg",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 14688
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnkyMzI1Mjk4",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 1493392
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "R_kgDOQ2ZvzA",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 47
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "R_kgDOPxUIkg",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 724
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnkxMTc5MDA4MDU=",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 245
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnk4NjEwNjQ5Mw==",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 11
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "MDEwOlJlcG9zaXRvcnkxMTMwOTk4Mzc=",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 20
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "R_kgDOQ8XTDQ",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 5
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "R_kgDOSvG-mg",
+                        "defaultBranchRef": {
+                            "target": {
+                                "history": {
+                                    "totalCount": 1
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "extensions": {
+                "warnings": [
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnkyMzI1Mjk4 is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnkyMzI1Mjk4",
+                            "next_global_id": "R_kgDOACN7Mg"
+                        },
+                        "link": "https://docs.github.com"
+                    },
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnkxMTc5MDA4MDU= is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnkxMTc5MDA4MDU=",
+                            "next_global_id": "R_kgDOBwcGBQ"
+                        },
+                        "link": "https://docs.github.com"
+                    },
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnk4NjEwNjQ5Mw== is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnk4NjEwNjQ5Mw==",
+                            "next_global_id": "R_kgDOBSHhfQ"
+                        },
+                        "link": "https://docs.github.com"
+                    },
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnkxMTMwOTk4Mzc= is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnkxMTMwOTk4Mzc=",
+                            "next_global_id": "R_kgDOBr3EPQ"
+                        },
+                        "link": "https://docs.github.com"
+                    },
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnk3ODY2NTAyMQ== is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnk3ODY2NTAyMQ==",
+                            "next_global_id": "R_kgDOBLBVPQ"
+                        },
+                        "link": "https://docs.github.com"
+                    },
+                    {
+                        "type": "DEPRECATION",
+                        "message": "The id MDEwOlJlcG9zaXRvcnk3OTE3MTkwNg== is deprecated. Update your cache to use the next_global_id from the data payload.",
+                        "data": {
+                            "legacy_global_id": "MDEwOlJlcG9zaXRvcnk3OTE3MTkwNg==",
+                            "next_global_id": "R_kgDOBLgRQg"
+                        },
+                        "link": "https://docs.github.com"
+                    }
+                ]
+            }
+        }
+    ]
+}
