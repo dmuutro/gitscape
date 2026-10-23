@@ -1,6 +1,6 @@
 import type { Vec2 } from "@/lib/types";
 
-// Screen directions for the arrow keys (y points up, as in clip space).
+// Screen directions for the arrow keys; y points away from the viewer.
 export const ARROW_DIRECTIONS: Partial<Record<string, Vec2>> = {
     ArrowUp: [0, 1],
     ArrowDown: [0, -1],

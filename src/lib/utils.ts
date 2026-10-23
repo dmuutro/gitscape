@@ -38,3 +38,14 @@ export function nearestInDirection(
     });
     return best;
 }
+
+// Turns an arrow's screen direction ([x, y], y = away from the viewer) into a
+// ground direction ([x, z]) along the grid axis closest to it for a camera
+// looking along `view` ([x, z]). The four arrows always map to four axes.
+export function gridDirection([sx, sy]: Vec2, [vx, vz]: Vec2): Vec2 {
+    const quarter = Math.PI / 2;
+    const view = Math.round(Math.atan2(vz, vx) / quarter) * quarter;
+    const angle = view + Math.atan2(sx, sy);
+    // `+ 0` turns -0 into 0.
+    return [Math.round(Math.cos(angle)) + 0, Math.round(Math.sin(angle)) + 0];
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec2 } from "./types";
-import { nearestInDirection } from "./utils";
+import { gridDirection, nearestInDirection } from "./utils";
 
 // 3×3 grid, index = row * 3 + col, row 0 at the top.
 const grid: Vec2[] = [0, 1, 2].flatMap((row) =>
@@ -29,5 +29,30 @@ describe("nearestInDirection", () => {
 
     it("returns null at the edge", () => {
         expect(nearestInDirection(grid, 2, [1, 0])).toBeNull();
+    });
+});
+
+describe("gridDirection", () => {
+    const arrows: Vec2[] = [
+        [0, 1],
+        [1, 0],
+        [0, -1],
+        [-1, 0],
+    ];
+
+    it("maps arrows onto the grid for a camera looking along -z", () => {
+        expect(arrows.map((arrow) => gridDirection(arrow, [0, -1]))).toEqual([
+            [0, -1],
+            [1, 0],
+            [0, 1],
+            [-1, 0],
+        ]);
+    });
+
+    it("keeps the four arrows on four different axes at 45 degrees", () => {
+        const axes = arrows.map((arrow) =>
+            gridDirection(arrow, [-Math.SQRT1_2, -Math.SQRT1_2]).join(),
+        );
+        expect(new Set(axes).size).toBe(4);
     });
 });
