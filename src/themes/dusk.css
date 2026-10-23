@@ -1,0 +1,13 @@
+[data-theme="dusk"] {
+    color-scheme: dark;
+    --ui-bg: #0e0b16;
+    --ui-surface: #17131f;
+    --ui-surface-raised: #201b2b;
+    --ui-border: #2c2638;
+    --ui-text: #f4efe8;
+    --ui-text-muted: #a59db3;
+    --ui-accent: #ffb547;
+    --ui-accent-hover: #ffc772;
+    --ui-accent-fg: #1a1206;
+    --ui-danger: #ff6b6b;
+}

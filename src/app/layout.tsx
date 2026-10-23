@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { defaultThemeId, themeCss } from "@/themes";
+import { defaultThemeId } from "@/themes";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -26,10 +26,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             data-theme={defaultThemeId}
             className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
         >
-            <head>
-                {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static CSS built from our own theme files */}
-                <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
-            </head>
             <body>{children}</body>
         </html>
     );

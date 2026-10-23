@@ -1,17 +1,3 @@
-// Each key becomes a `--ui-<key>` CSS variable, mapped to a Tailwind color in globals.css.
-export type UiTokens = {
-    bg: string;
-    surface: string;
-    "surface-raised": string;
-    border: string;
-    text: string;
-    "text-muted": string;
-    accent: string;
-    "accent-hover": string;
-    "accent-fg": string;
-    danger: string;
-};
-
 export type SceneTokens = {
     skyTop: string;
     skyMid: string;
@@ -31,7 +17,5 @@ export type SceneTokens = {
 
 export type Theme = {
     id: string;
-    colorScheme: "dark" | "light";
-    ui: UiTokens;
     scene: SceneTokens;
 };

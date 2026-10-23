@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../themes/dusk.css";
 
 @theme inline {
     /* Drop Tailwind's palette so only theme tokens exist as color utilities. */

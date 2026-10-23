@@ -247,10 +247,12 @@ Phones start at medium; `PerformanceMonitor` moves up or down.
 
 ## Theming
 
-- A theme is `{ id, colorScheme, ui, scene }` in `themes/<id>.ts`, registered in `themes/index.ts`. Token names and values: [DESIGN](./DESIGN.md).
-- UI tokens become CSS variables under `[data-theme="<id>"]`; Tailwind 4 `@theme` and shadcn reference only those variables.
+- A theme is two files in `themes/`. Token names and values: [DESIGN](./DESIGN.md).
+  - `<id>.css`: UI tokens as `--ui-*` CSS variables under `[data-theme="<id>"]`, imported in `app/globals.css`.
+  - `<id>.ts`: `{ id, scene }`, registered in `themes/index.ts`.
+- Tailwind 4 `@theme inline` and shadcn reference only the `--ui-*` variables.
 - Scene components read `theme.scene` from the store for lights, fog and uniforms.
-- Adding a theme = one new file + one registry line.
+- Adding a theme = two new files, one registry line and one CSS import.
 
 ## Sharing
 
