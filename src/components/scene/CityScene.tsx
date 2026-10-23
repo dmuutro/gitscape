@@ -1,13 +1,13 @@
 "use client";
 
-import { CameraControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
 import { useEffect, useMemo, useState } from "react";
-import { BoxGeometry, Sphere, Vector3 } from "three";
+import { BoxGeometry } from "three";
 import type { CityData, CityLayout } from "@/lib/types";
 import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
+import { CameraRig } from "./CameraRig";
 
 const colors = themes[defaultThemeId].scene;
 const GROUND_MARGIN = 2;
@@ -46,18 +46,7 @@ export default function CityScene({ data }: { data: CityData }) {
                 <meshStandardMaterial color={colors.islandTop} />
             </mesh>
             <Buildings matrices={layout.matrices} />
-            <CameraControls
-                makeDefault
-                ref={(controls) => {
-                    controls?.fitToSphere(
-                        new Sphere(new Vector3(), radius),
-                        false,
-                    );
-                }}
-                minDistance={radius / 2}
-                maxDistance={radius * 6}
-                maxPolarAngle={Math.PI / 2.2}
-            />
+            <CameraRig radius={radius} />
         </Canvas>
     );
 }
