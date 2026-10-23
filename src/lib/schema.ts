@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { USERNAME_PATTERN } from "@/constants/github";
 
 const count = z.int().nonnegative();
 
@@ -33,8 +34,4 @@ export const cityDataSchema = z.object({
     fetchedAt: z.iso.datetime(),
 });
 
-// GitHub logins: up to 39 letters, digits or single hyphens, not at either end.
-export const usernameSchema = z
-    .string()
-    .trim()
-    .regex(/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i);
+export const usernameSchema = z.string().trim().regex(USERNAME_PATTERN);
