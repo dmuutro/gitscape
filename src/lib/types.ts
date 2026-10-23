@@ -34,3 +34,11 @@ export const cityDataSchema = z.object({
 });
 
 export type CityData = z.infer<typeof cityDataSchema>;
+
+export type Rect = { minX: number; minZ: number; maxX: number; maxZ: number };
+
+export type CityLayout = {
+    // 16 per repo; instance i is repo i.
+    matrices: Float32Array<ArrayBuffer>;
+    bounds: Rect;
+};
