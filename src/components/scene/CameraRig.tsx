@@ -40,6 +40,7 @@ export function CameraRig({ radius }: { radius: number }) {
                 instance?.fitToSphere(new Sphere(new Vector3(), radius), false);
             }}
             mouseButtons-wheel={CameraControlsImpl.ACTION.NONE}
+            smoothTime={0.1}
             minDistance={radius / 2}
             maxDistance={radius * 6}
             maxPolarAngle={Math.PI / 2.2}
