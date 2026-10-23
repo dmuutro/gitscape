@@ -6,13 +6,10 @@ import { useEffect, useState } from "react";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import type { CityData, CityLayout } from "@/lib/types";
-import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-
-const colors = themes[defaultThemeId].scene;
-const GROUND_MARGIN = 2;
+import { GROUND_MARGIN, sceneColors } from "./constants";
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layout, setLayout] = useState<CityLayout>();
@@ -36,11 +33,14 @@ export default function CityScene({ data }: { data: CityData }) {
     return (
         <>
             <Canvas camera={{ position: [radius, radius, radius], fov: 45 }}>
-                <color attach="background" args={[colors.skyTop]} />
+                <color attach="background" args={[sceneColors.skyTop]} />
                 <hemisphereLight
-                    args={[colors.hemiSky, colors.hemiGround, 1.5]}
+                    args={[sceneColors.hemiSky, sceneColors.hemiGround, 1.5]}
                 />
-                <directionalLight color={colors.sun} position={[1, 2, 1]} />
+                <directionalLight
+                    color={sceneColors.sun}
+                    position={[1, 2, 1]}
+                />
                 <mesh rotation-x={-Math.PI / 2}>
                     <planeGeometry
                         args={[
@@ -48,7 +48,7 @@ export default function CityScene({ data }: { data: CityData }) {
                             depth + GROUND_MARGIN * 2,
                         ]}
                     />
-                    <meshStandardMaterial color={colors.islandTop} />
+                    <meshStandardMaterial color={sceneColors.islandTop} />
                 </mesh>
                 <Buildings matrices={layout.matrices} />
                 <CameraRig radius={radius} />

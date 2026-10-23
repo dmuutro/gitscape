@@ -41,7 +41,9 @@ src/
     city/getCityData.ts       cache + fetch orchestration
     layout/                   pure layout functions (run in the worker)
     mapping/                  data → visual values (SPEC rules)
+    schema.ts                 CityData Zod schema
     types.ts                  CityData, CityLayout
+    utils.ts                  shared helpers (formatting)
   themes/                     one file per theme + registry
   workers/layout.worker.ts
   shaders/                    *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
@@ -57,6 +59,12 @@ scripts/                      repo tooling (e.g. the color-literal check)
 - `lib/layout` and `lib/mapping` are pure: no React, no three.js, no server code.
 - `components/ui` never imports three.js; `components/scene` never imports server code.
 - No color literals outside `themes/` (CI check).
+
+### File conventions
+
+- Each folder keeps its own `constants.ts`, `types.ts` and `utils.ts`, created only when it has something for them. Shared ones live in `lib/`.
+- Tuning numbers and derived values (speeds, margins, tints) go in `constants.ts`, not at the top of components.
+- Component props stay inline.
 
 ## Config
 

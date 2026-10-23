@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { CityData } from "@/lib/types";
+import { formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
-import { formatNumber } from "./format";
-
-const OFFSET = 12;
+import { TOOLTIP_OFFSET } from "./constants";
 
 export function Tooltip({ repos }: { repos: CityData["repos"] }) {
     const hovered = useSelection((state) => state.hovered);
@@ -14,7 +13,7 @@ export function Tooltip({ repos }: { repos: CityData["repos"] }) {
         const onMove = (event: PointerEvent) => {
             element.current?.style.setProperty(
                 "translate",
-                `${event.clientX + OFFSET}px ${event.clientY + OFFSET}px`,
+                `${event.clientX + TOOLTIP_OFFSET}px ${event.clientY + TOOLTIP_OFFSET}px`,
             );
         };
         window.addEventListener("pointermove", onMove);

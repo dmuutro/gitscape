@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { CityData } from "@/lib/types";
+import { formatDate, formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
-import { formatDate, formatNumber } from "./format";
 
 const close = () => useSelection.setState({ selected: null });
 

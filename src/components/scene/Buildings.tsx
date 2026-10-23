@@ -2,15 +2,13 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { BoxGeometry, Color, type InstancedBufferAttribute } from "three";
 import { useSelection } from "@/store/selection";
-import { defaultThemeId, themes } from "@/themes";
-
-const colors = themes[defaultThemeId].scene;
-const base = new Color(colors.outskirts);
-const selection = new Color(colors.selection);
-const HOVER_TINT = 0.3;
-const DIMMED = 0.4;
-// Pixels the pointer may move between down and up and still count as a click.
-const CLICK_SLOP = 5;
+import {
+    buildingColor,
+    CLICK_SLOP,
+    DIMMED,
+    HOVER_TINT,
+    selectionColor,
+} from "./constants";
 
 export function Buildings({ matrices }: { matrices: Float32Array }) {
     const count = matrices.length / 16;
@@ -28,9 +26,9 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
     useEffect(() => {
         const color = new Color();
         for (let i = 0; i < count; i++) {
-            color.copy(i === selected ? selection : base);
+            color.copy(i === selected ? selectionColor : buildingColor);
             if (i === hovered && i !== selected) {
-                color.lerp(selection, HOVER_TINT);
+                color.lerp(selectionColor, HOVER_TINT);
             }
             if (selected !== null && i !== selected) {
                 color.multiplyScalar(DIMMED);
