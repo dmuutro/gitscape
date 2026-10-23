@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
 import { useEffect, useState } from "react";
+import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -58,6 +59,7 @@ export default function CityScene({ data }: { data: CityData }) {
             </Canvas>
             <Tooltip repos={data.repos} />
             <RepoList repos={data.repos} />
+            <KeyboardShortcuts count={data.repos.length} />
             <RepoPanel data={data} />
         </>
     );
