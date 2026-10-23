@@ -3,11 +3,14 @@
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
 import { useEffect, useState } from "react";
+import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { GROUND_MARGIN, sceneColors } from "@/constants/scene";
 import type { CityData, CityLayout } from "@/lib/types";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
+import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 
@@ -52,8 +55,11 @@ export default function CityScene({ data }: { data: CityData }) {
                 </mesh>
                 <Buildings matrices={layout.matrices} />
                 <CameraRig radius={radius} />
+                <ArrowNavigation matrices={layout.matrices} />
             </Canvas>
             <Tooltip repos={data.repos} />
+            <RepoList repos={data.repos} />
+            <KeyboardShortcuts count={data.repos.length} />
             <RepoPanel data={data} />
         </>
     );

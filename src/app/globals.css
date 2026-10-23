@@ -1,5 +1,9 @@
 @import "tailwindcss";
+@import "shadcn/tailwind.css";
 @import "../themes/dusk.css";
+
+/* shadcn's `dark:` styles are for its own palette; Dusk is styled directly. */
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
     /* Drop Tailwind's palette so only theme tokens exist as color utilities. */
@@ -14,6 +18,24 @@
     --color-accent-hover: var(--ui-accent-hover);
     --color-accent-fg: var(--ui-accent-fg);
     --color-danger: var(--ui-danger);
+
+    --color-background: var(--ui-bg);
+    --color-foreground: var(--ui-text);
+    --color-card: var(--ui-surface);
+    --color-card-foreground: var(--ui-text);
+    --color-popover: var(--ui-surface-raised);
+    --color-popover-foreground: var(--ui-text);
+    --color-primary: var(--ui-accent);
+    --color-primary-foreground: var(--ui-accent-fg);
+    --color-secondary: var(--ui-surface-raised);
+    --color-secondary-foreground: var(--ui-text);
+    --color-muted: var(--ui-surface-raised);
+    --color-muted-foreground: var(--ui-text-muted);
+    --color-destructive: var(--ui-danger);
+    --color-input: var(--ui-border);
+    --color-ring: var(--ui-accent);
+
+    --radius-lg: 0.75rem;
 
     --font-sans: var(--font-space-grotesk);
     --font-mono: var(--font-jetbrains-mono);
@@ -30,4 +52,14 @@ body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
 }

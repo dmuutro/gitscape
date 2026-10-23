@@ -12,7 +12,7 @@ import { useSelection } from "@/store/selection";
 
 export function Buildings({ matrices }: { matrices: Float32Array }) {
     const count = matrices.length / 16;
-    const { hovered, selected } = useSelection();
+    const { hovered, focused, selected } = useSelection();
     const canvas = useThree((state) => state.gl.domElement);
 
     // Layout puts each building's base at y = 0, so the box sits on it.
@@ -27,7 +27,7 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
         const color = new Color();
         for (let i = 0; i < count; i++) {
             color.copy(i === selected ? selectionColor : buildingColor);
-            if (i === hovered && i !== selected) {
+            if ((i === hovered || i === focused) && i !== selected) {
                 color.lerp(selectionColor, HOVER_TINT);
             }
             if (selected !== null && i !== selected) {
@@ -36,7 +36,7 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
             color.toArray(instanceColors, i * 3);
         }
         if (colorAttribute.current) colorAttribute.current.needsUpdate = true;
-    }, [count, hovered, selected, instanceColors]);
+    }, [count, hovered, focused, selected, instanceColors]);
 
     useEffect(() => {
         canvas.style.cursor = hovered === null ? "" : "pointer";
@@ -55,7 +55,8 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
             onClick={(event) => {
                 if (event.delta > CLICK_SLOP) return;
                 event.stopPropagation();
-                useSelection.setState({ selected: event.instanceId ?? null });
+                const repo = event.instanceId ?? null;
+                useSelection.setState({ selected: repo, focused: repo });
             }}
         >
             <instancedBufferAttribute

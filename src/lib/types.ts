@@ -3,6 +3,8 @@ import type { cityDataSchema } from "./schema";
 
 export type CityData = z.infer<typeof cityDataSchema>;
 
+export type Vec2 = [number, number];
+
 export type Rect = { minX: number; minZ: number; maxX: number; maxZ: number };
 
 export type CityLayout = {
