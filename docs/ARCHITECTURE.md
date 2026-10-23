@@ -174,6 +174,8 @@ The landing page passes the bundled demo fixture to the same `<CityScene>`.
 
 All repos in `CityData` are always laid out; filters only hide instances. Toggling a filter never moves another building.
 
+`CityLayout` below is the target. Fields are added by the features that need them, not upfront.
+
 ```ts
 type Shape =
     | "house"
