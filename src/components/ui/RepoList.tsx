@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { INTERACTIVE } from "@/constants/ui";
 import type { CityData } from "@/lib/types";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, isWithin } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
 const optionId = (index: number) => `repo-option-${index}`;
@@ -13,35 +13,17 @@ export function RepoList({ repos }: { repos: CityData["repos"] }) {
     useEffect(() => {
         const last = repos.length - 1;
         const onKeyDown = (event: KeyboardEvent) => {
-            if (
-                event.target instanceof Element &&
-                event.target.closest(INTERACTIVE) &&
-                event.key !== "Escape"
-            ) {
-                return;
-            }
+            if (isWithin(event, INTERACTIVE) && event.key !== "Escape") return;
             const { focused, selected } = useSelection.getState();
-            const current = focused ?? selected ?? 0;
-            const next = {
-                ArrowDown: current + 1,
-                ArrowRight: current + 1,
-                ArrowUp: current - 1,
-                ArrowLeft: current - 1,
-                Home: 0,
-                End: last,
-            }[event.key];
 
-            if (next !== undefined) {
+            if (event.key === "Home" || event.key === "End") {
                 event.preventDefault();
                 useSelection.setState({
-                    focused:
-                        focused === null
-                            ? current
-                            : Math.min(Math.max(next, 0), last),
+                    focused: event.key === "Home" ? 0 : last,
                 });
             } else if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                useSelection.setState({ selected: current });
+                useSelection.setState({ selected: focused ?? selected ?? 0 });
             } else if (event.key === "Escape") {
                 useSelection.setState({ selected: null, focused: null });
             }

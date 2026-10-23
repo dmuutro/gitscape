@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EDITABLE } from "@/constants/ui";
 import { usernameSchema } from "@/lib/schema";
+import { isWithin } from "@/lib/utils";
 
 export function SearchForm() {
     const router = useRouter();
@@ -15,13 +16,7 @@ export function SearchForm() {
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "/") return;
-            if (
-                event.target instanceof Element &&
-                event.target.closest(EDITABLE)
-            ) {
-                return;
-            }
+            if (event.key !== "/" || isWithin(event, EDITABLE)) return;
             event.preventDefault();
             input.current?.focus();
         };
