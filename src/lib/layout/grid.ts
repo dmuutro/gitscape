@@ -1,7 +1,5 @@
+import { SPACING } from "@/constants/layout";
 import type { CityData, CityLayout } from "@/lib/types";
-
-// One lot plus a one-lot gap.
-const SPACING = 2;
 
 export function buildLayout(data: CityData): CityLayout {
     const count = data.repos.length;

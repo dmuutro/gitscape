@@ -2,15 +2,14 @@
 
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
-import { useEffect, useMemo, useState } from "react";
-import { BoxGeometry } from "three";
+import { useEffect, useState } from "react";
+import { RepoPanel } from "@/components/ui/RepoPanel";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { GROUND_MARGIN, sceneColors } from "@/constants/scene";
 import type { CityData, CityLayout } from "@/lib/types";
-import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
+import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-
-const colors = themes[defaultThemeId].scene;
-const GROUND_MARGIN = 2;
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layout, setLayout] = useState<CityLayout>();
@@ -32,39 +31,30 @@ export default function CityScene({ data }: { data: CityData }) {
     const radius = Math.hypot(width, depth) / 2;
 
     return (
-        <Canvas camera={{ position: [radius, radius, radius], fov: 45 }}>
-            <color attach="background" args={[colors.skyTop]} />
-            <hemisphereLight args={[colors.hemiSky, colors.hemiGround, 1.5]} />
-            <directionalLight color={colors.sun} position={[1, 2, 1]} />
-            <mesh rotation-x={-Math.PI / 2}>
-                <planeGeometry
-                    args={[
-                        width + GROUND_MARGIN * 2,
-                        depth + GROUND_MARGIN * 2,
-                    ]}
+        <>
+            <Canvas camera={{ position: [radius, radius, radius], fov: 45 }}>
+                <color attach="background" args={[sceneColors.skyTop]} />
+                <hemisphereLight
+                    args={[sceneColors.hemiSky, sceneColors.hemiGround, 1.5]}
                 />
-                <meshStandardMaterial color={colors.islandTop} />
-            </mesh>
-            <Buildings matrices={layout.matrices} />
-            <CameraRig radius={radius} />
-        </Canvas>
-    );
-}
-
-function Buildings({ matrices }: { matrices: Float32Array }) {
-    // Layout puts each building's base at y = 0, so the box sits on it.
-    const geometry = useMemo(
-        () => new BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
-        [],
-    );
-
-    return (
-        <instancedMesh args={[geometry, undefined, matrices.length / 16]}>
-            <instancedBufferAttribute
-                attach="instanceMatrix"
-                args={[matrices, 16]}
-            />
-            <meshStandardMaterial color={colors.outskirts} />
-        </instancedMesh>
+                <directionalLight
+                    color={sceneColors.sun}
+                    position={[1, 2, 1]}
+                />
+                <mesh rotation-x={-Math.PI / 2}>
+                    <planeGeometry
+                        args={[
+                            width + GROUND_MARGIN * 2,
+                            depth + GROUND_MARGIN * 2,
+                        ]}
+                    />
+                    <meshStandardMaterial color={sceneColors.islandTop} />
+                </mesh>
+                <Buildings matrices={layout.matrices} />
+                <CameraRig radius={radius} />
+            </Canvas>
+            <Tooltip repos={data.repos} />
+            <RepoPanel data={data} />
+        </>
     );
 }
