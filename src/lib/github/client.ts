@@ -1,43 +1,36 @@
 import "server-only";
-import { GraphqlResponseError, graphql } from "@octokit/graphql";
-import type { GitHubClient } from "./types";
+import { graphql } from "@octokit/graphql";
+import type { GitHubClient, RateLimited } from "./types";
+import { isRetryable, notFoundData } from "./utils";
 
-type RateLimit = { rateLimit?: { cost: number; remaining: number } };
+function logCost(data: unknown) {
+    console.info("github", (data as RateLimited).rateLimit);
+    return data;
+}
 
-const isServerError = (error: unknown) =>
-    typeof error === "object" &&
-    error !== null &&
-    "status" in error &&
-    Number(error.status) >= 500;
-
-export function createGitHubClient(token: string): GitHubClient {
-    const request = graphql.defaults({
-        headers: { authorization: `token ${token}` },
-    });
-
+// Turns GitHub's partial NOT_FOUND answers into data, retries a failed
+// request once and logs what each request cost.
+export function handleGitHubErrors(request: GitHubClient): GitHubClient {
     const send = async (
         query: string,
         variables: Record<string, unknown>,
-        retry: boolean,
+        canRetry: boolean,
     ): Promise<unknown> => {
         try {
-            const data = await request<RateLimit>(query, variables);
-            console.info("github", data.rateLimit);
-            return data;
+            return logCost(await request(query, variables));
         } catch (error) {
-            // Unknown logins and deleted repos come back as NOT_FOUND errors
-            // next to otherwise usable data.
-            if (
-                error instanceof GraphqlResponseError &&
-                error.errors?.every((e) => e.type === "NOT_FOUND")
-            ) {
-                return error.data;
-            }
-            if (retry && isServerError(error))
+            const data = notFoundData(error);
+            if (data !== undefined) return logCost(data);
+            if (canRetry && isRetryable(error))
                 return send(query, variables, false);
             throw error;
         }
     };
-
     return (query, variables) => send(query, variables, true);
+}
+
+export function createGitHubClient(token: string): GitHubClient {
+    return handleGitHubErrors(
+        graphql.defaults({ headers: { authorization: `token ${token}` } }),
+    );
 }

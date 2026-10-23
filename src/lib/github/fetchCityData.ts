@@ -7,52 +7,61 @@ import {
 } from "@/constants/github";
 import type { CityData, RepoGroup } from "@/lib/types";
 import { chunk } from "@/lib/utils";
+import { FetchError } from "./errors";
 import { COMMIT_COUNTS, LIST_REPOS } from "./queries";
 import { commitCountsSchema, listPageSchema } from "./schema";
-import type { GitHubClient, RepoNode } from "./types";
-import { compareRepos, toRepo } from "./utils";
+import type { GitHubClient, GroupListing, RepoNode } from "./types";
+import { mapGroups, selectRepos, tiesAtCap, toRepo } from "./utils";
 
-export class FetchError extends Error {
-    constructor(readonly reason: "not-found" | "organization") {
-        super(reason);
+async function fetchPage(
+    client: GitHubClient,
+    login: string,
+    group: RepoGroup,
+    after: string | null,
+) {
+    const page = listPageSchema.parse(
+        await client(LIST_REPOS, { login, ...GROUP_FILTERS[group], after }),
+    );
+    if (!page.user) {
+        throw new FetchError(
+            page.repositoryOwner?.__typename === "Organization"
+                ? "organization"
+                : "not-found",
+        );
     }
+    return page.user;
 }
 
 async function listGroup(
     client: GitHubClient,
     login: string,
     group: RepoGroup,
-) {
+): Promise<GroupListing> {
     const cap = GROUP_CAPS[group];
-    const nodes: RepoNode[] = [];
+    // Keyed by id: star counts can change between pages and repeat a repo.
+    const byId = new Map<string, RepoNode>();
     let after: string | null = null;
     let extraPages = 0;
 
     while (true) {
-        const page = listPageSchema.parse(
-            await client(LIST_REPOS, { login, ...GROUP_FILTERS[group], after }),
+        const { repositories, ...user } = await fetchPage(
+            client,
+            login,
+            group,
+            after,
         );
-        if (!page.user) {
-            throw new FetchError(
-                page.repositoryOwner?.__typename === "Organization"
-                    ? "organization"
-                    : "not-found",
-            );
-        }
-        const { repositories, ...user } = page.user;
-        nodes.push(...repositories.nodes);
+        for (const node of repositories.nodes) byId.set(node.id, node);
+        const nodes = [...byId.values()];
 
         const { hasNextPage, endCursor } = repositories.pageInfo;
-        if (!hasNextPage)
-            return { user, total: repositories.totalCount, nodes };
-        if (nodes.length >= cap) {
-            const tied =
-                nodes.at(-1)?.stargazerCount === nodes[cap - 1].stargazerCount;
-            if (!tied || extraPages === EXTRA_TIE_PAGES) {
-                return { user, total: repositories.totalCount, nodes };
-            }
-            extraPages++;
-        }
+        const pastCap = nodes.length >= cap;
+        const wantsMore =
+            hasNextPage &&
+            (!pastCap ||
+                (extraPages < EXTRA_TIE_PAGES && tiesAtCap(nodes, cap)));
+        if (!wantsMore) return { user, total: repositories.totalCount, nodes };
+
+        if (pastCap) extraPages++;
         after = endCursor;
     }
 }
@@ -82,30 +91,21 @@ export async function fetchCityData(
     client: GitHubClient,
     now = new Date(),
 ): Promise<CityData> {
-    const groupNames = Object.keys(GROUP_FILTERS) as RepoGroup[];
-    const groups = await Promise.all(
-        groupNames.map((group) => listGroup(client, login, group)),
-    );
-
-    const selected = groups
-        .flatMap(({ nodes }, i) =>
-            nodes.toSorted(compareRepos).slice(0, GROUP_CAPS[groupNames[i]]),
-        )
-        .sort(compareRepos);
+    const groups = await mapGroups((group) => listGroup(client, login, group));
+    const repos = selectRepos(groups);
     const commits = await countCommits(
         client,
-        selected.map((node) => node.id),
+        repos.map((node) => node.id),
     );
-    const [sources, forks, archived] = groups;
 
     return {
         version: 1,
-        user: sources.user,
-        repos: selected.map((node) => toRepo(node, commits.get(node.id) ?? 0)),
+        user: groups.sources.user,
+        repos: repos.map((node) => toRepo(node, commits.get(node.id) ?? 0)),
         totals: {
-            sources: sources.total,
-            forks: forks.total,
-            archived: archived.total,
+            sources: groups.sources.total,
+            forks: groups.forks.total,
+            archived: groups.archived.total,
         },
         fetchedAt: now.toISOString(),
     };

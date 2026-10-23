@@ -23,7 +23,8 @@ export const cityDataSchema = z.object({
             // Default branch, all authors; 0 if empty.
             commits: count,
             diskKb: count,
-            pushedAt: z.iso.datetime(),
+            // Null when the repo was never pushed to.
+            pushedAt: z.iso.datetime().nullable(),
             isFork: z.boolean(),
             isArchived: z.boolean(),
         }),

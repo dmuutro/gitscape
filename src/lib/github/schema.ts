@@ -8,7 +8,7 @@ export const repoNodeSchema = z.object({
     description: z.string().nullable(),
     stargazerCount: count,
     diskUsage: count.nullable(),
-    pushedAt: z.iso.datetime(),
+    pushedAt: z.iso.datetime().nullable(),
     isFork: z.boolean(),
     isArchived: z.boolean(),
     primaryLanguage: z
@@ -55,4 +55,15 @@ export const commitCountsSchema = z.object({
             })
             .nullable(),
     ),
+});
+
+const groupPagesSchema = z.array(z.object({ data: listPageSchema }));
+
+export const recordingSchema = z.object({
+    groups: z.object({
+        sources: groupPagesSchema,
+        forks: groupPagesSchema,
+        archived: groupPagesSchema,
+    }),
+    commits: z.array(z.object({ data: commitCountsSchema })),
 });

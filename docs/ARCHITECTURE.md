@@ -100,7 +100,7 @@ type CityData = {
         stars: number;
         commits: number; // default branch, all authors; 0 if empty
         diskKb: number;
-        pushedAt: string;
+        pushedAt: string | null; // null if never pushed
         isFork: boolean;
         isArchived: boolean;
     }[]; // already capped and ranked (SPEC › Ranking)

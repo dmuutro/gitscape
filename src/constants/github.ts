@@ -12,6 +12,8 @@ export const GROUP_FILTERS: Record<
     archived: { isFork: false, isArchived: true },
 };
 
+export const REPO_GROUPS = Object.keys(GROUP_FILTERS) as RepoGroup[];
+
 export const GROUP_CAPS: Record<RepoGroup, number> = {
     sources: 300,
     forks: 100,
@@ -23,3 +25,5 @@ export const EXTRA_TIE_PAGES = 2;
 
 // Counting history is slow on big repos; 100 per request nears GitHub's 10 s limit.
 export const COMMIT_BATCH_SIZE = 25;
+
+export const FIXTURES_DIR = "tests/fixtures/github";
