@@ -10,3 +10,6 @@ export const ARROW_DIRECTIONS: Partial<Record<string, Vec2>> = {
 
 // How much sideways distance counts against a candidate, relative to forward.
 export const OFF_AXIS_WEIGHT = 2;
+
+// The fallback map is drawn top-down with z pointing down the screen.
+export const TOP_DOWN_VIEW: Vec2 = [0, -1];
