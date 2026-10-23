@@ -22,29 +22,33 @@ GET /api/og/<login> ───────────► Redis only → OG image
 
 ## Folders
 
+App code lives in `src/`; tooling and tests stay at the root. Paths elsewhere in the docs (`lib/…`, `themes/…`) are relative to `src/`. The `@/` import alias points to `src/`.
+
 ```
-app/
-  page.tsx                    landing
-  u/[username]/               page, loading, error, not-found
-  api/city/[username]/        JSON
-  api/og/[username]/          OG image
-components/
-  scene/                      everything inside <Canvas>
-  ui/                         DOM overlay
-lib/
-  env.ts                      Zod-validated env vars
-  github/                     queries, Zod schemas, normalize
-  cache/                      Redis, locks
-  city/getCityData.ts         cache + fetch orchestration
-  layout/                     pure layout functions (run in the worker)
-  mapping/                    data → visual values (SPEC rules)
-  types.ts                    CityData, CityLayout
-themes/                       one file per theme + registry
-workers/layout.worker.ts
-shaders/                      *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
-store/
+src/
+  app/
+    page.tsx                  landing
+    u/[username]/             page, loading, error, not-found
+    api/city/[username]/      JSON
+    api/og/[username]/        OG image
+  components/
+    scene/                    everything inside <Canvas>
+    ui/                       DOM overlay
+  lib/
+    env.ts                    Zod-validated env vars
+    github/                   queries, Zod schemas, normalize
+    cache/                    Redis, locks
+    city/getCityData.ts       cache + fetch orchestration
+    layout/                   pure layout functions (run in the worker)
+    mapping/                  data → visual values (SPEC rules)
+    types.ts                  CityData, CityLayout
+  themes/                     one file per theme + registry
+  workers/layout.worker.ts
+  shaders/                    *.glsl, imported as strings (Turbopack rule `type: 'raw'`)
+  store/
 tests/
   fixtures/                   recorded GitHub responses, landing demo city
+scripts/                      repo tooling (e.g. the color-literal check)
 ```
 
 ### Boundaries
