@@ -2,6 +2,8 @@ export type FetchErrorReason =
     | "not-found"
     | "organization"
     | "rate-limited"
+    | "busy"
+    | "redis-down"
     | "github-down";
 
 export class FetchError extends Error {
