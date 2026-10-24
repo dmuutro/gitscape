@@ -1,5 +1,22 @@
+"use client";
+
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import { Suspense } from "react";
+import { USERNAME_PATTERN } from "@/constants/github";
 import { SearchForm } from "./SearchForm";
+
+function RouteSearchForm() {
+    const params = useParams<{ username?: string }>();
+    const routeUsername = params.username ?? "";
+    return (
+        <SearchForm
+            defaultValue={
+                USERNAME_PATTERN.test(routeUsername) ? routeUsername : ""
+            }
+        />
+    );
+}
 
 export function TopBar({ username }: { username?: string }) {
     return (
@@ -10,7 +27,13 @@ export function TopBar({ username }: { username?: string }) {
             >
                 gitscape
             </Link>
-            <SearchForm defaultValue={username} />
+            {username !== undefined ? (
+                <SearchForm defaultValue={username} />
+            ) : (
+                <Suspense fallback={null}>
+                    <RouteSearchForm />
+                </Suspense>
+            )}
         </header>
     );
 }

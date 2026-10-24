@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FetchError } from "@/lib/city/errors";
-import { errorResponse } from "./route";
+import { FetchError } from "./errors";
+import { errorResponse } from "./utils";
 
 const NOW = new Date("2026-10-24T12:00:00Z").getTime();
 
@@ -31,4 +31,10 @@ describe("errorResponse", () => {
         expect(res.status).toBe(502);
         await expect(res.json()).resolves.toEqual({ error: "github-down" });
     });
+});
+
+it("does not interpret arbitrary error messages as application failures", async () => {
+    const res = errorResponse(new Error('{"reason":"rate-limited"}'), NOW);
+    expect(res.status).toBe(502);
+    await expect(res.json()).resolves.toEqual({ error: "github-down" });
 });

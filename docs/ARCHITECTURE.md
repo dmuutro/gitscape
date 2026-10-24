@@ -149,7 +149,7 @@ Every request costs 1 point: a fresh fetch is 4 points for a small account and a
 
 ### Errors
 
-Expected `FetchError` failures are caught by the server page and passed as a safe, serializable payload to `CityErrorView`. Unknown users still use `notFound()`. The client `error.tsx` boundary handles unexpected failures only; it does not decode server exception messages, which production sanitizes. Retry on an expected failure refreshes the server route.
+Expected `FetchError` failures are caught by the server page and passed as a safe, serializable payload to `CityErrorView`. Unknown users still use `notFound()`. The client `error.tsx` boundary handles unexpected failures only; it does not decode server exception messages, which production sanitizes. Retry on an expected failure refreshes the server route. Reset times use explicitly labeled UTC to keep server rendering and client hydration identical. Search inputs retain the route username on loading and error views.
 
 | Case                                | Page                                      | API                 |
 | ----------------------------------- | ----------------------------------------- | ------------------- |
@@ -172,7 +172,7 @@ Expected `FetchError` failures are caught by the server page and passed as a saf
 
 The landing page passes the bundled demo fixture to the same `<CityScene>`.
 
-The repository list is available while layout loads and if the worker fails to start, load, or calculate. Without layout it uses linear keyboard navigation; with layout the fallback adds the top-down map and spatial navigation. Worker failure never hides the repository panel or list.
+One repository list stays mounted while layout loads and if the worker fails to start, load, or calculate, preserving DOM focus. It remains screen-reader accessible during normal 3D loading; the visible fallback appears only when WebGL is unavailable, its context is lost, or the worker fails. Without layout it uses linear keyboard navigation; with layout the fallback adds the top-down map and spatial navigation. Worker failure never hides the repository panel or list.
 
 ### Store (Zustand)
 

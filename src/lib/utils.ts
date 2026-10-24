@@ -8,6 +8,7 @@ export const formatTime = new Intl.DateTimeFormat("en", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZone: "UTC",
 }).format;
 
 export { cn } from "cn";

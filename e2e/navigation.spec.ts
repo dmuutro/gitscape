@@ -48,3 +48,69 @@ test("repositories remain usable when the layout worker cannot start", async ({
     await page.keyboard.press("Enter");
     await expect(page.getByRole("complementary")).toBeVisible();
 });
+
+test("case-only searches restore the canonical username", async ({ page }) => {
+    await page.goto("/u/torvalds");
+    const input = page.getByRole("textbox", { name: "GitHub username" });
+    await expect(page.getByRole("main").locator("canvas")).toBeVisible();
+    await input.fill("TORVALDS");
+    await input.press("Enter");
+    await expect(page).toHaveURL("/u/TORVALDS");
+    await expect(input).toHaveValue("torvalds");
+    await input.fill("TORVALDS");
+    await input.press("Enter");
+    await expect(input).toHaveValue("torvalds");
+});
+
+test("not-found pages retain the requested username", async ({ page }) => {
+    await page.goto("/u/missing-fixture-user");
+    await expect(
+        page.getByRole("heading", { name: "No city here… yet" }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole("textbox", { name: "GitHub username" }),
+    ).toHaveValue("missing-fixture-user");
+});
+
+test("layout loading keeps the list focused without flashing the visible fallback", async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        const NativeWorker = window.Worker;
+        window.Worker = class extends NativeWorker {
+            postMessage(
+                message: unknown,
+                options: Transferable[] | StructuredSerializeOptions = {},
+            ) {
+                window.addEventListener(
+                    "release-layout",
+                    () =>
+                        super.postMessage(
+                            message,
+                            Array.isArray(options)
+                                ? { transfer: options }
+                                : options,
+                        ),
+                    { once: true },
+                );
+            }
+        };
+    });
+    await page.goto("/u/gaearon");
+    const list = page.getByRole("listbox");
+    await expect(list).toHaveClass("sr-only");
+    await expect(
+        page.getByText("The 3D city is unavailable.", { exact: false }),
+    ).toHaveCount(0);
+    await list.focus();
+    await expect(list).toBeFocused();
+    const original = await list.elementHandle();
+    await page.evaluate(() =>
+        window.dispatchEvent(new Event("release-layout")),
+    );
+    await expect(page.getByRole("main").locator("canvas")).toBeVisible();
+    await expect(list).toBeFocused();
+    expect(
+        await list.evaluate((node, previous) => node === previous, original),
+    ).toBe(true);
+});

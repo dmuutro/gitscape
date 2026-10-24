@@ -22,7 +22,12 @@ export default async function CityPage({
             notFound();
         }
         if (error instanceof FetchError) {
-            return <CityErrorView failure={parseFetchError(error)} />;
+            return (
+                <CityErrorView
+                    failure={parseFetchError(error)}
+                    username={username}
+                />
+            );
         }
         throw error;
     }

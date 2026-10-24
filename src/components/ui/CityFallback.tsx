@@ -3,29 +3,25 @@ import { useArrowNavigation } from "@/hooks/useArrowNavigation";
 import type { CityData, CityLayout } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
-import { RepoList } from "./RepoList";
 
 const topDown = () => TOP_DOWN_VIEW;
 
 export function CityFallback({
     data,
     layout,
-    loading = false,
 }: {
     data: CityData;
     layout?: CityLayout;
-    loading?: boolean;
 }) {
     const focused = useSelection((state) => state.focused);
     const selected = useSelection((state) => state.selected);
     useArrowNavigation(layout?.matrices, topDown);
 
     return (
-        <div className="absolute inset-0 flex flex-col items-center gap-6 overflow-auto bg-bg px-4 pt-40 pb-8">
+        <>
             <p className="text-sm text-text-muted">
-                {loading
-                    ? "Preparing the city… You can browse its repositories below."
-                    : "The 3D city is unavailable. You can still browse its repositories."}
+                The 3D city is unavailable. You can still browse its
+                repositories.
             </p>
             {layout && (
                 <svg
@@ -56,7 +52,6 @@ export function CityFallback({
                     })}
                 </svg>
             )}
-            <RepoList repos={data.repos} visible />
-        </div>
+        </>
     );
 }

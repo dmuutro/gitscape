@@ -1,4 +1,3 @@
-import { createMemoryCacheStore } from "@/lib/cache/memory";
 import "server-only";
 import { after } from "next/server";
 import { cache } from "react";
@@ -10,6 +9,7 @@ import {
     LOCK_TTL_SECONDS,
     LOCK_WAIT_MS,
 } from "@/constants/cache";
+import { createMemoryCacheStore } from "@/lib/cache/memory";
 import {
     createRedisRateLimiter,
     createUnlimitedRateLimiter,

@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export const fetchErrorReasons = [
     "not-found",
     "organization",
@@ -12,12 +10,10 @@ export const fetchErrorReasons = [
 
 export type FetchErrorReason = (typeof fetchErrorReasons)[number];
 
-export const fetchErrorPayloadSchema = z.object({
-    reason: z.enum(fetchErrorReasons),
-    resetAt: z.iso.datetime().optional(),
-});
-
-export type FetchErrorPayload = z.infer<typeof fetchErrorPayloadSchema>;
+export type FetchErrorPayload = {
+    reason: FetchErrorReason;
+    resetAt?: string;
+};
 
 export class FetchError extends Error {
     name = "FetchError";
@@ -26,12 +22,7 @@ export class FetchError extends Error {
         readonly reason: FetchErrorReason,
         readonly resetAt?: Date,
     ) {
-        super(
-            JSON.stringify({
-                reason,
-                resetAt: resetAt?.toISOString(),
-            } satisfies FetchErrorPayload),
-        );
+        super(reason);
     }
 }
 
@@ -41,16 +32,6 @@ export function parseFetchError(error: unknown): FetchErrorPayload {
             reason: error.reason,
             resetAt: error.resetAt?.toISOString(),
         };
-    }
-    if (error instanceof Error) {
-        try {
-            const parsed = fetchErrorPayloadSchema.safeParse(
-                JSON.parse(error.message),
-            );
-            if (parsed.success) return parsed.data;
-        } catch {
-            // Fall through to generic github-down.
-        }
     }
     return { reason: "github-down" };
 }

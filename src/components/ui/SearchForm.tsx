@@ -40,6 +40,12 @@ export function SearchForm({
             setInvalid(true);
             return;
         }
+        if (
+            input.current &&
+            username.toLowerCase() === defaultValue.toLowerCase()
+        ) {
+            input.current.value = defaultValue;
+        }
         input.current?.blur();
         router.push(`/u/${username}`);
     };

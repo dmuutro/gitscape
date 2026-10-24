@@ -8,9 +8,11 @@ import { errorCopy } from "./errorCopy";
 
 export function CityErrorView({
     failure,
+    username,
     reset,
 }: {
     failure: FetchErrorPayload;
+    username?: string;
     reset?: () => void;
 }) {
     const router = useRouter();
@@ -18,7 +20,7 @@ export function CityErrorView({
 
     return (
         <main className="flex h-full flex-col items-center justify-center gap-4 bg-bg px-4 text-center">
-            <TopBar />
+            <TopBar username={username} />
             <div className="flex flex-col gap-1">
                 <h1 className="font-semibold text-xl">{heading}</h1>
                 <p className="text-sm text-text-muted">{detail}</p>

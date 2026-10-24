@@ -74,25 +74,14 @@ export default function CityScene({ data }: { data: CityData }) {
         };
     }, [canvas]);
 
-    if (!layout) {
-        return (
-            <>
-                <CityFallback data={data} loading={!layoutFailed} />
-                <KeyboardShortcuts count={data.repos.length} linear />
-                <RepoPanel data={data} />
-            </>
-        );
-    }
-
-    const { minX, minZ, maxX, maxZ } = layout.bounds;
-    const width = maxX - minX;
-    const depth = maxZ - minZ;
+    const width = layout ? layout.bounds.maxX - layout.bounds.minX : 0;
+    const depth = layout ? layout.bounds.maxZ - layout.bounds.minZ : 0;
     const radius = Math.hypot(width, depth) / 2;
-    const fallback = !supported || contextLost;
+    const fallback = !supported || contextLost || layoutFailed;
 
     return (
         <>
-            {supported && (
+            {supported && layout && (
                 <Canvas
                     ref={setCanvas}
                     camera={{ position: [radius, radius, radius], fov: 45 }}
@@ -126,15 +115,18 @@ export default function CityScene({ data }: { data: CityData }) {
                     )}
                 </Canvas>
             )}
-            {fallback ? (
-                <CityFallback data={data} layout={layout} />
-            ) : (
-                <>
-                    <Tooltip repos={data.repos} />
-                    <RepoList repos={data.repos} />
-                </>
-            )}
-            <KeyboardShortcuts count={data.repos.length} />
+            <div
+                className={
+                    fallback
+                        ? "absolute inset-0 flex flex-col items-center gap-6 overflow-auto bg-bg px-4 pt-40 pb-8"
+                        : undefined
+                }
+            >
+                {fallback && <CityFallback data={data} layout={layout} />}
+                <RepoList repos={data.repos} visible={fallback} />
+            </div>
+            {!fallback && <Tooltip repos={data.repos} />}
+            <KeyboardShortcuts count={data.repos.length} linear={!layout} />
             <RepoPanel data={data} />
         </>
     );

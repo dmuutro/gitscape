@@ -15,7 +15,7 @@ export function errorCopy({ reason, resetAt }: FetchErrorPayload): {
             };
         case "rate-limited": {
             const when = resetAt
-                ? `try again at ${formatTime(new Date(resetAt))}`
+                ? `try again at ${formatTime(new Date(resetAt))} UTC`
                 : "try again in a few minutes";
             return {
                 heading: `GitHub rate limit reached — ${when}`,

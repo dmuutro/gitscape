@@ -34,6 +34,7 @@ describe("city page errors", () => {
             expect(page.type).toBe(CityErrorView);
             expect(page.props).toEqual({
                 failure: { reason, resetAt: resetAt.toISOString() },
+                username: "torvalds",
             });
         },
     );
