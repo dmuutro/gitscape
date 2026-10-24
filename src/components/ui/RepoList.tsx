@@ -29,11 +29,12 @@ export function RepoList({
                     ? "flex w-full max-w-sm flex-col rounded-2xl border border-border bg-surface p-2"
                     : "sr-only"
             }
-            onFocus={() =>
+            onFocus={() => {
+                if (repos.length === 0) return;
                 useSelection.setState((state) => ({
                     focused: state.focused ?? state.selected ?? 0,
-                }))
-            }
+                }));
+            }}
         >
             {repos.map((repo, index) => (
                 // biome-ignore lint/a11y/useKeyWithClickEvents: keys are handled for the whole list by KeyboardShortcuts.

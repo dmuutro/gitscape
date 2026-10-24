@@ -5,6 +5,7 @@ import { useSelection } from "@/store/selection";
 
 export function KeyboardShortcuts({ count }: { count: number }) {
     useEffect(() => {
+        if (count === 0) return;
         const last = count - 1;
         const onKeyDown = (event: KeyboardEvent) => {
             if (isWithin(event, INTERACTIVE) && event.key !== "Escape") return;

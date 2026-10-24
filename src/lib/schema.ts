@@ -17,13 +17,14 @@ export const cityDataSchema = z.object({
             name: z.string().min(1),
             description: z.string().nullable(),
             language: z
-                .object({ name: z.string(), color: z.string() })
+                .object({ name: z.string(), color: z.string().nullable() })
                 .nullable(),
             stars: count,
             // Default branch, all authors; 0 if empty.
             commits: count,
             diskKb: count,
-            pushedAt: z.iso.datetime(),
+            // Null when the repo was never pushed to.
+            pushedAt: z.iso.datetime().nullable(),
             isFork: z.boolean(),
             isArchived: z.boolean(),
         }),

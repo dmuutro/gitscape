@@ -14,7 +14,10 @@ export function RepoPanel({ data }: { data: CityData }) {
         ["Language", repo.language?.name ?? "None"],
         ["Stars", formatNumber(repo.stars)],
         ["Commits", formatNumber(repo.commits)],
-        ["Last push", formatDate(new Date(repo.pushedAt))],
+        [
+            "Last push",
+            repo.pushedAt ? formatDate(new Date(repo.pushedAt)) : "Never",
+        ],
     ];
 
     return (
