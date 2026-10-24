@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FetchError } from "@/lib/github/errors";
+import { FetchError } from "@/lib/city/errors";
 import { errorResponse } from "./route";
 
 const NOW = new Date("2026-10-24T12:00:00Z").getTime();

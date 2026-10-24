@@ -13,46 +13,16 @@ export const lockKey = (login: string) =>
 
 export function parseCachedCity(raw: unknown): CityData | null {
     if (raw === null || raw === undefined) return null;
-    const value = typeof raw === "string" ? JSON.parse(raw) : raw;
+    let value = raw;
+    if (typeof raw === "string") {
+        try {
+            value = JSON.parse(raw);
+        } catch {
+            return null;
+        }
+    }
     const parsed = cityDataSchema.safeParse(value);
     return parsed.success ? parsed.data : null;
-}
-
-export function createMemoryCacheStore(): CacheStore {
-    const entries = new Map<string, { value: unknown; expiresAt: number }>();
-
-    const isLive = (key: string) => {
-        const entry = entries.get(key);
-        if (!entry) return false;
-        if (Date.now() >= entry.expiresAt) {
-            entries.delete(key);
-            return false;
-        }
-        return true;
-    };
-
-    return {
-        async get(key) {
-            return isLive(key) ? (entries.get(key)?.value ?? null) : null;
-        },
-        async set(key, value, ttlSeconds) {
-            entries.set(key, {
-                value,
-                expiresAt: Date.now() + ttlSeconds * 1000,
-            });
-        },
-        async acquireLock(key, ttlSeconds) {
-            if (isLive(key)) return false;
-            entries.set(key, {
-                value: "1",
-                expiresAt: Date.now() + ttlSeconds * 1000,
-            });
-            return true;
-        },
-        async releaseLock(key) {
-            entries.delete(key);
-        },
-    };
 }
 
 export function createRedisCacheStore(url: string, token: string): CacheStore {
@@ -65,14 +35,19 @@ export function createRedisCacheStore(url: string, token: string): CacheStore {
             await redis.set(key, value, { ex: ttlSeconds });
         },
         async acquireLock(key, ttlSeconds) {
-            const result = await redis.set(key, "1", {
+            const token = crypto.randomUUID();
+            const result = await redis.set(key, token, {
                 nx: true,
                 ex: ttlSeconds,
             });
-            return result === "OK";
+            return result === "OK" ? token : null;
         },
-        async releaseLock(key) {
-            await redis.del(key);
+        async releaseLock(key, token) {
+            await redis.eval(
+                'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end',
+                [key],
+                [token],
+            );
         },
     };
 }

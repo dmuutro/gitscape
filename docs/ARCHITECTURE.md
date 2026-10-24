@@ -37,8 +37,10 @@ src/
   lib/
     env.ts                    Zod-validated env vars
     github/                   queries, Zod schemas, normalize
-    cache/                    Redis, locks
+    cache/                    Redis and memory stores, locks
     city/getCityData.ts       cache + fetch orchestration
+    city/errors.ts            shared application failure contract
+    navigation.ts             pure directional navigation helpers
     layout/                   pure layout functions (run in the worker)
     mapping/                  data → visual values (SPEC rules)
     schema.ts                 CityData Zod schema
@@ -136,7 +138,7 @@ Every request costs 1 point: a fresh fetch is 4 points for a small account and a
 | Redis `city:v1:<login>` | All requests      | Real cache. Fresh 6 h, kept 7 days                                             |
 - **Fresh:** return.
 - **Stale (6 h – 7 d):** return it. Refresh with Next.js `after()` only if the lock is free and the requester is under their rate limit; otherwise just serve stale.
-- **Miss:** take lock `lock:city:<login>` (`SET NX EX 30`). The winner fetches and writes. Others poll the key every 250 ms for up to 8 s, then show "busy, try again".
+- **Miss:** take lock `lock:city:<login>` (`SET NX EX 30`). The winner fetches and writes. Locks carry a unique ownership token; release atomically deletes only a matching token. Live GitHub work shares a 25-second abort deadline, shorter than the 30-second lease. Others poll the key every 250 ms for up to 8 s, then show "busy, try again".
 - **Redis down:** fail closed. No GitHub calls (there's no shared limiter to protect the quota); every city page shows "temporarily unavailable"; the landing demo still works. Logged.
 
 ### Protection
@@ -147,15 +149,17 @@ Every request costs 1 point: a fresh fetch is 4 points for a small account and a
 
 ### Errors
 
-| Case                                | Page                                  | API                 |
-| ----------------------------------- | ------------------------------------- | ------------------- |
-| Unknown user                        | `not-found.tsx`                       | 404                 |
-| Organization                        | `error.tsx`                           | 404                 |
-| GitHub rate limited, nothing cached | `error.tsx` with reset time           | 429 + `Retry-After` |
-| Our rate limit hit                  | `error.tsx`                           | 429                 |
-| Lock wait timed out                 | `error.tsx` "busy"                    | 503                 |
-| Redis down                          | `error.tsx` "temporarily unavailable" | 503                 |
-| GitHub down                         | `error.tsx`                           | 502                 |
+Expected `FetchError` failures are caught by the server page and passed as a safe, serializable payload to `CityErrorView`. Unknown users still use `notFound()`. The client `error.tsx` boundary handles unexpected failures only; it does not decode server exception messages, which production sanitizes. Retry on an expected failure refreshes the server route.
+
+| Case                                | Page                                      | API                 |
+| ----------------------------------- | ----------------------------------------- | ------------------- |
+| Unknown user                        | `not-found.tsx`                           | 404                 |
+| Organization                        | `CityErrorView`                           | 404                 |
+| GitHub rate limited, nothing cached | `CityErrorView` with reset time           | 429 + `Retry-After` |
+| Our rate limit hit                  | `CityErrorView`                           | 429                 |
+| Lock wait timed out                 | `CityErrorView` "busy"                    | 503                 |
+| Redis down                          | `CityErrorView` "temporarily unavailable" | 503                 |
+| GitHub down                         | `CityErrorView`                           | 502                 |
 
 ## Client
 
@@ -167,6 +171,8 @@ Every request costs 1 point: a fresh fetch is 4 points for a small account and a
 4. Reveal + intro camera play. Input enables when the reveal ends (= "interactive").
 
 The landing page passes the bundled demo fixture to the same `<CityScene>`.
+
+The repository list is available while layout loads and if the worker fails to start, load, or calculate. Without layout it uses linear keyboard navigation; with layout the fallback adds the top-down map and spatial navigation. Worker failure never hides the repository panel or list.
 
 ### Store (Zustand)
 

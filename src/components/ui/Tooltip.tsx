@@ -16,7 +16,7 @@ export function Tooltip({ repos }: { repos: CityData["repos"] }) {
                 `${event.clientX + TOOLTIP_OFFSET}px ${event.clientY + TOOLTIP_OFFSET}px`,
             );
         };
-        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointermove", onMove, { passive: true });
         return () => window.removeEventListener("pointermove", onMove);
     }, []);
 

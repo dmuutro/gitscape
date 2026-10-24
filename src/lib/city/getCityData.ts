@@ -1,8 +1,10 @@
+import { createMemoryCacheStore } from "@/lib/cache/memory";
 import "server-only";
 import { after } from "next/server";
 import { cache } from "react";
 import {
     CACHE_TTL_SECONDS,
+    CITY_FETCH_TIMEOUT_MS,
     FRESH_MS,
     LOCK_POLL_MS,
     LOCK_TTL_SECONDS,
@@ -15,15 +17,14 @@ import {
 } from "@/lib/cache/ratelimit";
 import {
     cityKey,
-    createMemoryCacheStore,
     createRedisCacheStore,
     lockKey,
     parseCachedCity,
 } from "@/lib/cache/redis";
 import type { CacheStore, RateLimiter } from "@/lib/cache/types";
+import { FetchError } from "@/lib/city/errors";
 import { env } from "@/lib/env";
 import { createGitHubClient } from "@/lib/github/client";
-import { FetchError } from "@/lib/github/errors";
 import { fetchCityData } from "@/lib/github/fetchCityData";
 import { createFixtureClient } from "@/lib/github/fixtureClient";
 import { usernameSchema } from "@/lib/schema";
@@ -73,18 +74,18 @@ async function refreshInBackground(
 ) {
     const cKey = cityKey(login);
     const lKey = lockKey(login);
-    let locked = false;
+    let token: string | null = null;
     try {
-        locked = await deps.store.acquireLock(lKey, LOCK_TTL_SECONDS);
-        if (!locked) return;
+        token = await deps.store.acquireLock(lKey, LOCK_TTL_SECONDS);
+        if (!token) return;
         if (!(await deps.rateLimit(ip))) return;
         const fresh = await deps.fetchCity(login);
         await deps.store.set(cKey, fresh, CACHE_TTL_SECONDS);
     } catch (error) {
         console.error("refresh", error);
     } finally {
-        if (locked) {
-            await deps.store.releaseLock(lKey).catch(() => {});
+        if (token) {
+            await deps.store.releaseLock(lKey, token).catch(() => {});
         }
     }
 }
@@ -109,7 +110,8 @@ export async function loadCityData(
         return cached;
     }
 
-    if (await tryLock(deps.store, lKey)) {
+    const token = await tryLock(deps.store, lKey);
+    if (token) {
         try {
             const ip = await deps.getIp();
             if (!(await checkRateLimit(deps.rateLimit, ip))) {
@@ -124,7 +126,7 @@ export async function loadCityData(
             }
             return data;
         } finally {
-            await deps.store.releaseLock(lKey).catch(() => {});
+            await deps.store.releaseLock(lKey, token).catch(() => {});
         }
     }
 
@@ -160,7 +162,10 @@ const defaultDeps: CityDataDeps = {
             login,
             env.useFixtures
                 ? createFixtureClient(login)
-                : createGitHubClient(env.GITHUB_TOKEN),
+                : createGitHubClient(
+                      env.GITHUB_TOKEN,
+                      AbortSignal.timeout(CITY_FETCH_TIMEOUT_MS),
+                  ),
         ),
     scheduleAfter: (task) => after(task),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

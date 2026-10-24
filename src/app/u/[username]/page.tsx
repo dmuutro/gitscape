@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CityScene } from "@/components/scene";
+import { CityErrorView } from "@/components/ui/CityErrorView";
 import { EmptyCity } from "@/components/ui/EmptyCity";
 import { TopBar } from "@/components/ui/TopBar";
+import { FetchError, parseFetchError } from "@/lib/city/errors";
 import { getCityData } from "@/lib/city/getCityData";
-import { FetchError } from "@/lib/github/errors";
 
 export default async function CityPage({
     params,
@@ -19,6 +20,9 @@ export default async function CityPage({
     } catch (error) {
         if (error instanceof FetchError && error.reason === "not-found") {
             notFound();
+        }
+        if (error instanceof FetchError) {
+            return <CityErrorView failure={parseFetchError(error)} />;
         }
         throw error;
     }

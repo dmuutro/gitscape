@@ -11,6 +11,9 @@ export const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 // 30 seconds: max time a single fetch holds the lock.
 export const LOCK_TTL_SECONDS = 30;
 
+// Abort GitHub work before the lock lease expires.
+export const CITY_FETCH_TIMEOUT_MS = 25_000;
+
 // Poll every 250 ms for up to 8 s when another request holds the lock.
 export const LOCK_POLL_MS = 250;
 export const LOCK_WAIT_MS = 8000;

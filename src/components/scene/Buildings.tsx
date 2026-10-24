@@ -1,14 +1,10 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { BoxGeometry, Color, type InstancedBufferAttribute } from "three";
-import {
-    buildingColor,
-    CLICK_SLOP,
-    DIMMED,
-    HOVER_TINT,
-    selectionColor,
-} from "@/constants/scene";
+import { CLICK_SLOP, DIMMED, HOVER_TINT } from "@/constants/scene";
 import { useSelection } from "@/store/selection";
+
+import { defaultThemeId, themes } from "@/themes";
 
 export function Buildings({ matrices }: { matrices: Float32Array }) {
     const count = matrices.length / 16;
@@ -23,8 +19,13 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
     const instanceColors = useMemo(() => new Float32Array(count * 3), [count]);
     const colorAttribute = useRef<InstancedBufferAttribute>(null);
 
+    useEffect(() => () => geometry.dispose(), [geometry]);
+
     useEffect(() => {
         const color = new Color();
+        const sceneColors = themes[defaultThemeId].scene;
+        const buildingColor = new Color(sceneColors.outskirts);
+        const selectionColor = new Color(sceneColors.selection);
         for (let i = 0; i < count; i++) {
             color.copy(i === selected ? selectionColor : buildingColor);
             if ((i === hovered || i === focused) && i !== selected) {
@@ -40,6 +41,9 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
 
     useEffect(() => {
         canvas.style.cursor = hovered === null ? "" : "pointer";
+        return () => {
+            canvas.style.cursor = "";
+        };
     }, [canvas, hovered]);
 
     return (

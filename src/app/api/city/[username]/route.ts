@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
+import { type FetchError, parseFetchError } from "@/lib/city/errors";
 import { getCityData } from "@/lib/city/getCityData";
-import { type FetchError, parseFetchError } from "@/lib/github/errors";
 
 export function errorResponse(
     error: unknown,

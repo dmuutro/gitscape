@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { gridDirection, nearestInDirection } from "./navigation";
 import type { Vec2 } from "./types";
-import { gridDirection, nearestInDirection } from "./utils";
 
 // 3×3 grid, index = row * 3 + col, row 0 at the top.
 const grid: Vec2[] = [0, 1, 2].flatMap((row) =>

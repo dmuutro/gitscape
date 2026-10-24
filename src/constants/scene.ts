@@ -1,10 +1,3 @@
-import { Color } from "three";
-import { defaultThemeId, themes } from "@/themes";
-
-export const sceneColors = themes[defaultThemeId].scene;
-export const buildingColor = new Color(sceneColors.outskirts);
-export const selectionColor = new Color(sceneColors.selection);
-
 export const GROUND_MARGIN = 2;
 
 export const CAMERA_SMOOTH_TIME = 0.1;

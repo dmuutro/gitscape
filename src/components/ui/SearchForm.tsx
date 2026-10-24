@@ -19,6 +19,11 @@ export function SearchForm({
     const [invalid, setInvalid] = useState(false);
 
     useEffect(() => {
+        if (input.current) input.current.value = defaultValue;
+        setInvalid(false);
+    }, [defaultValue]);
+
+    useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key !== "/" || isWithin(event, EDITABLE)) return;
             event.preventDefault();
@@ -35,6 +40,7 @@ export function SearchForm({
             setInvalid(true);
             return;
         }
+        input.current?.blur();
         router.push(`/u/${username}`);
     };
 
