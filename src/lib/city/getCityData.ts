@@ -9,13 +9,18 @@ import {
     LOCK_WAIT_MS,
 } from "@/constants/cache";
 import {
+    createRedisRateLimiter,
+    createUnlimitedRateLimiter,
+    getRequesterIp,
+} from "@/lib/cache/ratelimit";
+import {
     cityKey,
     createMemoryCacheStore,
     createRedisCacheStore,
     lockKey,
     parseCachedCity,
 } from "@/lib/cache/redis";
-import type { CacheStore } from "@/lib/cache/types";
+import type { CacheStore, RateLimiter } from "@/lib/cache/types";
 import { env } from "@/lib/env";
 import { createGitHubClient } from "@/lib/github/client";
 import { FetchError } from "@/lib/github/errors";
@@ -26,6 +31,8 @@ import type { CityData } from "@/lib/types";
 
 export type CityDataDeps = {
     store: CacheStore;
+    rateLimit: RateLimiter;
+    getIp: () => Promise<string>;
     fetchCity: (login: string) => Promise<CityData>;
     scheduleAfter: (task: () => Promise<void>) => void;
     sleep: (ms: number) => Promise<void>;
@@ -50,13 +57,27 @@ async function tryLock(store: CacheStore, key: string) {
     }
 }
 
-async function refreshInBackground(login: string, deps: CityDataDeps) {
+async function checkRateLimit(rateLimit: RateLimiter, ip: string) {
+    try {
+        return await rateLimit(ip);
+    } catch (error) {
+        console.error("redis", error);
+        throw new FetchError("redis-down");
+    }
+}
+
+async function refreshInBackground(
+    login: string,
+    ip: string,
+    deps: CityDataDeps,
+) {
     const cKey = cityKey(login);
     const lKey = lockKey(login);
     let locked = false;
     try {
         locked = await deps.store.acquireLock(lKey, LOCK_TTL_SECONDS);
         if (!locked) return;
+        if (!(await deps.rateLimit(ip))) return;
         const fresh = await deps.fetchCity(login);
         await deps.store.set(cKey, fresh, CACHE_TTL_SECONDS);
     } catch (error) {
@@ -82,13 +103,18 @@ export async function loadCityData(
     if (cached) {
         const age = deps.now() - new Date(cached.fetchedAt).getTime();
         if (age >= FRESH_MS) {
-            deps.scheduleAfter(() => refreshInBackground(login, deps));
+            const ip = await deps.getIp();
+            deps.scheduleAfter(() => refreshInBackground(login, ip, deps));
         }
         return cached;
     }
 
     if (await tryLock(deps.store, lKey)) {
         try {
+            const ip = await deps.getIp();
+            if (!(await checkRateLimit(deps.rateLimit, ip))) {
+                throw new FetchError("ip-rate-limited");
+            }
             const data = await deps.fetchCity(login);
             try {
                 await deps.store.set(cKey, data, CACHE_TTL_SECONDS);
@@ -118,8 +144,17 @@ const defaultStore = env.useFixtures
           env.UPSTASH_REDIS_REST_TOKEN,
       );
 
+const defaultRateLimit = env.useFixtures
+    ? createUnlimitedRateLimiter()
+    : createRedisRateLimiter(
+          env.UPSTASH_REDIS_REST_URL,
+          env.UPSTASH_REDIS_REST_TOKEN,
+      );
+
 const defaultDeps: CityDataDeps = {
     store: defaultStore,
+    rateLimit: defaultRateLimit,
+    getIp: getRequesterIp,
     fetchCity: (login) =>
         fetchCityData(
             login,

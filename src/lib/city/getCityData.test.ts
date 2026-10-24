@@ -25,9 +25,13 @@ function setup(overrides: Partial<CityDataDeps> = {}) {
     const store = createMemoryCacheStore();
     const afterTasks: (() => Promise<void>)[] = [];
     const fetchCity = vi.fn(async () => cityAt(NOW));
+    const rateLimit = vi.fn(async () => true);
+    const getIp = vi.fn(async () => "203.0.113.1");
     const sleep = vi.fn(async () => {});
     const deps: CityDataDeps = {
         store,
+        rateLimit,
+        getIp,
         fetchCity,
         scheduleAfter: (task) => afterTasks.push(task),
         sleep,
@@ -39,7 +43,16 @@ function setup(overrides: Partial<CityDataDeps> = {}) {
             await afterTasks.shift()?.();
         }
     };
-    return { store, deps, fetchCity, sleep, afterTasks, flushAfter };
+    return {
+        store,
+        deps,
+        fetchCity,
+        rateLimit,
+        getIp,
+        sleep,
+        afterTasks,
+        flushAfter,
+    };
 }
 
 describe("loadCityData", () => {
@@ -95,6 +108,37 @@ describe("loadCityData", () => {
         expect(result).toEqual(stale);
         await flushAfter();
         expect(fetchCity).not.toHaveBeenCalled();
+    });
+
+    it("skips the background refresh when the requester is over the rate limit", async () => {
+        const { store, deps, fetchCity, rateLimit, flushAfter } = setup();
+        rateLimit.mockResolvedValueOnce(false);
+        const stale = cityAt(NOW - FRESH_MS - 10_000);
+        await store.set(cityKey("torvalds"), stale, CACHE_TTL_SECONDS);
+
+        const result = await loadCityData("torvalds", deps);
+        expect(result).toEqual(stale);
+        await flushAfter();
+        expect(rateLimit).toHaveBeenCalledWith("203.0.113.1");
+        expect(fetchCity).not.toHaveBeenCalled();
+        // Lock was released even though the refresh was skipped.
+        await expect(
+            store.acquireLock(lockKey("torvalds"), LOCK_TTL_SECONDS),
+        ).resolves.toBe(true);
+    });
+
+    it("throws ip-rate-limited on a cache miss when over the rate limit and releases the lock", async () => {
+        const { store, deps, fetchCity, rateLimit } = setup();
+        rateLimit.mockResolvedValueOnce(false);
+
+        await expect(loadCityData("torvalds", deps)).rejects.toEqual(
+            new FetchError("ip-rate-limited"),
+        );
+        expect(rateLimit).toHaveBeenCalledWith("203.0.113.1");
+        expect(fetchCity).not.toHaveBeenCalled();
+        await expect(
+            store.acquireLock(lockKey("torvalds"), LOCK_TTL_SECONDS),
+        ).resolves.toBe(true);
     });
 
     it("fetches on a miss, caches for 7 days and releases the lock", async () => {
