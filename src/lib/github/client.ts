@@ -1,7 +1,7 @@
 import "server-only";
 import { graphql } from "@octokit/graphql";
 import type { GitHubClient, RateLimited } from "./types";
-import { isRetryable, notFoundData } from "./utils";
+import { isRetryable, notFoundData, toFetchError } from "./utils";
 
 function logCost(data: unknown) {
     console.info("github", (data as RateLimited).rateLimit);
@@ -9,7 +9,8 @@ function logCost(data: unknown) {
 }
 
 // Turns GitHub's partial NOT_FOUND answers into data, retries a failed
-// request once and logs what each request cost.
+// request once, maps upstream failures to FetchError and logs what each
+// request cost.
 export function handleGitHubErrors(request: GitHubClient): GitHubClient {
     const send = async (
         query: string,
@@ -23,7 +24,7 @@ export function handleGitHubErrors(request: GitHubClient): GitHubClient {
             if (data !== undefined) return logCost(data);
             if (canRetry && isRetryable(error))
                 return send(query, variables, false);
-            throw error;
+            throw toFetchError(error);
         }
     };
     return (query, variables) => send(query, variables, true);

@@ -41,12 +41,7 @@ export function createFixtureClient(login: string): GitHubClient {
         if (query === COMMIT_COUNTS) {
             const ids = variables.ids as string[];
             return {
-                nodes: ids.map((id) => {
-                    const node = commitNodes.get(id);
-                    if (!node)
-                        throw new Error(`No recorded commit count for ${id}`);
-                    return node;
-                }),
+                nodes: ids.map((id) => commitNodes.get(id) ?? null),
             };
         }
 

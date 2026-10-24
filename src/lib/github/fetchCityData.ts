@@ -1,10 +1,12 @@
 import "server-only";
 import {
     COMMIT_BATCH_SIZE,
+    COMMIT_CONCURRENCY,
     EXTRA_TIE_PAGES,
     GROUP_CAPS,
     GROUP_FILTERS,
 } from "@/constants/github";
+import { cityDataSchema } from "@/lib/schema";
 import type { CityData, RepoGroup } from "@/lib/types";
 import { chunk } from "@/lib/utils";
 import { FetchError } from "./errors";
@@ -67,20 +69,23 @@ async function listGroup(
 }
 
 async function countCommits(client: GitHubClient, ids: string[]) {
-    const responses = await Promise.all(
-        chunk(ids, COMMIT_BATCH_SIZE).map(async (batch) =>
-            commitCountsSchema.parse(
-                await client(COMMIT_COUNTS, { ids: batch }),
-            ),
-        ),
-    );
     const counts = new Map<string, number>();
-    for (const node of responses.flatMap((response) => response.nodes)) {
-        if (node) {
-            counts.set(
-                node.id,
-                node.defaultBranchRef?.target?.history?.totalCount ?? 0,
-            );
+    const batches = chunk(ids, COMMIT_BATCH_SIZE);
+    for (const wave of chunk(batches, COMMIT_CONCURRENCY)) {
+        const responses = await Promise.all(
+            wave.map(async (batch) =>
+                commitCountsSchema.parse(
+                    await client(COMMIT_COUNTS, { ids: batch }),
+                ),
+            ),
+        );
+        for (const node of responses.flatMap((response) => response.nodes)) {
+            if (node) {
+                counts.set(
+                    node.id,
+                    node.defaultBranchRef?.target?.history?.totalCount ?? 0,
+                );
+            }
         }
     }
     return counts;
@@ -98,7 +103,7 @@ export async function fetchCityData(
         repos.map((node) => node.id),
     );
 
-    return {
+    return cityDataSchema.parse({
         version: 1,
         user: groups.sources.user,
         repos: repos.map((node) => toRepo(node, commits.get(node.id) ?? 0)),
@@ -108,5 +113,5 @@ export async function fetchCityData(
             archived: groups.archived.total,
         },
         fetchedAt: now.toISOString(),
-    };
+    });
 }

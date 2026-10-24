@@ -25,5 +25,6 @@ export const EXTRA_TIE_PAGES = 2;
 
 // Counting history is slow on big repos; 100 per request nears GitHub's 10 s limit.
 export const COMMIT_BATCH_SIZE = 25;
+export const COMMIT_CONCURRENCY = 5;
 
 export const FIXTURES_DIR = "tests/fixtures/github";

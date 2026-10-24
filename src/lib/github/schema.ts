@@ -30,7 +30,11 @@ export const listPageSchema = z.object({
                     hasNextPage: z.boolean(),
                     endCursor: z.string().nullable(),
                 }),
-                nodes: z.array(repoNodeSchema),
+                nodes: z
+                    .array(repoNodeSchema.nullable())
+                    .transform((nodes) =>
+                        nodes.filter((node) => node !== null),
+                    ),
             }),
         })
         .nullable(),

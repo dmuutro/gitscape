@@ -11,6 +11,7 @@ import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { GROUND_MARGIN, sceneColors } from "@/constants/scene";
 import type { CityData, CityLayout } from "@/lib/types";
+import { resetSelection } from "@/store/selection";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
@@ -22,12 +23,22 @@ export default function CityScene({ data }: { data: CityData }) {
     const [contextLost, setContextLost] = useState(false);
 
     useEffect(() => {
+        let active = true;
+        setLayout(undefined);
+        resetSelection();
         const worker = new Worker(
             new URL("../../workers/layout.worker.ts", import.meta.url),
             { type: "module" },
         );
-        wrap<LayoutWorkerApi>(worker).buildLayout(data).then(setLayout);
-        return () => worker.terminate();
+        wrap<LayoutWorkerApi>(worker)
+            .buildLayout(data)
+            .then((next) => {
+                if (active) setLayout(next);
+            });
+        return () => {
+            active = false;
+            worker.terminate();
+        };
     }, [data]);
 
     if (!layout) return null;

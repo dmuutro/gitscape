@@ -25,4 +25,6 @@ export type GitHubClient = (
     variables: Record<string, unknown>,
 ) => Promise<unknown>;
 
-export type RateLimited = { rateLimit?: { cost: number; remaining: number } };
+export type RateLimited = {
+    rateLimit?: { cost: number; remaining: number; resetAt?: string };
+};

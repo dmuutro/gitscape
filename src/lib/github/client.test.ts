@@ -1,14 +1,16 @@
 import { GraphqlResponseError } from "@octokit/graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleGitHubErrors } from "./client";
+import { FetchError } from "./errors";
 
 const graphqlError = (
     data: unknown,
     errors: { type?: string; message: string }[],
+    headers: Record<string, string> = {},
 ) =>
     new GraphqlResponseError(
         {} as never,
-        {} as never,
+        headers as never,
         { data, errors } as never,
     );
 
@@ -48,6 +50,15 @@ describe("handleGitHubErrors", () => {
         expect(request).toHaveBeenCalledTimes(2);
     });
 
+    it("retries once on a network TypeError", async () => {
+        const { client, request } = scripted(
+            { error: new TypeError("fetch failed") },
+            { data: { ok: true } },
+        );
+        await expect(client("query", {})).resolves.toEqual({ ok: true });
+        expect(request).toHaveBeenCalledTimes(2);
+    });
+
     it("retries once on a GraphQL timeout", async () => {
         const timeout = graphqlError(null, [
             { message: "Something went wrong" },
@@ -60,23 +71,39 @@ describe("handleGitHubErrors", () => {
         expect(request).toHaveBeenCalledTimes(2);
     });
 
-    it("gives up after the retry fails", async () => {
+    it("gives up after the retry fails and throws github-down", async () => {
         const { client, request } = scripted(
             { error: { status: 502 } },
             { error: { status: 503 } },
         );
-        await expect(client("query", {})).rejects.toMatchObject({
-            status: 503,
-        });
+        await expect(client("query", {})).rejects.toEqual(
+            new FetchError("github-down"),
+        );
         expect(request).toHaveBeenCalledTimes(2);
     });
 
-    it("doesn't retry other GraphQL errors", async () => {
-        const limited = graphqlError(null, [
-            { type: "RATE_LIMITED", message: "slow down" },
-        ]);
+    it("maps GraphQL and HTTP rate limits to rate-limited with resetAt", async () => {
+        const resetIso = "2026-10-24T14:00:00Z";
+        const limited = graphqlError(
+            { rateLimit: { cost: 1, remaining: 0, resetAt: resetIso } },
+            [{ type: "RATE_LIMITED", message: "slow down" }],
+        );
         const { client, request } = scripted({ error: limited });
-        await expect(client("query", {})).rejects.toBe(limited);
+        await expect(client("query", {})).rejects.toMatchObject({
+            name: "FetchError",
+            reason: "rate-limited",
+            resetAt: new Date(resetIso),
+        });
         expect(request).toHaveBeenCalledTimes(1);
+
+        const httpLimited = {
+            status: 403,
+            response: { headers: { "x-ratelimit-reset": "1792850400" } },
+        };
+        const { client: client2 } = scripted({ error: httpLimited });
+        await expect(client2("query", {})).rejects.toMatchObject({
+            reason: "rate-limited",
+            resetAt: new Date(1792850400 * 1000),
+        });
     });
 });

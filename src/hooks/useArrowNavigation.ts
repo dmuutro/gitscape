@@ -11,6 +11,7 @@ export function useArrowNavigation(
     getView: () => Vec2,
 ) {
     useEffect(() => {
+        if (matrices.length === 0) return;
         const onKeyDown = (event: KeyboardEvent) => {
             const arrow = ARROW_DIRECTIONS[event.key];
             if (!arrow || isWithin(event, INTERACTIVE)) return;
