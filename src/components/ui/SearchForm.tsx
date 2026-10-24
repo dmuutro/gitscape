@@ -8,11 +8,20 @@ import { USERNAME_PATTERN } from "@/constants/github";
 import { EDITABLE } from "@/constants/ui";
 import { isWithin } from "@/lib/utils";
 
-export function SearchForm() {
+export function SearchForm({
+    defaultValue = "",
+}: {
+    defaultValue?: string;
+} = {}) {
     const router = useRouter();
     const input = useRef<HTMLInputElement>(null);
     const errorId = useId();
     const [invalid, setInvalid] = useState(false);
+
+    useEffect(() => {
+        if (input.current) input.current.value = defaultValue;
+        setInvalid(false);
+    }, [defaultValue]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -31,6 +40,13 @@ export function SearchForm() {
             setInvalid(true);
             return;
         }
+        if (
+            input.current &&
+            username.toLowerCase() === defaultValue.toLowerCase()
+        ) {
+            input.current.value = defaultValue;
+        }
+        input.current?.blur();
         router.push(`/u/${username}`);
     };
 
@@ -40,6 +56,7 @@ export function SearchForm() {
                 <div className="flex gap-2">
                     <Input
                         ref={input}
+                        defaultValue={defaultValue}
                         aria-label="GitHub username"
                         placeholder="Enter a GitHub username"
                         autoComplete="off"

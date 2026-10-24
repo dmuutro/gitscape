@@ -6,10 +6,11 @@ import {
     LOCK_TTL_SECONDS,
     LOCK_WAIT_MS,
 } from "@/constants/cache";
-import { cityKey, createMemoryCacheStore, lockKey } from "@/lib/cache/redis";
+import { createMemoryCacheStore } from "@/lib/cache/memory";
+import { cityKey, lockKey } from "@/lib/cache/redis";
 import type { CacheStore } from "@/lib/cache/types";
+import { FetchError } from "@/lib/city/errors";
 import { demoCity } from "@/lib/demo";
-import { FetchError } from "@/lib/github/errors";
 import type { CityData } from "@/lib/types";
 import { type CityDataDeps, loadCityData } from "./getCityData";
 
@@ -124,7 +125,7 @@ describe("loadCityData", () => {
         // Lock was released even though the refresh was skipped.
         await expect(
             store.acquireLock(lockKey("torvalds"), LOCK_TTL_SECONDS),
-        ).resolves.toBe(true);
+        ).resolves.toEqual(expect.any(String));
     });
 
     it("throws ip-rate-limited on a cache miss when over the rate limit and releases the lock", async () => {
@@ -138,7 +139,7 @@ describe("loadCityData", () => {
         expect(fetchCity).not.toHaveBeenCalled();
         await expect(
             store.acquireLock(lockKey("torvalds"), LOCK_TTL_SECONDS),
-        ).resolves.toBe(true);
+        ).resolves.toEqual(expect.any(String));
     });
 
     it("fetches on a miss, caches for 7 days and releases the lock", async () => {
@@ -150,7 +151,17 @@ describe("loadCityData", () => {
         // Lock was released, so acquiring it again succeeds.
         await expect(
             store.acquireLock(lockKey("torvalds"), LOCK_TTL_SECONDS),
-        ).resolves.toBe(true);
+        ).resolves.toEqual(expect.any(String));
+    });
+
+    it("replaces malformed cached JSON instead of reporting a Redis outage", async () => {
+        const { store, deps, fetchCity } = setup();
+        vi.spyOn(store, "get").mockResolvedValueOnce('{"version":');
+
+        const result = await loadCityData("torvalds", deps);
+        expect(result).toEqual(cityAt(NOW));
+        expect(fetchCity).toHaveBeenCalledOnce();
+        await expect(store.get(cityKey("torvalds"))).resolves.toEqual(result);
     });
 
     it("polls when the lock is held and returns once the winner writes to Redis", async () => {

@@ -23,7 +23,7 @@ export function RepoPanel({ data }: { data: CityData }) {
     return (
         <aside
             aria-label={`Repository ${repo.name}`}
-            className="fixed inset-x-4 bottom-4 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:w-80"
+            className="fixed inset-x-4 bottom-4 z-10 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:w-80"
         >
             <div className="flex items-start justify-between gap-4">
                 <h2 className="break-all font-medium font-mono text-xl">

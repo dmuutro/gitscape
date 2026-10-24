@@ -1,7 +1,7 @@
 import { GraphqlResponseError } from "@octokit/graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { FetchError } from "@/lib/city/errors";
 import { handleGitHubErrors } from "./client";
-import { FetchError } from "./errors";
 
 const graphqlError = (
     data: unknown,
@@ -106,4 +106,27 @@ describe("handleGitHubErrors", () => {
             resetAt: new Date(1792850400 * 1000),
         });
     });
+});
+
+it("passes the shared fetch deadline to the transport and stops on abort", async () => {
+    const controller = new AbortController();
+    const fetch = vi.fn(async (_url: unknown, options?: RequestInit) => {
+        expect(options?.signal).toBe(controller.signal);
+        controller.abort();
+        options?.signal?.throwIfAborted();
+        throw new Error("Expected an aborted request");
+    });
+    vi.stubGlobal("fetch", fetch);
+    try {
+        const { createGitHubClient } = await import("./client");
+        await expect(
+            createGitHubClient("test-token", controller.signal)(
+                "query { viewer { login } }",
+                {},
+            ),
+        ).rejects.toMatchObject({ reason: "github-down" });
+        expect(fetch).toHaveBeenCalledOnce();
+    } finally {
+        vi.unstubAllGlobals();
+    }
 });

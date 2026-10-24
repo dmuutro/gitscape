@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { FetchError } from "@/lib/city/errors";
 import type { CityData } from "@/lib/types";
-import { FetchError } from "./errors";
 import { fetchCityData } from "./fetchCityData";
 import { createFixtureClient, readRecording } from "./fixtureClient";
 import { COMMIT_COUNTS } from "./queries";

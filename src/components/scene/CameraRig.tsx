@@ -16,6 +16,10 @@ export function CameraRig({ radius }: { radius: number }) {
     const canvas = useThree((state) => state.gl.domElement);
     const reducedMotion = useReducedMotion();
 
+    useEffect(() => {
+        controls.current?.fitToSphere(new Sphere(new Vector3(), radius), false);
+    }, [radius]);
+
     // camera-controls maps trackpad pinch to lens zoom and scales wheel input
     // differently per device, so wheel input is handled here instead.
     useEffect(() => {
@@ -39,10 +43,7 @@ export function CameraRig({ radius }: { radius: number }) {
     return (
         <CameraControls
             makeDefault
-            ref={(instance) => {
-                controls.current = instance;
-                instance?.fitToSphere(new Sphere(new Vector3(), radius), false);
-            }}
+            ref={controls}
             mouseButtons-wheel={CameraControlsImpl.ACTION.NONE}
             smoothTime={reducedMotion ? 0 : CAMERA_SMOOTH_TIME}
             draggingSmoothTime={reducedMotion ? 0 : CAMERA_DRAG_SMOOTH_TIME}

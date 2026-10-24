@@ -6,14 +6,14 @@ import {
     GROUP_CAPS,
     GROUP_FILTERS,
 } from "@/constants/github";
+import { FetchError } from "@/lib/city/errors";
 import { cityDataSchema } from "@/lib/schema";
 import type { CityData, RepoGroup } from "@/lib/types";
 import { chunk } from "@/lib/utils";
-import { FetchError } from "./errors";
 import { COMMIT_COUNTS, LIST_REPOS } from "./queries";
+import { mapGroups, selectRepos, tiesAtCap, toRepo } from "./repos";
 import { commitCountsSchema, listPageSchema } from "./schema";
 import type { GitHubClient, GroupListing, RepoNode } from "./types";
-import { mapGroups, selectRepos, tiesAtCap, toRepo } from "./utils";
 
 async function fetchPage(
     client: GitHubClient,
