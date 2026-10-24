@@ -4,3 +4,5 @@ export type CacheStore = {
     acquireLock(key: string, ttlSeconds: number): Promise<boolean>;
     releaseLock(key: string): Promise<void>;
 };
+
+export type RateLimiter = (ip: string) => Promise<boolean>;

@@ -14,3 +14,9 @@ export const LOCK_TTL_SECONDS = 30;
 // Poll every 250 ms for up to 8 s when another request holds the lock.
 export const LOCK_POLL_MS = 250;
 export const LOCK_WAIT_MS = 8000;
+
+// Per-IP rate limit on GitHub fetches: 10 fetches per minute per IP.
+export const RATE_LIMIT_PREFIX = "ratelimit:ip";
+export const RATE_LIMIT_FETCHES = 10;
+export const RATE_LIMIT_WINDOW = "1 m";
+export const FALLBACK_IP = "127.0.0.1";
