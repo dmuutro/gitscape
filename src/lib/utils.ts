@@ -7,6 +7,12 @@ export const formatDate = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
 }).format;
 
+export const formatTime = new Intl.DateTimeFormat("en", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+}).format;
+
 export { cn } from "cn";
 
 export function isWithin(event: Event, selector: string): boolean {

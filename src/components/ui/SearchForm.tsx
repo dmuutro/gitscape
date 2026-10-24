@@ -8,7 +8,11 @@ import { USERNAME_PATTERN } from "@/constants/github";
 import { EDITABLE } from "@/constants/ui";
 import { isWithin } from "@/lib/utils";
 
-export function SearchForm() {
+export function SearchForm({
+    defaultValue = "",
+}: {
+    defaultValue?: string;
+} = {}) {
     const router = useRouter();
     const input = useRef<HTMLInputElement>(null);
     const errorId = useId();
@@ -40,6 +44,7 @@ export function SearchForm() {
                 <div className="flex gap-2">
                     <Input
                         ref={input}
+                        defaultValue={defaultValue}
                         aria-label="GitHub username"
                         placeholder="Enter a GitHub username"
                         autoComplete="off"
