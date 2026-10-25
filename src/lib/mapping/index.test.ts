@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+    GROUP_CODES,
     MAX_FLOORS,
     MAX_FOOTPRINT,
     MIN_FLOORS,
     MIN_FOOTPRINT,
+    OUTSKIRTS_COLOR,
     OUTSKIRTS_DISTRICT,
 } from "@/constants/layout";
 import type { Repo } from "@/lib/types";
 import {
     districtLanguage,
+    languageColor,
+    litWindowShare,
     rankDistrictLanguages,
+    repoAttrs,
     repoFootprint,
+    repoFreshness,
     repoGroup,
     repoHeight,
     repoShapes,
@@ -176,5 +182,89 @@ describe("repoShapes", () => {
         const withForks = repoShapes([...archived, ...forks], "user");
         expect(withForks.slice(0, 30)).toEqual(repoShapes(ladder, "user"));
         expect(withForks.slice(30)).toEqual(Array(30).fill("house"));
+    });
+});
+
+describe("repoFreshness", () => {
+    const fetchedAt = "2026-10-01T00:00:00Z";
+    const daysAgo = (days: number) =>
+        new Date(Date.parse(fetchedAt) - days * 86_400_000).toISOString();
+
+    it("is full up to 90 days, gone from 2 years, linear between", () => {
+        expect(repoFreshness(daysAgo(0), fetchedAt)).toBe(1);
+        expect(repoFreshness(daysAgo(90), fetchedAt)).toBe(1);
+        expect(repoFreshness(daysAgo(410), fetchedAt)).toBeCloseTo(0.5);
+        expect(repoFreshness(daysAgo(730), fetchedAt)).toBe(0);
+        expect(repoFreshness(daysAgo(5000), fetchedAt)).toBe(0);
+    });
+
+    it("treats a never-pushed repo as faded", () => {
+        expect(repoFreshness(null, fetchedAt)).toBe(0);
+    });
+});
+
+describe("litWindowShare", () => {
+    it("grows with stars on a log scale and clamps", () => {
+        expect(litWindowShare(0)).toBe(0);
+        expect(litWindowShare(10)).toBeGreaterThan(litWindowShare(1));
+        expect(litWindowShare(1000)).toBeGreaterThan(litWindowShare(10));
+        expect(litWindowShare(10_000)).toBe(1);
+        expect(litWindowShare(1_000_000)).toBe(1);
+    });
+});
+
+describe("languageColor", () => {
+    it("tones the linguist color down and returns linear RGB", () => {
+        const color = languageColor("#3178C6");
+        expect(color).not.toBeNull();
+        const [r, g, b] = color ?? [0, 0, 0];
+        expect(b).toBeGreaterThan(g);
+        expect(g).toBeGreaterThan(r);
+        // Linear and darker than the sRGB source (#3178C6 → b = 0.776).
+        expect(b).toBeLessThan(0.56);
+    });
+
+    it("returns null for missing or malformed colors", () => {
+        expect(languageColor(null)).toBeNull();
+        expect(languageColor("red")).toBeNull();
+    });
+});
+
+describe("repoAttrs", () => {
+    const fetchedAt = "2026-01-01T00:00:00Z";
+    const top = new Set(["TypeScript"]);
+
+    it("packs color, lit share, freshness and group", () => {
+        const repo = makeRepo("app", {
+            stars: 10_000,
+            language: { name: "TypeScript", color: "#3178C6" },
+        });
+        const attrs = repoAttrs(repo, top, fetchedAt);
+        expect(attrs).toHaveLength(6);
+        expect(attrs.slice(0, 3)).toEqual(languageColor("#3178C6"));
+        expect(attrs.slice(3)).toEqual([1, 1, GROUP_CODES.sources]);
+    });
+
+    it("marks outskirts and language-less colors for the theme color", () => {
+        const outskirts = makeRepo("lua", {
+            language: { name: "Lua", color: "#000080" },
+        });
+        const colorless = makeRepo("ts", {
+            language: { name: "TypeScript", color: null },
+        });
+        for (const repo of [outskirts, colorless]) {
+            expect(repoAttrs(repo, top, fetchedAt)[0]).toBe(OUTSKIRTS_COLOR);
+        }
+    });
+
+    it("codes forks (archived or not) and archived sources", () => {
+        const group = (repo: Repo) => repoAttrs(repo, top, fetchedAt)[5];
+        expect(group(makeRepo("f", { isFork: true }))).toBe(GROUP_CODES.forks);
+        expect(group(makeRepo("af", { isFork: true, isArchived: true }))).toBe(
+            GROUP_CODES.forks,
+        );
+        expect(group(makeRepo("a", { isArchived: true }))).toBe(
+            GROUP_CODES.archived,
+        );
     });
 });

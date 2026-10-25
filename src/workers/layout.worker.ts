@@ -9,6 +9,7 @@ const api = {
             ...Object.values(layout.meshes).flatMap((mesh) => [
                 mesh.matrices.buffer,
                 mesh.repoIndex.buffer,
+                mesh.attrs.buffer,
             ]),
             layout.instanceOf.buffer,
             layout.streets.buffer,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    ATTRS_SIZE,
     FOUNDATION_FLOORS,
     HOUSE_MAX_FLOORS,
     MAIN_ROAD_WIDTH,
@@ -12,6 +13,7 @@ import { createFixtureClient } from "@/lib/github/fixtureClient";
 import {
     districtLanguage,
     rankDistrictLanguages,
+    repoAttrs,
     repoGroup,
 } from "@/lib/mapping";
 import type { CityData, CityLayout, Rect, Repo } from "@/lib/types";
@@ -346,6 +348,7 @@ describe("buildLayout", () => {
         for (const mesh of Object.values(layout.meshes)) {
             expect(mesh.matrices).toHaveLength(mesh.count * 16);
             expect(mesh.repoIndex).toHaveLength(mesh.count);
+            expect(mesh.attrs).toHaveLength(mesh.count * ATTRS_SIZE);
             for (let i = 1; i < mesh.count; i++) {
                 expect(mesh.repoIndex[i]).toBeGreaterThan(
                     mesh.repoIndex[i - 1],
@@ -354,9 +357,17 @@ describe("buildLayout", () => {
             for (const repo of mesh.repoIndex) seen.add(repo);
         }
         expect(seen.size).toBe(demoCity.repos.length);
-        demoCity.repos.forEach((_, index) => {
+        const top = new Set(rankDistrictLanguages(demoCity.repos));
+        demoCity.repos.forEach((repo, index) => {
             const { mesh, instance } = repoInstance(layout, index);
             expect(mesh.repoIndex[instance]).toBe(index);
+            const attrs = mesh.attrs.subarray(
+                instance * ATTRS_SIZE,
+                (instance + 1) * ATTRS_SIZE,
+            );
+            expect([...attrs]).toEqual(
+                repoAttrs(repo, top, demoCity.fetchedAt).map(Math.fround),
+            );
         });
     });
 

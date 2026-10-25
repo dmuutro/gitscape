@@ -1,20 +1,28 @@
+import { Color, SRGBColorSpace } from "three";
 import {
     COMMITS_CAP,
     CYLINDER_SHARE,
     DISK_KB_CAP,
+    FADED_DAYS,
     FOUNDATION_FLOORS,
+    FRESH_DAYS,
     GLASS_MIN_STARS,
     GLASS_TOP_SHARE,
+    GROUP_CODES,
     HOUSE_MAX_FLOORS,
+    LANGUAGE_DARKEN,
+    LANGUAGE_DESATURATE,
+    LIT_STARS_CAP,
     MAX_FLOORS,
     MAX_FOOTPRINT,
     MIN_FLOORS,
     MIN_FOOTPRINT,
+    OUTSKIRTS_COLOR,
     OUTSKIRTS_DISTRICT,
     TOP_LANGUAGES,
 } from "@/constants/layout";
 import { hashSeed, seededRandom } from "@/lib/layout/utils";
-import type { Repo, RepoGroup, Shape } from "@/lib/types";
+import type { Repo, RepoGroup, Shape, Vec3 } from "@/lib/types";
 
 export function clamp(value: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, value));
@@ -122,4 +130,53 @@ export function shapeHeight(shape: Shape, floors: number): number {
     if (shape === "foundation") return FOUNDATION_FLOORS;
     if (shape === "house") return Math.min(floors, HOUSE_MAX_FLOORS);
     return floors;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 1 when pushed within FRESH_DAYS of `fetchedAt`, 0 at FADED_DAYS or never.
+export function repoFreshness(
+    pushedAt: string | null,
+    fetchedAt: string,
+): number {
+    if (!pushedAt) return 0;
+    const days = (Date.parse(fetchedAt) - Date.parse(pushedAt)) / DAY_MS;
+    return clamp((FADED_DAYS - days) / (FADED_DAYS - FRESH_DAYS), 0, 1);
+}
+
+// Share of windows lit, on a log scale up to LIT_STARS_CAP stars.
+export function litWindowShare(stars: number): number {
+    return clamp(Math.log10(stars + 1) / Math.log10(LIT_STARS_CAP + 1), 0, 1);
+}
+
+// Linear RGB for a linguist color, toned down per DESIGN; null without one.
+export function languageColor(hex: string | null | undefined): Vec3 | null {
+    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const color = new Color().setStyle(hex, SRGBColorSpace);
+    const hsl = color.getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace);
+    color.setHSL(
+        hsl.h,
+        hsl.s * (1 - LANGUAGE_DESATURATE),
+        hsl.l * (1 - LANGUAGE_DARKEN),
+        SRGBColorSpace,
+    );
+    return [color.r, color.g, color.b];
+}
+
+export function repoAttrs(
+    repo: Repo,
+    topLanguages: ReadonlySet<string>,
+    fetchedAt: string,
+): number[] {
+    const district = districtLanguage(repo, topLanguages);
+    const color =
+        district === OUTSKIRTS_DISTRICT
+            ? null
+            : languageColor(repo.language?.color);
+    return [
+        ...(color ?? [OUTSKIRTS_COLOR, 0, 0]),
+        litWindowShare(repo.stars),
+        repoFreshness(repo.pushedAt, fetchedAt),
+        GROUP_CODES[repoGroup(repo)],
+    ];
 }
