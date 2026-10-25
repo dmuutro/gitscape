@@ -13,6 +13,7 @@ import {
     repoFootprint,
     repoGroup,
     repoHeight,
+    repoShapes,
 } from "./index";
 
 const makeRepo = (name: string, overrides: Partial<Repo> = {}): Repo => ({
@@ -112,5 +113,68 @@ describe("rankDistrictLanguages", () => {
         expect(
             districtLanguage(makeRepo("none", { language: null }), topSet),
         ).toBe(OUTSKIRTS_DISTRICT);
+    });
+});
+
+describe("repoShapes", () => {
+    // 30 non-forks: commits and stars both descend with the index.
+    const ladder = Array.from({ length: 30 }, (_, i) =>
+        makeRepo(`repo-${i}`, { stars: 300 - i * 10, commits: 300 - i }),
+    );
+
+    it("checks fork, then empty, then glass", () => {
+        const repos = [
+            makeRepo("starred-empty-fork", {
+                isFork: true,
+                commits: 0,
+                stars: 9999,
+            }),
+            makeRepo("starred-empty", { commits: 0, stars: 9999 }),
+            ...ladder,
+        ];
+        const shapes = repoShapes(repos, "user");
+        expect(shapes[0]).toBe("house");
+        expect(shapes[1]).toBe("foundation");
+        // 31 non-forks: the top 10% is 4 repos, and the empty one holds the first.
+        expect(shapes.slice(2, 5)).toEqual(["glass", "glass", "glass"]);
+        expect(shapes[5]).not.toBe("glass");
+    });
+
+    it("needs at least 10 stars for glass", () => {
+        const repos = ladder.map((repo) => ({ ...repo, stars: 9 }));
+        expect(repoShapes(repos, "user")).not.toContain("glass");
+    });
+
+    it("splits the rest into thirds by commits", () => {
+        const repos = ladder.map((repo) => ({ ...repo, stars: 0 }));
+        const shapes = repoShapes(repos, "user");
+        for (const shape of shapes.slice(0, 10)) {
+            expect(["tower", "cylinder"]).toContain(shape);
+        }
+        expect(shapes.slice(10, 20)).toEqual(Array(10).fill("stepped"));
+        expect(shapes.slice(20)).toEqual(Array(10).fill("lowrise"));
+    });
+
+    it("turns about 1 in 5 towers into cylinders, the same way every time", () => {
+        const repos = Array.from({ length: 600 }, (_, i) =>
+            makeRepo(`repo-${i}`, { commits: 1000 - i }),
+        );
+        const shapes = repoShapes(repos, "user");
+        expect(repoShapes(repos, "USER")).toEqual(shapes);
+        const cylinders = shapes.filter((shape) => shape === "cylinder").length;
+        expect(cylinders / 200).toBeGreaterThan(0.12);
+        expect(cylinders / 200).toBeLessThan(0.28);
+    });
+
+    it("ignores forks when ranking and keeps archived shapes", () => {
+        const forks = Array.from({ length: 30 }, (_, i) =>
+            makeRepo(`fork-${i}`, { isFork: true, stars: 5000, commits: 5000 }),
+        );
+        const archived = ladder.map((repo, i) =>
+            i % 4 === 0 ? { ...repo, isArchived: true } : repo,
+        );
+        const withForks = repoShapes([...archived, ...forks], "user");
+        expect(withForks.slice(0, 30)).toEqual(repoShapes(ladder, "user"));
+        expect(withForks.slice(30)).toEqual(Array(30).fill("house"));
     });
 });

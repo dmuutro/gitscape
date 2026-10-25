@@ -4,6 +4,7 @@ import {
     DISTRICT_WEIGHT_PADDING,
     LOT_SIZE,
     MAIN_ROAD_WIDTH,
+    SHAPES,
 } from "@/constants/layout";
 import {
     districtLanguage,
@@ -11,8 +12,18 @@ import {
     repoFootprint,
     repoGroup,
     repoHeight,
+    repoShapes,
+    shapeHeight,
 } from "@/lib/mapping";
-import type { CityData, CityLayout, District, Rect, Repo } from "@/lib/types";
+import type {
+    CityData,
+    CityLayout,
+    District,
+    Rect,
+    Repo,
+    Shape,
+    ShapeMesh,
+} from "@/lib/types";
 import type {
     CoreLayout,
     DistrictGroup,
@@ -238,16 +249,51 @@ function layoutDistrictCore(
     return { districts, placements, streets, coreHalf };
 }
 
-export function buildLayout(data: CityData): CityLayout {
-    const count = data.repos.length;
-    if (count === 0) {
-        return {
-            matrices: new Float32Array(0),
-            districts: [],
-            streets: new Float32Array(0),
-            bounds: { minX: -0.5, minZ: -0.5, maxX: 0.5, maxZ: 0.5 },
-        };
+function buildMeshes(
+    shapes: Shape[],
+    placements: LotPlacement[],
+): Pick<CityLayout, "meshes" | "instanceOf"> {
+    const counts = new Map<Shape, number>(SHAPES.map((shape) => [shape, 0]));
+    for (const shape of shapes) counts.set(shape, (counts.get(shape) ?? 0) + 1);
+
+    const meshes = Object.fromEntries(
+        SHAPES.map((shape) => {
+            const count = counts.get(shape) ?? 0;
+            const mesh: ShapeMesh = {
+                count,
+                repoIndex: new Uint16Array(count),
+                matrices: new Float32Array(count * 16),
+            };
+            return [shape, mesh];
+        }),
+    ) as Record<Shape, ShapeMesh>;
+
+    // Instances follow repo order, so a repo's slot never depends on layout.
+    const instanceOf = new Int32Array(shapes.length);
+    const next = new Map<Shape, number>(SHAPES.map((shape) => [shape, 0]));
+    shapes.forEach((shape, index) => {
+        const instance = next.get(shape) ?? 0;
+        next.set(shape, instance + 1);
+        meshes[shape].repoIndex[instance] = index;
+        instanceOf[index] = (SHAPES.indexOf(shape) << 16) | instance;
+    });
+
+    for (const placement of placements) {
+        const shape = shapes[placement.index];
+        writeMatrix(
+            meshes[shape].matrices,
+            instanceOf[placement.index] & 0xffff,
+            placement.position,
+            placement.footprint,
+            placement.height,
+        );
     }
+
+    return { meshes, instanceOf };
+}
+
+export function buildLayout(data: CityData): CityLayout {
+    const shapes = repoShapes(data.repos, data.user.login);
 
     const sources: IndexedRepo[] = [];
     const outer: IndexedRepo[] = [];
@@ -255,7 +301,7 @@ export function buildLayout(data: CityData): CityLayout {
         const indexed: IndexedRepo = {
             index,
             repo,
-            height: repoHeight(repo.commits),
+            height: shapeHeight(shapes[index], repoHeight(repo.commits)),
             footprint: repoFootprint(repo.diskKb),
         };
         if (repoGroup(repo) === "sources") sources.push(indexed);
@@ -277,18 +323,10 @@ export function buildLayout(data: CityData): CityLayout {
         };
     });
 
-    const matrices = new Float32Array(count * 16);
-    let maxExtent = core.coreHalf;
-
-    for (const placement of [...core.placements, ...outerPlacements]) {
-        writeMatrix(
-            matrices,
-            placement.index,
-            placement.position,
-            placement.footprint,
-            placement.height,
-        );
-        const [x, z] = placement.position;
+    const placements = [...core.placements, ...outerPlacements];
+    let maxExtent = placements.length > 0 ? core.coreHalf : 0.5;
+    for (const { position } of placements) {
+        const [x, z] = position;
         maxExtent = Math.max(
             maxExtent,
             Math.abs(x) + LOT_SIZE / 2,
@@ -297,7 +335,7 @@ export function buildLayout(data: CityData): CityLayout {
     }
 
     return {
-        matrices,
+        ...buildMeshes(shapes, placements),
         districts: core.districts,
         streets: packStreets(core.streets),
         bounds: {

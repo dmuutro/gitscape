@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { demoCity } from "@/lib/demo";
 import { buildLayout } from "@/lib/layout";
+import { repoMatrix } from "@/lib/layout/instances";
 import { cityCameraBounds } from "./utils";
 
 it("frames the full height of a tall building in a small city", () => {
@@ -9,7 +10,7 @@ it("frames the full height of a tall building in a small city", () => {
         repos: [{ ...demoCity.repos[0], commits: 10000 }],
     });
     const { center, radius } = cityCameraBounds(layout);
-    expect(layout.matrices[5]).toBe(40);
+    expect(repoMatrix(layout, 0)[5]).toBe(40);
     expect(center[1]).toBe(20);
     for (const x of [layout.bounds.minX, layout.bounds.maxX]) {
         for (const y of [0, 40]) {

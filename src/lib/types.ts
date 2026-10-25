@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { SHAPES } from "@/constants/layout";
 import type { cityDataSchema } from "./schema";
 
 export type CityData = z.infer<typeof cityDataSchema>;
@@ -16,9 +17,19 @@ export type District = {
     labelPos: Vec3;
 };
 
-export type CityLayout = {
-    // 16 per repo; instance i is repo i.
+export type Shape = (typeof SHAPES)[number];
+
+export type ShapeMesh = {
+    count: number;
+    repoIndex: Uint16Array<ArrayBuffer>;
+    // 16 per instance.
     matrices: Float32Array<ArrayBuffer>;
+};
+
+export type CityLayout = {
+    meshes: Record<Shape, ShapeMesh>;
+    // Per repo: shape index << 16 | instance.
+    instanceOf: Int32Array<ArrayBuffer>;
     districts: District[];
     // 4 per road segment: [minX, minZ, maxX, maxZ].
     streets: Float32Array<ArrayBuffer>;

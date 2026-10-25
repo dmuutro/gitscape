@@ -21,3 +21,20 @@ export const OUTER_RING_GAP = 3;
 
 export const DISTRICT_WEIGHT_PADDING = 1;
 export const DISTRICT_LABEL_Y = 0.5;
+
+// Order is the shape index packed into `CityLayout.instanceOf`.
+export const SHAPES = [
+    "house",
+    "foundation",
+    "glass",
+    "tower",
+    "cylinder",
+    "stepped",
+    "lowrise",
+] as const;
+
+export const GLASS_TOP_SHARE = 0.1;
+export const GLASS_MIN_STARS = 10;
+export const CYLINDER_SHARE = 0.2;
+export const HOUSE_MAX_FLOORS = 3;
+export const FOUNDATION_FLOORS = 0.25;

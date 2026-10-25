@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import { TOP_DOWN_VIEW } from "@/constants/navigation";
 import { useArrowNavigation } from "@/hooks/useArrowNavigation";
+import { repoMatrix, repoPositions } from "@/lib/layout/instances";
 import type { CityData, CityLayout } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
@@ -15,7 +17,11 @@ export function CityFallback({
 }) {
     const focused = useSelection((state) => state.focused);
     const selected = useSelection((state) => state.selected);
-    useArrowNavigation(layout?.matrices, topDown);
+    const points = useMemo(
+        () => (layout ? repoPositions(layout) : undefined),
+        [layout],
+    );
+    useArrowNavigation(points, topDown);
 
     return (
         <>
@@ -30,10 +36,7 @@ export function CityFallback({
                     className="w-full max-w-xs shrink-0"
                 >
                     {data.repos.map((repo, index) => {
-                        const m = layout.matrices.subarray(
-                            index * 16,
-                            index * 16 + 16,
-                        );
+                        const m = repoMatrix(layout, index);
                         return (
                             <rect
                                 key={repo.name}

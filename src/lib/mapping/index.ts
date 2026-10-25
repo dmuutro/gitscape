@@ -1,6 +1,11 @@
 import {
     COMMITS_CAP,
+    CYLINDER_SHARE,
     DISK_KB_CAP,
+    FOUNDATION_FLOORS,
+    GLASS_MIN_STARS,
+    GLASS_TOP_SHARE,
+    HOUSE_MAX_FLOORS,
     MAX_FLOORS,
     MAX_FOOTPRINT,
     MIN_FLOORS,
@@ -8,7 +13,8 @@ import {
     OUTSKIRTS_DISTRICT,
     TOP_LANGUAGES,
 } from "@/constants/layout";
-import type { Repo, RepoGroup } from "@/lib/types";
+import { hashSeed, seededRandom } from "@/lib/layout/utils";
+import type { Repo, RepoGroup, Shape } from "@/lib/types";
 
 export function clamp(value: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, value));
@@ -72,4 +78,48 @@ export function districtLanguage(
 ): string {
     const name = repo.language?.name;
     return name && topLanguages.has(name) ? name : OUTSKIRTS_DISTRICT;
+}
+
+// Rank of each repo (by `key` desc, ties by data order) among non-forks.
+function nonForkRanks(repos: Repo[], key: (repo: Repo) => number) {
+    const ranked = repos
+        .map((repo, index) => ({ repo, index }))
+        .filter(({ repo }) => !repo.isFork)
+        .sort((a, b) => key(b.repo) - key(a.repo) || a.index - b.index);
+    const ranks = new Map(ranked.map(({ index }, rank) => [index, rank]));
+    return { ranks, total: ranked.length };
+}
+
+export function repoShapes(repos: Repo[], login: string): Shape[] {
+    const stars = nonForkRanks(repos, (repo) => repo.stars);
+    const commits = nonForkRanks(repos, (repo) => repo.commits);
+
+    return repos.map((repo, index): Shape => {
+        if (repo.isFork) return "house";
+        if (repo.commits === 0) return "foundation";
+
+        const starRank = stars.ranks.get(index) ?? stars.total;
+        if (
+            starRank < stars.total * GLASS_TOP_SHARE &&
+            repo.stars >= GLASS_MIN_STARS
+        ) {
+            return "glass";
+        }
+
+        const commitRank = commits.ranks.get(index) ?? commits.total;
+        if (commitRank * 3 < commits.total) {
+            const roll = seededRandom(
+                hashSeed(`${login.toLowerCase()}/${repo.name}#shape`),
+            )();
+            return roll < CYLINDER_SHARE ? "cylinder" : "tower";
+        }
+        if (commitRank * 3 < commits.total * 2) return "stepped";
+        return "lowrise";
+    });
+}
+
+export function shapeHeight(shape: Shape, floors: number): number {
+    if (shape === "foundation") return FOUNDATION_FLOORS;
+    if (shape === "house") return Math.min(floors, HOUSE_MAX_FLOORS);
+    return floors;
 }
