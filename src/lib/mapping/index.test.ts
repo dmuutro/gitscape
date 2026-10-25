@@ -240,9 +240,9 @@ describe("repoAttrs", () => {
             language: { name: "TypeScript", color: "#3178C6" },
         });
         const attrs = repoAttrs(repo, top, fetchedAt);
-        expect(attrs).toHaveLength(6);
+        expect(attrs).toHaveLength(7);
         expect(attrs.slice(0, 3)).toEqual(languageColor("#3178C6"));
-        expect(attrs.slice(3)).toEqual([1, 1, GROUP_CODES.sources]);
+        expect(attrs.slice(3)).toEqual([1, 1, GROUP_CODES.sources, 0]);
     });
 
     it("marks outskirts and language-less colors for the theme color", () => {
@@ -268,3 +268,24 @@ describe("repoAttrs", () => {
         );
     });
 });
+
+it.each([false, true])(
+    "preserves archived status independently of fork grouping (%s)",
+    (isFork) => {
+        const top = new Set(["TypeScript"]);
+        const repo = makeRepo("archived", { isFork, isArchived: true });
+        const attrs = repoAttrs(repo, top, "2026-10-25T00:00:00Z");
+        expect(attrs[5]).toBe(
+            isFork ? GROUP_CODES.forks : GROUP_CODES.archived,
+        );
+        expect(attrs[6]).toBe(1);
+        expect(
+            repoAttrs(
+                { ...repo, isArchived: false },
+                top,
+                "2026-10-25T00:00:00Z",
+            )[6],
+        ).toBe(0);
+        if (isFork) expect(repoShapes([repo], "user")).toEqual(["house"]);
+    },
+);

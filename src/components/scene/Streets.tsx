@@ -19,7 +19,7 @@ export function Streets({ streets }: { streets: Float32Array }) {
     useEffect(() => () => geometry.dispose(), [geometry]);
 
     return (
-        <mesh geometry={geometry}>
+        <mesh geometry={geometry} receiveShadow>
             <meshStandardMaterial
                 color={sceneColors.road}
                 polygonOffset

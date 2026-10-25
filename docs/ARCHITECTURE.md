@@ -214,7 +214,7 @@ type CityLayout = {
             count: number;
             repoIndex: Uint16Array; // instance → repo
             matrices: Float32Array; // 16 per instance
-            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived)
+            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived), archived flag
         }
     >;
     instanceOf: Int32Array; // repo → (shape << 16 | instance)
@@ -243,7 +243,7 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 <Overlay/>                DOM UI
 ```
 
-**Buildings:** `MeshStandardMaterial` + `onBeforeCompile`. The shader handles reveal (`uReveal` + per-instance delay), windows, freshness, grey for archived, hover/select tint, dimming and hidden groups (`uShowForks`, `uShowArchived`, plus a per-instance "force show" for a shared hidden repo).
+**Buildings:** `MeshStandardMaterial` + `onBeforeCompile`. The shader handles reveal (`uReveal` + per-instance delay), windows, freshness, grey for archived (including forks, via an independent attribute), hover/select tint, dimming and hidden groups (`uShowForks`, `uShowArchived`, plus a per-instance "force show" for a shared hidden repo).
 
 **Reveal:** delay per building = rank × (1200 ms / count), each animates 300 ms. Total ≤ 1.5 s.
 
@@ -266,7 +266,7 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 | medium | 1.5     | on      | off   |
 | low    | 1       | off     | off   |
 
-Phones start at medium; `PerformanceMonitor` moves up or down.
+Phones start at medium; `PerformanceMonitor` moves up or down and keeps sampling for the lifetime of the scene. Repeated notifications at a quality limit do not stop monitoring.
 
 ## Theming
 

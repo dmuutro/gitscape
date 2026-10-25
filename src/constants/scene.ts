@@ -41,3 +41,45 @@ export const LABEL_FONT_SIZE = 2.5;
 // district.
 export const LABEL_CHAR_WIDTH = 0.6;
 export const LABEL_OUTLINE = 0.08;
+
+export const QUALITY_LEVELS = ["low", "medium", "high"] as const;
+export const QUALITY = {
+    low: { maxDpr: 1, shadows: false, bloom: false, shadowMapSize: 1024 },
+    medium: { maxDpr: 1.5, shadows: true, bloom: false, shadowMapSize: 1024 },
+    high: { maxDpr: 2, shadows: true, bloom: true, shadowMapSize: 2048 },
+} as const;
+// Phones (coarse pointers) start at medium.
+export const COARSE_POINTER_QUERY = "(pointer: coarse)";
+
+export const SUN_DIRECTION = [1, 2, 1] as const;
+export const FILL_DIRECTION = [-3, 2, -2] as const;
+export const SHADOW_BIAS = -0.0005;
+export const SHADOW_NORMAL_BIAS = 0.04;
+
+// Multiples of the city's framing radius.
+export const CAMERA_FAR = 12;
+export const SKY_RADIUS = 0.9 * CAMERA_FAR;
+export const FOG_NEAR = 1.5;
+export const FOG_FAR = 5;
+
+// Sky gradient stops by view height (0 = horizon, 1 = straight up).
+export const SKY_MID_HEIGHT = 0.18;
+export const SKY_TOP_HEIGHT = 0.6;
+
+export const BLOOM_INTENSITY = 0.6;
+export const BLOOM_THRESHOLD = 0.9;
+export const BLOOM_SMOOTHING = 0.2;
+
+export const tuningDefaults = {
+    hemisphereIntensity: HEMISPHERE_INTENSITY,
+    sunIntensity: SUN_INTENSITY,
+    fillIntensity: FILL_INTENSITY,
+    fogNear: FOG_NEAR,
+    fogFar: FOG_FAR,
+    bloomIntensity: BLOOM_INTENSITY,
+    bloomThreshold: BLOOM_THRESHOLD,
+};
+
+export const SKY_SEGMENTS = 32;
+export const ISLAND_CURVE_SEGMENTS = 8;
+export const SHADOW_NEAR = 0.1;

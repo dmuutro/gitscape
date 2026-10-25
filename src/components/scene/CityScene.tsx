@@ -1,33 +1,41 @@
 "use client";
 
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
-import {
-    FILL_INTENSITY,
-    HEMISPHERE_INTENSITY,
-    SUN_INTENSITY,
-} from "@/constants/scene";
+import { CAMERA_FAR, QUALITY, SKY_RADIUS } from "@/constants/scene";
 import { repoPositions } from "@/lib/layout/instances";
+import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
 import { resetSelection } from "@/store/selection";
+import { useSettings } from "@/store/settings";
+import { useTuning } from "@/store/tuning";
 import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 import { Districts } from "./Districts";
+import { Effects } from "./Effects";
 import { Island } from "./Island";
+import { Lights } from "./Lights";
+import { Sky } from "./Sky";
 import { Streets } from "./Streets";
 import { cityCameraBounds, islandRect } from "./utils";
 
 const sceneColors = themes[defaultThemeId].scene;
+
+const DevTools =
+    process.env.NODE_ENV === "development"
+        ? lazy(() => import("./DevTools"))
+        : () => null;
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layoutFailed, setLayoutFailed] = useState(false);
@@ -93,6 +101,9 @@ export default function CityScene({ data }: { data: CityData }) {
         [layout],
     );
     const fallback = !supported || contextLost || layoutFailed;
+    const quality = QUALITY[useSettings((state) => state.quality)];
+    const fogNear = useTuning((state) => state.fogNear);
+    const fogFar = useTuning((state) => state.fogFar);
 
     return (
         <>
@@ -106,27 +117,35 @@ export default function CityScene({ data }: { data: CityData }) {
                             framing.center[2] + framing.radius,
                         ],
                         fov: 45,
+                        far: framing.radius * CAMERA_FAR,
                     }}
+                    dpr={[1, quality.maxDpr]}
+                    shadows
                     className={fallback ? "invisible" : undefined}
                 >
-                    <color attach="background" args={[sceneColors.skyTop]} />
-                    <hemisphereLight
+                    {/* Keep sampling: capped quality changes must not stop adaptation. */}
+                    <PerformanceMonitor
+                        onDecline={() =>
+                            useSettings.setState(({ quality }) => ({
+                                quality: stepQuality(quality, -1),
+                            }))
+                        }
+                        onIncline={() =>
+                            useSettings.setState(({ quality }) => ({
+                                quality: stepQuality(quality, 1),
+                            }))
+                        }
+                    />
+                    <fog
+                        attach="fog"
                         args={[
-                            sceneColors.hemiSky,
-                            sceneColors.hemiGround,
-                            HEMISPHERE_INTENSITY,
+                            sceneColors.fog,
+                            framing.radius * fogNear,
+                            framing.radius * fogFar,
                         ]}
                     />
-                    <directionalLight
-                        color={sceneColors.sun}
-                        intensity={SUN_INTENSITY}
-                        position={[1, 2, 1]}
-                    />
-                    <directionalLight
-                        color={sceneColors.hemiSky}
-                        intensity={FILL_INTENSITY}
-                        position={[-3, 2, -2]}
-                    />
+                    <Sky radius={framing.radius * SKY_RADIUS} />
+                    <Lights island={island} height={framing.center[1] * 2} />
                     <Island bounds={layout.bounds} />
                     <Districts
                         districts={layout.districts}
@@ -140,6 +159,10 @@ export default function CityScene({ data }: { data: CityData }) {
                         bounds={island}
                     />
                     {!fallback && points && <ArrowNavigation points={points} />}
+                    <Effects />
+                    <Suspense fallback={null}>
+                        <DevTools />
+                    </Suspense>
                 </Canvas>
             )}
             <div
