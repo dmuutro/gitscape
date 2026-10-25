@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { MotionProvider } from "@/components/ui/MotionProvider";
 import { defaultThemeId } from "@/themes";
 import "./globals.css";
 
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             data-theme={defaultThemeId}
             className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
         >
-            <body>{children}</body>
+            <body>
+                <MotionProvider>{children}</MotionProvider>
+            </body>
         </html>
     );
 }

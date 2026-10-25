@@ -128,8 +128,11 @@ Language colors: GitHub's linguist colors, desaturated 20% and darkened 10%.
 - Building hover: tints 30% toward `selection`, cursor becomes a pointer, tooltip appears. No movement.
 - Building select: tints fully to `selection`, other buildings dim to 40%.
 - UI hover: color change only (`fast`).
-- Panels: fade in with a short 8px slide.
-- Reduced motion: fades only, no camera flights.
+- Tooltip: fades in and out (`fast`).
+- Panels: fade in with a short 8px slide (`base`) and leave the same way. Switching repos swaps the content in place.
+- Menus and popovers: fade in while dropping 8px from their trigger (`base`), and leave the same way.
+- Search: after a landing submit, the large search slides and shrinks into the top-bar search (`slow`).
+- Reduced motion: fades only, no slides, search morph or camera flights.
 
 ## Postcard
 

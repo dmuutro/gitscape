@@ -257,6 +257,10 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 | Theme change                 | GSAP on scene colors / uniforms      |
 | Camera damping               | CameraControls (its own update loop) |
 | DOM UI                       | Motion                               |
+| UI hover colors              | CSS transitions (`fast`, `ease`)     |
+| Search morph                 | Web Animations API                   |
+
+DOM UI motion tokens live in `constants/ui.ts`; `MotionConfig` in the root layout sets the `base` duration, the default ease and `reducedMotion="user"`, which drops slides so panels, menus and the tooltip only fade. Menus and popovers are controlled Base UI components inside `AnimatePresence`, with kept-mounted portals so the exit plays before unmounting. The landing search hands its box to the next top-bar search (`components/ui/searchMorph.ts`), which animates from it with native WAAPI: the first frame applies on mount and the slide runs on the compositor while the city mounts. The loading and city pages each mount their own top bar, so an unfinished morph is handed on from its current box.
 
 Selection flights listen to the shared selection store, so building clicks, keyboard selection and the repo list use the same camera path. Esc or closing the panel returns to the view saved before the first selection. A new selection replaces the current flight; manual orbit or zoom cancels it. Cancelling a return flight clears the saved view, so the next selection returns to the new exploration view. Reduced motion keeps the camera still and preserves the return view while a repo remains selected. Bounds changes reframe the overview independently of motion preferences, but preserve an active selection and its saved return view; layout identity changes alone do not start a flight. Hover, focus and selection strengths fade via uniforms; repository IDs change only once the outgoing highlight has faded (at most 40 ms on a switch). Deselecting uses the full 250 ms fade and keeps the outgoing building bright while the city recovers. The backed-off intro pose is applied before the first frame, ahead of playback.
 

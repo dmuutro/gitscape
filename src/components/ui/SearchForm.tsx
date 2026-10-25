@@ -1,20 +1,36 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import {
+    type FormEvent,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { USERNAME_PATTERN } from "@/constants/github";
-import { EDITABLE } from "@/constants/ui";
-import { isWithin } from "@/lib/utils";
+import { EDITABLE, UI_EASE, UI_SLOW } from "@/constants/ui";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { cn, isWithin } from "@/lib/utils";
+import { handOffSearchBox, takeSearchBox } from "./searchMorph";
 
+// `large` is the landing search; after submit the top-bar (`compact`) search
+// on the next page grows out of its box.
 export function SearchForm({
     defaultValue = "",
+    size = "compact",
 }: {
     defaultValue?: string;
+    size?: "large" | "compact";
 } = {}) {
     const router = useRouter();
+    const box = useRef<HTMLElement>(null);
     const input = useRef<HTMLInputElement>(null);
+    const large = size === "large";
+    const reducedMotion = useReducedMotion();
     const errorId = useId();
     const [invalid, setInvalid] = useState(false);
 
@@ -33,6 +49,46 @@ export function SearchForm({
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
 
+    useLayoutEffect(() => {
+        const element = box.current;
+        if (large || !element) return;
+        const from = takeSearchBox();
+        if (!from || reducedMotion) return;
+        const to = element.getBoundingClientRect();
+        // Native WAAPI rather than Motion: the first frame applies at once and
+        // the slide runs on the compositor, so it holds up while the city
+        // mounts and blocks the main thread.
+        const animation = element.animate(
+            [
+                {
+                    transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`,
+                    maxWidth: "none",
+                    width: `${from.width}px`,
+                    "--search-h": `${from.height}px`,
+                },
+                {
+                    transform: "none",
+                    maxWidth: "none",
+                    width: `${to.width}px`,
+                    "--search-h": `${to.height}px`,
+                },
+            ],
+            {
+                duration: UI_SLOW * 1000,
+                easing: `cubic-bezier(${UI_EASE.join(", ")})`,
+            },
+        );
+        // Loading and city pages each mount their own top bar, so an
+        // unfinished morph is handed on from where it got to.
+        return () => {
+            if (animation.playState === "finished") return;
+            handOffSearchBox(
+                animation.currentTime ? element.getBoundingClientRect() : from,
+            );
+            animation.cancel();
+        };
+    }, [large, reducedMotion]);
+
     const onSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const username = input.current?.value.trim() ?? "";
@@ -47,11 +103,20 @@ export function SearchForm({
             input.current.value = defaultValue;
         }
         input.current?.blur();
+        if (large && box.current) {
+            handOffSearchBox(box.current.getBoundingClientRect());
+        }
         router.push(`/u/${username}`);
     };
 
     return (
-        <search className="pointer-events-auto w-full max-w-sm">
+        <search
+            ref={box}
+            className={cn(
+                "pointer-events-auto w-full",
+                large ? "max-w-md" : "max-w-sm",
+            )}
+        >
             <form onSubmit={onSubmit} className="flex flex-col gap-2">
                 <div className="flex gap-2">
                     <Input
@@ -64,9 +129,21 @@ export function SearchForm({
                         aria-invalid={invalid}
                         aria-describedby={invalid ? errorId : undefined}
                         onChange={() => setInvalid(false)}
-                        className="h-11 bg-surface px-3 text-base md:text-base"
+                        className={cn(
+                            "bg-surface",
+                            large
+                                ? "h-14 px-4 text-lg md:text-lg"
+                                : "h-(--search-h) px-3 text-base md:text-base",
+                        )}
                     />
-                    <Button type="submit" className="h-11 px-4 text-base">
+                    <Button
+                        type="submit"
+                        className={cn(
+                            large
+                                ? "h-14 px-5 text-lg"
+                                : "h-(--search-h) px-4 text-base",
+                        )}
+                    >
                         Go
                     </Button>
                 </div>
