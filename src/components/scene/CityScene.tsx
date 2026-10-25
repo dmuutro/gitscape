@@ -11,7 +11,6 @@ import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
     FILL_INTENSITY,
-    GROUND_MARGIN,
     HEMISPHERE_INTENSITY,
     SUN_INTENSITY,
 } from "@/constants/scene";
@@ -23,7 +22,10 @@ import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-import { cityCameraBounds } from "./utils";
+import { Districts } from "./Districts";
+import { Island } from "./Island";
+import { Streets } from "./Streets";
+import { cityCameraBounds, islandRect } from "./utils";
 
 const sceneColors = themes[defaultThemeId].scene;
 
@@ -81,9 +83,11 @@ export default function CityScene({ data }: { data: CityData }) {
         };
     }, [canvas]);
 
-    const width = layout ? layout.bounds.maxX - layout.bounds.minX : 0;
-    const depth = layout ? layout.bounds.maxZ - layout.bounds.minZ : 0;
     const framing = layout ? cityCameraBounds(layout) : null;
+    const island = useMemo(
+        () => (layout ? islandRect(layout.bounds) : undefined),
+        [layout],
+    );
     const points = useMemo(
         () => (layout ? repoPositions(layout) : undefined),
         [layout],
@@ -92,7 +96,7 @@ export default function CityScene({ data }: { data: CityData }) {
 
     return (
         <>
-            {supported && layout && framing && (
+            {supported && layout && framing && island && (
                 <Canvas
                     ref={setCanvas}
                     camera={{
@@ -123,19 +127,17 @@ export default function CityScene({ data }: { data: CityData }) {
                         intensity={FILL_INTENSITY}
                         position={[-3, 2, -2]}
                     />
-                    <mesh rotation-x={-Math.PI / 2}>
-                        <planeGeometry
-                            args={[
-                                width + GROUND_MARGIN * 2,
-                                depth + GROUND_MARGIN * 2,
-                            ]}
-                        />
-                        <meshStandardMaterial color={sceneColors.islandTop} />
-                    </mesh>
+                    <Island bounds={layout.bounds} />
+                    <Districts
+                        districts={layout.districts}
+                        repos={data.repos}
+                    />
+                    <Streets streets={layout.streets} />
                     <Buildings meshes={layout.meshes} />
                     <CameraRig
                         radius={framing.radius}
                         center={framing.center}
+                        bounds={island}
                     />
                     {!fallback && points && <ArrowNavigation points={points} />}
                 </Canvas>

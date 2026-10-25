@@ -1,8 +1,15 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { GROUND_MARGIN } from "@/constants/scene";
 import { demoCity } from "@/lib/demo";
 import { buildLayout } from "@/lib/layout";
 import { repoMatrix } from "@/lib/layout/instances";
-import { cityCameraBounds } from "./utils";
+import { labelFontSize } from "./Districts";
+import {
+    cityCameraBounds,
+    groundQuads,
+    islandRect,
+    unpackRects,
+} from "./utils";
 
 it("frames the full height of a tall building in a small city", () => {
     const layout = buildLayout({
@@ -21,4 +28,50 @@ it("frames the full height of a tall building in a small city", () => {
             }
         }
     }
+});
+
+describe("groundQuads", () => {
+    it("makes two upward-facing triangles per rect at height y", () => {
+        const positions = groundQuads(
+            [{ minX: -1, minZ: -2, maxX: 3, maxZ: 4 }],
+            0.5,
+        );
+        expect(positions).toHaveLength(18);
+        for (let t = 0; t < 2; t++) {
+            const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.subarray(
+                t * 9,
+                t * 9 + 9,
+            );
+            expect([ay, by, cy]).toEqual([0.5, 0.5, 0.5]);
+            const normalY = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+            expect(normalY).toBeGreaterThan(0);
+        }
+    });
+
+    it("round-trips packed street rects", () => {
+        const layout = buildLayout(demoCity);
+        const rects = unpackRects(layout.streets);
+        expect(rects).toHaveLength(layout.streets.length / 4);
+        expect(groundQuads(rects, 0)).toHaveLength(rects.length * 18);
+    });
+});
+
+it("grows the island past the layout by the ground margin", () => {
+    const layout = buildLayout(demoCity);
+    const island = islandRect(layout.bounds);
+    expect(island.minX).toBe(layout.bounds.minX - GROUND_MARGIN);
+    expect(island.maxZ).toBe(layout.bounds.maxZ + GROUND_MARGIN);
+});
+
+it("shrinks district labels that would overflow their district", () => {
+    const bounds = { minX: 0, minZ: 0, maxX: 6, maxZ: 40 };
+    const short = labelFontSize({ language: "C", bounds, labelPos: [0, 0, 0] });
+    const long = labelFontSize({
+        language: "JavaScript",
+        bounds,
+        labelPos: [0, 0, 0],
+    });
+    expect(short).toBe(2.5);
+    expect(long).toBeLessThan(short);
+    expect(long * 0.6 * "JavaScript".length).toBeCloseTo(6);
 });

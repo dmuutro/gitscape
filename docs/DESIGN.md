@@ -51,6 +51,7 @@ These apply to the DOM UI only. The 3D scene keeps its sky gradient and subtle b
 | `beacon`                           | `#FFE3A3`                         | Top-repo beacon                  |
 | `selection`                        | `#FFB547`                         | Hovered / selected building tint |
 | `outskirts`                        | `#6E6680`                         | Repos without a top language     |
+| `label`                            | `#F4EFE8`                         | District labels                  |
 
 Language colors: GitHub's linguist colors, desaturated 20% and darkened 10%.
 
