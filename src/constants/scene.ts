@@ -83,3 +83,17 @@ export const tuningDefaults = {
 export const SKY_SEGMENTS = 32;
 export const ISLAND_CURVE_SEGMENTS = 8;
 export const SHADOW_NEAR = 0.1;
+
+// Reveal (ARCHITECTURE › Rendering): building i starts at
+// order × REVEAL_STAGGER_MS and rises over REVEAL_RISE_MS with back.out(1.4).
+export const REVEAL_STAGGER_MS = 1200;
+export const REVEAL_RISE_MS = 300;
+export const REVEAL_MS = REVEAL_STAGGER_MS + REVEAL_RISE_MS;
+export const REVEAL_OVERSHOOT = 1.4;
+
+// Intro camera: starts this much farther out, higher (smaller polar angle)
+// and swung around, then flies to the framed view (DESIGN `camera` 0.8–1.6 s).
+export const INTRO_MS = 1400;
+export const INTRO_DISTANCE = 2.2;
+export const INTRO_POLAR = 0.55;
+export const INTRO_SWING = -0.7;

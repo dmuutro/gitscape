@@ -5,6 +5,7 @@ import {
     DISTRICT_WEIGHT_PADDING,
     LOT_SIZE,
     MAIN_ROAD_WIDTH,
+    REVEAL_ORDER_OFFSET,
     SHAPES,
 } from "@/constants/layout";
 import {
@@ -40,6 +41,7 @@ import {
     outerRingLots,
     packStreets,
     repoJitter,
+    revealOrder,
     spanForLots,
     writeMatrix,
 } from "./utils";
@@ -292,11 +294,15 @@ function buildMeshes(
         instanceOf[index] = (SHAPES.indexOf(shape) << 16) | instance;
     });
 
+    const order = revealOrder(placements);
     for (const placement of placements) {
         const shape = shapes[placement.index];
+        const instance = instanceOf[placement.index] & 0xffff;
+        meshes[shape].attrs[instance * ATTRS_SIZE + REVEAL_ORDER_OFFSET] =
+            order.get(placement.index) ?? 0;
         writeMatrix(
             meshes[shape].matrices,
-            instanceOf[placement.index] & 0xffff,
+            instance,
             placement.position,
             placement.footprint,
             placement.height,

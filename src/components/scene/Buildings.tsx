@@ -5,10 +5,11 @@ import {
     InstancedInterleavedBuffer,
     InterleavedBufferAttribute,
 } from "three";
-import { ATTRS_SIZE, SHAPES } from "@/constants/layout";
+import { ATTRS_SIZE, REVEAL_ORDER_OFFSET, SHAPES } from "@/constants/layout";
 import { CLICK_SLOP } from "@/constants/scene";
 import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
 import type { Filters } from "@/lib/visibility";
+import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { defaultThemeId, themes } from "@/themes";
@@ -24,16 +25,22 @@ import { visibleRepo } from "./utils";
 const sceneColors = themes[defaultThemeId].scene;
 
 // `filters` replaces the saved filters when given (the landing demo).
+// `reveal` is the wave progress the intro tweens (see CameraRig).
 export function Buildings({
     meshes,
     filters,
+    reveal,
 }: {
     meshes: CityLayout["meshes"];
     filters?: Filters;
+    reveal: { value: number };
 }) {
     const hovered = useSelection((state) => state.hovered);
     const canvas = useThree((state) => state.gl.domElement);
-    const uniforms = useMemo(() => createBuildingUniforms(sceneColors), []);
+    const uniforms = useMemo(
+        () => createBuildingUniforms(sceneColors, reveal),
+        [reveal],
+    );
 
     useEffect(() => {
         const sync = () => {
@@ -95,6 +102,10 @@ function ShapeInstances({
         );
         next.setAttribute("aData", new InterleavedBufferAttribute(attrs, 4, 3));
         next.setAttribute(
+            "aReveal",
+            new InterleavedBufferAttribute(attrs, 1, REVEAL_ORDER_OFFSET),
+        );
+        next.setAttribute(
             "aRepo",
             new InstancedBufferAttribute(mesh.repoIndex, 1),
         );
@@ -117,6 +128,7 @@ function ShapeInstances({
 
     const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
         if (event.pointerType !== "mouse") return;
+        if (!useIntro.getState().interactive) return;
         const repo = visibleRepo(mesh, event.instanceId, filters);
         if (repo === null) return;
         event.stopPropagation();
@@ -134,6 +146,7 @@ function ShapeInstances({
             onPointerOut={() => useSelection.setState({ hovered: null })}
             onClick={(event) => {
                 if (event.delta > CLICK_SLOP) return;
+                if (!useIntro.getState().interactive) return;
                 const repo = visibleRepo(mesh, event.instanceId, filters);
                 if (repo === null) return;
                 event.stopPropagation();

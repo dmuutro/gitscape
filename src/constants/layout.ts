@@ -47,8 +47,10 @@ export const LANGUAGE_DESATURATE = 0.2;
 export const LANGUAGE_DARKEN = 0.1;
 
 // Per instance in `ShapeMesh.attrs`: color rgb, lit window share,
-// freshness, group code, archived flag. A negative red means "use the outskirts color".
-export const ATTRS_SIZE = 7;
+// freshness, group code, archived flag, reveal order. A negative red means
+// "use the outskirts color".
+export const ATTRS_SIZE = 8;
+export const REVEAL_ORDER_OFFSET = 7;
 export const OUTSKIRTS_COLOR = -1;
 export const GROUP_CODES = { sources: 0, forks: 1, archived: 2 } as const;
 

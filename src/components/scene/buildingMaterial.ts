@@ -10,6 +10,10 @@ import {
     FADED_COLOR_KEEP,
     FADED_SHADE,
     HOVER_TINT,
+    REVEAL_MS,
+    REVEAL_OVERSHOOT,
+    REVEAL_RISE_MS,
+    REVEAL_STAGGER_MS,
     UNLIT_WINDOW_SHADE,
     WINDOW_GLOW,
     WINDOW_SPACING,
@@ -19,17 +23,33 @@ import fragmentEmissive from "@/shaders/fragmentEmissive.glsl";
 import fragmentHead from "@/shaders/fragmentHead.glsl";
 import hideBody from "@/shaders/hideBody.glsl";
 import hideHead from "@/shaders/hideHead.glsl";
+import revealBody from "@/shaders/revealBody.glsl";
+import revealHead from "@/shaders/revealHead.glsl";
 import vertexBody from "@/shaders/vertexBody.glsl";
 import vertexHead from "@/shaders/vertexHead.glsl";
 
 import type { BuildingUniforms } from "./types";
 
-export function createBuildingUniforms(colors: {
-    outskirts: string;
-    selection: string;
-    windowLit: string;
-}) {
+// Shared by the main and shadow materials, so buildings and their shadows
+// rise together.
+const REVEAL_DEFINES = {
+    REVEAL_MS: REVEAL_MS.toFixed(1),
+    REVEAL_STAGGER_MS: REVEAL_STAGGER_MS.toFixed(1),
+    REVEAL_RISE_MS: REVEAL_RISE_MS.toFixed(1),
+    REVEAL_OVERSHOOT: REVEAL_OVERSHOOT.toFixed(4),
+};
+
+// `reveal` is the GSAP-driven 0 → 1 wave progress (owned by the intro).
+export function createBuildingUniforms(
+    colors: {
+        outskirts: string;
+        selection: string;
+        windowLit: string;
+    },
+    reveal: { value: number },
+) {
     return {
+        uReveal: reveal,
         // Repo indices; -1 is none.
         uHovered: { value: -1 },
         uFocused: { value: -1 },
@@ -53,6 +73,7 @@ export function createBuildingMaterial(
     material.defines = {
         GROUP_FORKS: GROUP_CODES.forks.toFixed(1),
         GROUP_ARCHIVED: GROUP_CODES.archived.toFixed(1),
+        ...REVEAL_DEFINES,
         FADED_COLOR_KEEP: FADED_COLOR_KEEP.toFixed(4),
         FADED_SHADE: FADED_SHADE.toFixed(4),
         UNLIT_WINDOW_SHADE: UNLIT_WINDOW_SHADE.toFixed(4),
@@ -65,11 +86,11 @@ export function createBuildingMaterial(
         shader.vertexShader = shader.vertexShader
             .replace(
                 "#include <common>",
-                `#include <common>\n${hideHead}\n${vertexHead}`,
+                `#include <common>\n${hideHead}\n${revealHead}\n${vertexHead}`,
             )
             .replace(
                 "#include <begin_vertex>",
-                `#include <begin_vertex>\n${vertexBody}\n${hideBody}`,
+                `#include <begin_vertex>\n${revealBody}\n${vertexBody}\n${hideBody}`,
             );
         shader.fragmentShader = shader.fragmentShader
             .replace("#include <common>", `#include <common>\n${fragmentHead}`)
@@ -92,14 +113,18 @@ export function createBuildingDepthMaterial(
     material.defines = {
         GROUP_FORKS: GROUP_CODES.forks.toFixed(1),
         GROUP_ARCHIVED: GROUP_CODES.archived.toFixed(1),
+        ...REVEAL_DEFINES,
     };
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, uniforms);
         shader.vertexShader = shader.vertexShader
-            .replace("#include <common>", `#include <common>\n${hideHead}`)
+            .replace(
+                "#include <common>",
+                `#include <common>\n${hideHead}\n${revealHead}`,
+            )
             .replace(
                 "#include <begin_vertex>",
-                `#include <begin_vertex>\n${hideBody}`,
+                `#include <begin_vertex>\n${revealBody}\n${hideBody}`,
             );
     };
     return material;

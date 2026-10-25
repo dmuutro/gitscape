@@ -214,7 +214,7 @@ type CityLayout = {
             count: number;
             repoIndex: Uint16Array; // instance → repo
             matrices: Float32Array; // 16 per instance
-            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived), archived flag
+            attrs: Float32Array; // color rgb, stars, freshness, group (source/fork/archived), archived flag, reveal order
         }
     >;
     instanceOf: Int32Array; // repo → (shape << 16 | instance)
