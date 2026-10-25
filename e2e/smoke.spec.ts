@@ -16,8 +16,9 @@ test("searches for a user, renders their city and selects a repo by keyboard", a
         .fill("gaearon");
     await page.getByRole("button", { name: "Go" }).click();
     await expect(page).toHaveURL("/u/gaearon");
+    // 161 repos; the 100 forks and 4 archived are hidden by default.
     await expect(
-        page.getByRole("listbox", { name: "Repositories (161)" }),
+        page.getByRole("listbox", { name: "Repositories (57)" }),
     ).toBeAttached();
     await expect(page.getByRole("main").locator("canvas")).toBeVisible();
 

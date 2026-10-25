@@ -7,15 +7,17 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { MoreNote } from "@/components/ui/MoreNote";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { CAMERA_FAR, QUALITY, SKY_RADIUS } from "@/constants/scene";
+import { useRepoVisibility } from "@/hooks/useRepoVisibility";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
 import { resetSelection } from "@/store/selection";
-import { useSettings } from "@/store/settings";
+import { rehydrateSettings, useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
 import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
@@ -36,6 +38,10 @@ const DevTools =
     process.env.NODE_ENV === "development"
         ? lazy(() => import("./DevTools"))
         : () => null;
+const DevPanel =
+    process.env.NODE_ENV === "development"
+        ? lazy(() => import("./DevPanel"))
+        : () => null;
 
 export default function CityScene({ data }: { data: CityData }) {
     const [layoutFailed, setLayoutFailed] = useState(false);
@@ -43,6 +49,10 @@ export default function CityScene({ data }: { data: CityData }) {
     const [supported] = useState(() => WebGL.isWebGL2Available());
     const [contextLost, setContextLost] = useState(false);
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+
+    useEffect(() => {
+        rehydrateSettings();
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -101,6 +111,11 @@ export default function CityScene({ data }: { data: CityData }) {
         [layout],
     );
     const fallback = !supported || contextLost || layoutFailed;
+    const shown = useRepoVisibility(data.repos);
+    const shownIndices = useMemo(
+        () => shown.flatMap((isShown, index) => (isShown ? [index] : [])),
+        [shown],
+    );
     const quality = QUALITY[useSettings((state) => state.quality)];
     const fogNear = useTuning((state) => state.fogNear);
     const fogFar = useTuning((state) => state.fogFar);
@@ -158,7 +173,9 @@ export default function CityScene({ data }: { data: CityData }) {
                         center={framing.center}
                         bounds={island}
                     />
-                    {!fallback && points && <ArrowNavigation points={points} />}
+                    {!fallback && points && (
+                        <ArrowNavigation points={points} visible={shown} />
+                    )}
                     <Effects />
                     <Suspense fallback={null}>
                         <DevTools />
@@ -172,11 +189,17 @@ export default function CityScene({ data }: { data: CityData }) {
                         : undefined
                 }
             >
-                {fallback && <CityFallback data={data} layout={layout} />}
-                <RepoList repos={data.repos} visible={fallback} />
+                {fallback && (
+                    <CityFallback data={data} layout={layout} shown={shown} />
+                )}
+                <RepoList repos={data.repos} shown={shown} visible={fallback} />
             </div>
             {!fallback && <Tooltip repos={data.repos} />}
-            <KeyboardShortcuts count={data.repos.length} linear={!layout} />
+            <KeyboardShortcuts indices={shownIndices} linear={!layout} />
+            <MoreNote data={data} />
+            <Suspense fallback={null}>
+                <DevPanel />
+            </Suspense>
             <RepoPanel data={data} />
         </>
     );

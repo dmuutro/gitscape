@@ -2,16 +2,19 @@ import { OFF_AXIS_WEIGHT } from "@/constants/navigation";
 import type { Vec2 } from "./types";
 
 // The point nearest to points[from] in `direction` (a unit vector), favouring
-// points close to that line. Null when nothing lies that way.
+// points close to that line, among the `allowed` ones. Null when nothing lies
+// that way.
 export function nearestInDirection(
     points: Vec2[],
     from: number,
     [dx, dy]: Vec2,
+    allowed?: boolean[],
 ): number | null {
     const [fx, fy] = points[from];
     let best: number | null = null;
     let bestScore = Number.POSITIVE_INFINITY;
     points.forEach(([x, y], index) => {
+        if (allowed && !allowed[index]) return;
         const along = (x - fx) * dx + (y - fy) * dy;
         if (along <= 0) return;
         const across = Math.abs((x - fx) * dy - (y - fy) * dx);

@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CityScene } from "@/components/scene";
 import { CityErrorView } from "@/components/ui/CityErrorView";
+import { CityMenu } from "@/components/ui/CityMenu";
 import { EmptyCity } from "@/components/ui/EmptyCity";
+import { Legend } from "@/components/ui/Legend";
 import { TopBar } from "@/components/ui/TopBar";
 import { FetchError, parseFetchError } from "@/lib/city/errors";
 import { getCityData } from "@/lib/city/getCityData";
@@ -41,7 +43,15 @@ export default async function CityPage({
             <div className="absolute inset-0">
                 <CityScene data={data} />
             </div>
-            <TopBar username={data.user.login} />
+            <TopBar
+                username={data.user.login}
+                actions={
+                    <>
+                        <CityMenu data={data} />
+                        <Legend />
+                    </>
+                }
+            />
         </main>
     );
 }
