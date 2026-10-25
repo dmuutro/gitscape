@@ -38,3 +38,15 @@ export const GLASS_MIN_STARS = 10;
 export const CYLINDER_SHARE = 0.2;
 export const HOUSE_MAX_FLOORS = 3;
 export const FOUNDATION_FLOORS = 0.25;
+
+export const FRESH_DAYS = 90;
+export const FADED_DAYS = 730;
+export const LIT_STARS_CAP = 10_000;
+export const LANGUAGE_DESATURATE = 0.2;
+export const LANGUAGE_DARKEN = 0.1;
+
+// Per instance in `ShapeMesh.attrs`: color rgb, lit window share,
+// freshness, group code. A negative red means "use the outskirts color".
+export const ATTRS_SIZE = 6;
+export const OUTSKIRTS_COLOR = -1;
+export const GROUP_CODES = { sources: 0, forks: 1, archived: 2 } as const;

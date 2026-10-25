@@ -1,5 +1,6 @@
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import {
+    ATTRS_SIZE,
     DISTRICT_LABEL_Y,
     DISTRICT_WEIGHT_PADDING,
     LOT_SIZE,
@@ -9,6 +10,7 @@ import {
 import {
     districtLanguage,
     rankDistrictLanguages,
+    repoAttrs,
     repoFootprint,
     repoGroup,
     repoHeight,
@@ -250,6 +252,7 @@ function layoutDistrictCore(
 }
 
 function buildMeshes(
+    data: CityData,
     shapes: Shape[],
     placements: LotPlacement[],
 ): Pick<CityLayout, "meshes" | "instanceOf"> {
@@ -263,6 +266,7 @@ function buildMeshes(
                 count,
                 repoIndex: new Uint16Array(count),
                 matrices: new Float32Array(count * 16),
+                attrs: new Float32Array(count * ATTRS_SIZE),
             };
             return [shape, mesh];
         }),
@@ -271,10 +275,15 @@ function buildMeshes(
     // Instances follow repo order, so a repo's slot never depends on layout.
     const instanceOf = new Int32Array(shapes.length);
     const next = new Map<Shape, number>(SHAPES.map((shape) => [shape, 0]));
+    const topLanguages = new Set(rankDistrictLanguages(data.repos));
     shapes.forEach((shape, index) => {
         const instance = next.get(shape) ?? 0;
         next.set(shape, instance + 1);
         meshes[shape].repoIndex[instance] = index;
+        meshes[shape].attrs.set(
+            repoAttrs(data.repos[index], topLanguages, data.fetchedAt),
+            instance * ATTRS_SIZE,
+        );
         instanceOf[index] = (SHAPES.indexOf(shape) << 16) | instance;
     });
 
@@ -335,7 +344,7 @@ export function buildLayout(data: CityData): CityLayout {
     }
 
     return {
-        ...buildMeshes(shapes, placements),
+        ...buildMeshes(data, shapes, placements),
         districts: core.districts,
         streets: packStreets(core.streets),
         bounds: {

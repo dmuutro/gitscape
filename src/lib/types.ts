@@ -24,6 +24,8 @@ export type ShapeMesh = {
     repoIndex: Uint16Array<ArrayBuffer>;
     // 16 per instance.
     matrices: Float32Array<ArrayBuffer>;
+    // ATTRS_SIZE per instance.
+    attrs: Float32Array<ArrayBuffer>;
 };
 
 export type CityLayout = {

@@ -17,3 +17,12 @@ export const WHEEL_SPEED = 0.003;
 export const PINCH_SPEED = 0.01;
 // Pixels per line for wheel events that scroll by lines (Firefox).
 export const LINE_HEIGHT = 16;
+
+// Window grid on building walls, in world units (one floor = 1).
+export const WINDOW_SPACING = 0.5;
+export const WINDOW_GLOW = 1.6;
+export const UNLIT_WINDOW_SHADE = 0.55;
+// A fully faded repo keeps this much of its color over grey, at this
+// brightness.
+export const FADED_COLOR_KEEP = 0.25;
+export const FADED_SHADE = 0.6;
