@@ -83,7 +83,12 @@ export function Legend() {
                 ?
             </Popover.Trigger>
             <Popover.Portal>
-                <Popover.Positioner side="bottom" align="end" sideOffset={8}>
+                <Popover.Positioner
+                    side="bottom"
+                    align="end"
+                    sideOffset={8}
+                    className="z-30"
+                >
                     <Popover.Popup className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none">
                         <Popover.Title className="font-semibold text-base">
                             How to read the city

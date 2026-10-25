@@ -37,6 +37,8 @@
 
     --radius-lg: 0.75rem;
 
+    --animate-cloud-rise: cloud-rise linear infinite;
+
     --font-sans: var(--font-space-grotesk);
     --font-mono: var(--font-jetbrains-mono);
 }
@@ -61,5 +63,25 @@ body {
     button:not(:disabled),
     [role="button"]:not(:disabled) {
         cursor: pointer;
+    }
+}
+
+/* Clouds slide down past the viewer, growing slightly as they pass: the
+   camera rising. They fade in above and out below, so the loop never pops.
+   Only transform and opacity animate, never the cloud fills. */
+@keyframes cloud-rise {
+    0% {
+        transform: translateY(-18vh) scale(0.92);
+        opacity: 0;
+    }
+    18% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(32vh) scale(1.08);
+        opacity: 0;
     }
 }

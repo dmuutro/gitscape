@@ -14,6 +14,7 @@ export type SceneTokens = {
     selection: string;
     outskirts: string;
     label: string;
+    cloud: string;
 };
 
 export type Theme = {

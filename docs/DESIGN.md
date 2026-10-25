@@ -12,7 +12,7 @@ A warm dusk miniature: a toy city on a floating island, lit windows, soft shadow
 
 ## UI Rules
 
-These apply to the DOM UI only. The 3D scene keeps its sky gradient and subtle bloom.
+These apply to the DOM UI only. The 3D scene keeps its sky gradient and subtle bloom. Loading clouds are an atmospheric exception: the DOM overlay may use sky gradients, shaded cloud shapes and slow motion so it can appear before WebGL loads. Reduced motion keeps the clouds still and fades them out.
 - No glow: no colored shadows, no neon, no glowing borders or text.
 - No gradients: flat fills only, including buttons, text and backgrounds.
 - No blur or glass: panels are solid with a 1px border.
@@ -52,6 +52,7 @@ These apply to the DOM UI only. The 3D scene keeps its sky gradient and subtle b
 | `selection`                        | `#FFB547`                         | Hovered / selected building tint |
 | `outskirts`                        | `#6E6680`                         | Repos without a top language     |
 | `label`                            | `#F4EFE8`                         | District labels                  |
+| `cloud`                            | `#D9B8CF`                         | Loading clouds                   |
 
 Language colors: GitHub's linguist colors, desaturated 20% and darkened 10%.
 
