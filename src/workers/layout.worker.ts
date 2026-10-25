@@ -6,12 +6,16 @@ const api = {
     buildLayout(data: CityData) {
         const layout = buildLayout(data);
         return transfer(layout, [
-            layout.matrices.buffer,
+            ...Object.values(layout.meshes).flatMap((mesh) => [
+                mesh.matrices.buffer,
+                mesh.repoIndex.buffer,
+            ]),
+            layout.instanceOf.buffer,
             layout.streets.buffer,
         ]);
     },
 };
 
-expose(api);
-
 export type LayoutWorkerApi = typeof api;
+
+expose(api);

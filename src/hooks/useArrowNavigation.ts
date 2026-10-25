@@ -8,15 +8,11 @@ import { useSelection } from "@/store/selection";
 
 // `getView` returns the ground direction ([x, z]) the viewer is looking along.
 export function useArrowNavigation(
-    matrices: Float32Array | undefined,
+    points: Vec2[] | undefined,
     getView: () => Vec2,
 ) {
     useEffect(() => {
-        if (!matrices || matrices.length === 0) return;
-        const points: Vec2[] = [];
-        for (let i = 0; i < matrices.length; i += 16) {
-            points.push([matrices[i + 12], matrices[i + 14]]);
-        }
+        if (!points || points.length === 0) return;
 
         const onKeyDown = (event: KeyboardEvent) => {
             const arrow = ARROW_DIRECTIONS[event.key];
@@ -39,5 +35,5 @@ export function useArrowNavigation(
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [matrices, getView]);
+    }, [points, getView]);
 }

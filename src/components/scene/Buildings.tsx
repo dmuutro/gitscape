@@ -1,21 +1,36 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BoxGeometry, Color, type InstancedBufferAttribute } from "three";
+import { Color, type InstancedBufferAttribute } from "three";
+import { SHAPES } from "@/constants/layout";
 import { CLICK_SLOP, DIMMED, HOVER_TINT } from "@/constants/scene";
+import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
 import { useSelection } from "@/store/selection";
-
 import { defaultThemeId, themes } from "@/themes";
+import { createShapeGeometry } from "./shapes";
 
-export function Buildings({ matrices }: { matrices: Float32Array }) {
-    const count = matrices.length / 16;
-    const { hovered, focused, selected } = useSelection();
+export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
+    const hovered = useSelection((state) => state.hovered);
     const canvas = useThree((state) => state.gl.domElement);
 
-    // Layout puts each building's base at y = 0, so the box sits on it.
-    const geometry = useMemo(
-        () => new BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
-        [],
+    useEffect(() => {
+        canvas.style.cursor = hovered === null ? "" : "pointer";
+        return () => {
+            canvas.style.cursor = "";
+        };
+    }, [canvas, hovered]);
+
+    return SHAPES.map((shape) =>
+        meshes[shape].count > 0 ? (
+            <ShapeInstances key={shape} shape={shape} mesh={meshes[shape]} />
+        ) : null,
     );
+}
+
+function ShapeInstances({ shape, mesh }: { shape: Shape; mesh: ShapeMesh }) {
+    const { count, repoIndex, matrices } = mesh;
+    const { hovered, focused, selected } = useSelection();
+
+    const geometry = useMemo(() => createShapeGeometry(shape), [shape]);
     const instanceColors = useMemo(() => new Float32Array(count * 3), [count]);
     const colorAttribute = useRef<InstancedBufferAttribute>(null);
 
@@ -27,24 +42,21 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
         const buildingColor = new Color(sceneColors.outskirts);
         const selectionColor = new Color(sceneColors.selection);
         for (let i = 0; i < count; i++) {
-            color.copy(i === selected ? selectionColor : buildingColor);
-            if ((i === hovered || i === focused) && i !== selected) {
+            const repo = repoIndex[i];
+            color.copy(repo === selected ? selectionColor : buildingColor);
+            if ((repo === hovered || repo === focused) && repo !== selected) {
                 color.lerp(selectionColor, HOVER_TINT);
             }
-            if (selected !== null && i !== selected) {
+            if (selected !== null && repo !== selected) {
                 color.multiplyScalar(DIMMED);
             }
             color.toArray(instanceColors, i * 3);
         }
         if (colorAttribute.current) colorAttribute.current.needsUpdate = true;
-    }, [count, hovered, focused, selected, instanceColors]);
+    }, [count, repoIndex, hovered, focused, selected, instanceColors]);
 
-    useEffect(() => {
-        canvas.style.cursor = hovered === null ? "" : "pointer";
-        return () => {
-            canvas.style.cursor = "";
-        };
-    }, [canvas, hovered]);
+    const repoAt = (instanceId: number | undefined) =>
+        instanceId === undefined ? null : repoIndex[instanceId];
 
     return (
         // biome-ignore lint/a11y/noStaticElementInteractions: a three.js object, not DOM; keyboard access is the repo list.
@@ -53,13 +65,13 @@ export function Buildings({ matrices }: { matrices: Float32Array }) {
             onPointerOver={(event) => {
                 if (event.pointerType !== "mouse") return;
                 event.stopPropagation();
-                useSelection.setState({ hovered: event.instanceId ?? null });
+                useSelection.setState({ hovered: repoAt(event.instanceId) });
             }}
             onPointerOut={() => useSelection.setState({ hovered: null })}
             onClick={(event) => {
                 if (event.delta > CLICK_SLOP) return;
                 event.stopPropagation();
-                const repo = event.instanceId ?? null;
+                const repo = repoAt(event.instanceId);
                 useSelection.setState({ selected: repo, focused: repo });
             }}
         >

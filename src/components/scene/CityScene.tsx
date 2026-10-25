@@ -2,7 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { wrap } from "comlink";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
@@ -15,6 +15,7 @@ import {
     HEMISPHERE_INTENSITY,
     SUN_INTENSITY,
 } from "@/constants/scene";
+import { repoPositions } from "@/lib/layout/instances";
 import type { CityData, CityLayout } from "@/lib/types";
 import { resetSelection } from "@/store/selection";
 import { defaultThemeId, themes } from "@/themes";
@@ -83,6 +84,10 @@ export default function CityScene({ data }: { data: CityData }) {
     const width = layout ? layout.bounds.maxX - layout.bounds.minX : 0;
     const depth = layout ? layout.bounds.maxZ - layout.bounds.minZ : 0;
     const framing = layout ? cityCameraBounds(layout) : null;
+    const points = useMemo(
+        () => (layout ? repoPositions(layout) : undefined),
+        [layout],
+    );
     const fallback = !supported || contextLost || layoutFailed;
 
     return (
@@ -127,14 +132,12 @@ export default function CityScene({ data }: { data: CityData }) {
                         />
                         <meshStandardMaterial color={sceneColors.islandTop} />
                     </mesh>
-                    <Buildings matrices={layout.matrices} />
+                    <Buildings meshes={layout.meshes} />
                     <CameraRig
                         radius={framing.radius}
                         center={framing.center}
                     />
-                    {!fallback && (
-                        <ArrowNavigation matrices={layout.matrices} />
-                    )}
+                    {!fallback && points && <ArrowNavigation points={points} />}
                 </Canvas>
             )}
             <div

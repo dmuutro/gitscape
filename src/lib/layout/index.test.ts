@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+    FOUNDATION_FLOORS,
+    HOUSE_MAX_FLOORS,
     MAIN_ROAD_WIDTH,
     OUTSKIRTS_DISTRICT,
     TOP_LANGUAGES,
@@ -12,17 +14,22 @@ import {
     rankDistrictLanguages,
     repoGroup,
 } from "@/lib/mapping";
-import type { CityData, Rect, Repo } from "@/lib/types";
+import type { CityData, CityLayout, Rect, Repo } from "@/lib/types";
 import { buildLayout } from "./index";
+import { repoInstance, repoMatrix } from "./instances";
 
 const EPS = 1e-4;
 
-function buildingRect(matrices: Float32Array, index: number): Rect {
-    const base = index * 16;
-    const width = matrices[base];
-    const depth = matrices[base + 10];
-    const x = matrices[base + 12];
-    const z = matrices[base + 14];
+function repoMatrices(layout: CityLayout): number[][] {
+    return Array.from(layout.instanceOf, (_, i) => [...repoMatrix(layout, i)]);
+}
+
+function buildingRect(layout: CityLayout, index: number): Rect {
+    const m = repoMatrix(layout, index);
+    const width = m[0];
+    const depth = m[10];
+    const x = m[12];
+    const z = m[14];
     return {
         minX: x - width / 2,
         maxX: x + width / 2,
@@ -72,7 +79,7 @@ describe("buildLayout", () => {
             const data = await fetchCityData(login, createFixtureClient(login));
             const layout = buildLayout(data);
 
-            expect(layout.matrices).toHaveLength(data.repos.length * 16);
+            expect(layout.instanceOf).toHaveLength(data.repos.length);
             expect(layout.districts.length).toBeLessThanOrEqual(
                 TOP_LANGUAGES + 1,
             );
@@ -92,9 +99,7 @@ describe("buildLayout", () => {
                 }
             }
 
-            const rects = data.repos.map((_, i) =>
-                buildingRect(layout.matrices, i),
-            );
+            const rects = data.repos.map((_, i) => buildingRect(layout, i));
             const streets = unpackStreets(layout.streets);
             const topSet = new Set(rankDistrictLanguages(data.repos));
             const districtByName = new Map(
@@ -219,12 +224,9 @@ describe("buildLayout", () => {
             },
         ];
         const layout = buildLayout({ ...demoCity, repos });
-        const original = layout.matrices.slice();
+        const original = repoMatrices(layout);
         const positions = new Map(
-            repos.map((repo, index) => [
-                repo.name,
-                [...original.subarray(index * 16, index * 16 + 16)],
-            ]),
+            repos.map((repo, index) => [repo.name, original[index]]),
         );
         for (const showForks of [false, true]) {
             for (const showArchived of [false, true]) {
@@ -241,15 +243,11 @@ describe("buildLayout", () => {
                     1 + (showForks ? 2 : 0) + (showArchived ? 1 : 0),
                 );
                 for (const { repo, index } of visible) {
-                    const matrix = layout.matrices.subarray(
-                        index * 16,
-                        index * 16 + 16,
-                    );
+                    const matrix = repoMatrix(layout, index);
                     expect(matrix[15]).toBe(1);
                     expect([...matrix]).toEqual(positions.get(repo.name));
                 }
-                expect(layout.matrices).toEqual(original);
-                expect(layout.matrices).toHaveLength(repos.length * 16);
+                expect(repoMatrices(layout)).toEqual(original);
             }
         }
     });
@@ -271,8 +269,9 @@ describe("buildLayout", () => {
 
         // repo 0 ("linux") is by far the tallest repo in C.
         const distOf = (index: number) => {
-            const x = layout.matrices[index * 16 + 12];
-            const z = layout.matrices[index * 16 + 14];
+            const m = repoMatrix(layout, index);
+            const x = m[12];
+            const z = m[14];
             return Math.hypot(x - cx, z - cz);
         };
         const linuxDist = distOf(0);
@@ -292,14 +291,8 @@ describe("buildLayout", () => {
         let sourcePosition = 0;
         demoCity.repos.forEach((repo, fullIndex) => {
             if (repoGroup(repo) !== "sources") return;
-            const fullSlice = fullLayout.matrices.subarray(
-                fullIndex * 16,
-                fullIndex * 16 + 16,
-            );
-            const sourceSlice = sourcesLayout.matrices.subarray(
-                sourcePosition * 16,
-                sourcePosition * 16 + 16,
-            );
+            const fullSlice = repoMatrix(fullLayout, fullIndex);
+            const sourceSlice = repoMatrix(sourcesLayout, sourcePosition);
             expect([...fullSlice]).toEqual([...sourceSlice]);
             sourcePosition += 1;
         });
@@ -344,6 +337,39 @@ describe("buildLayout", () => {
         };
         const forkLayout = buildLayout(forksOnly);
         expect(forkLayout.districts).toEqual([]);
-        expect(forkLayout.matrices).toHaveLength(forksOnly.repos.length * 16);
+        expect(forkLayout.instanceOf).toHaveLength(forksOnly.repos.length);
+    });
+
+    it("puts every repo in exactly one shape mesh, in repo order", () => {
+        const layout = buildLayout(demoCity);
+        const seen = new Set<number>();
+        for (const mesh of Object.values(layout.meshes)) {
+            expect(mesh.matrices).toHaveLength(mesh.count * 16);
+            expect(mesh.repoIndex).toHaveLength(mesh.count);
+            for (let i = 1; i < mesh.count; i++) {
+                expect(mesh.repoIndex[i]).toBeGreaterThan(
+                    mesh.repoIndex[i - 1],
+                );
+            }
+            for (const repo of mesh.repoIndex) seen.add(repo);
+        }
+        expect(seen.size).toBe(demoCity.repos.length);
+        demoCity.repos.forEach((_, index) => {
+            const { mesh, instance } = repoInstance(layout, index);
+            expect(mesh.repoIndex[instance]).toBe(index);
+        });
+    });
+
+    it("clamps house and foundation heights", () => {
+        const base = { ...demoCity.repos[0], commits: 10_000 };
+        const layout = buildLayout({
+            ...demoCity,
+            repos: [
+                { ...base, name: "fork", isFork: true },
+                { ...base, name: "empty", isFork: false, commits: 0 },
+            ],
+        });
+        expect(repoMatrix(layout, 0)[5]).toBe(HOUSE_MAX_FLOORS);
+        expect(repoMatrix(layout, 1)[5]).toBe(FOUNDATION_FLOORS);
     });
 });
