@@ -198,6 +198,7 @@ export default function CityScene({
                         reveal={reveal}
                     />
                     <CameraRig
+                        layout={layout}
                         radius={framing.radius}
                         center={framing.center}
                         bounds={island}

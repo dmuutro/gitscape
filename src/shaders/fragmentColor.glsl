@@ -29,10 +29,16 @@ if (abs(vWallNormal.y) < 0.5) {
     windowLit = windowMask * step(roll, vData.x - 0.0001);
 }
 
-float isSelected = float(vRepo == uSelected);
-float isHot = float(vRepo == uHovered || vRepo == uFocused) * (1.0 - isSelected);
-base = mix(base, uSelection, isHot * uHoverTint);
-base = mix(base, uSelection, isSelected);
-float dim = uSelected >= 0.0 && isSelected < 0.5 ? uDimmed : 1.0;
+float isSelected = float(vRepo == uSelected) * uSelectAmount;
+float isHot = max(
+    float(vRepo == uHovered) * uHoverAmount,
+    float(vRepo == uFocused) * uFocusAmount
+);
+base = mix(base, uSelection, max(isHot * uHoverTint, isSelected));
+// While clearing, keep the outgoing repo bright until the city has recovered.
+// Its tint fades independently; the index is released at the end of that fade.
+float strength = uClearStrength < 0.0 ? uSelectAmount : uClearStrength;
+float undimmed = float(vRepo == uSelected) * strength;
+float dim = mix(uDimmed, 1.0, undimmed);
 diffuseColor.rgb =
     base * dim * mix(1.0, UNLIT_WINDOW_SHADE, windowMask - windowLit);
