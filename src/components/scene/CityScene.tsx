@@ -9,7 +9,12 @@ import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { GROUND_MARGIN } from "@/constants/scene";
+import {
+    FILL_INTENSITY,
+    GROUND_MARGIN,
+    HEMISPHERE_INTENSITY,
+    SUN_INTENSITY,
+} from "@/constants/scene";
 import type { CityData, CityLayout } from "@/lib/types";
 import { resetSelection } from "@/store/selection";
 import { defaultThemeId, themes } from "@/themes";
@@ -17,6 +22,7 @@ import type { LayoutWorkerApi } from "@/workers/layout.worker";
 import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
+import { cityCameraBounds } from "./utils";
 
 const sceneColors = themes[defaultThemeId].scene;
 
@@ -76,15 +82,22 @@ export default function CityScene({ data }: { data: CityData }) {
 
     const width = layout ? layout.bounds.maxX - layout.bounds.minX : 0;
     const depth = layout ? layout.bounds.maxZ - layout.bounds.minZ : 0;
-    const radius = Math.hypot(width, depth) / 2;
+    const framing = layout ? cityCameraBounds(layout) : null;
     const fallback = !supported || contextLost || layoutFailed;
 
     return (
         <>
-            {supported && layout && (
+            {supported && layout && framing && (
                 <Canvas
                     ref={setCanvas}
-                    camera={{ position: [radius, radius, radius], fov: 45 }}
+                    camera={{
+                        position: [
+                            framing.center[0] + framing.radius,
+                            framing.center[1] + framing.radius,
+                            framing.center[2] + framing.radius,
+                        ],
+                        fov: 45,
+                    }}
                     className={fallback ? "invisible" : undefined}
                 >
                     <color attach="background" args={[sceneColors.skyTop]} />
@@ -92,12 +105,18 @@ export default function CityScene({ data }: { data: CityData }) {
                         args={[
                             sceneColors.hemiSky,
                             sceneColors.hemiGround,
-                            1.5,
+                            HEMISPHERE_INTENSITY,
                         ]}
                     />
                     <directionalLight
                         color={sceneColors.sun}
+                        intensity={SUN_INTENSITY}
                         position={[1, 2, 1]}
+                    />
+                    <directionalLight
+                        color={sceneColors.hemiSky}
+                        intensity={FILL_INTENSITY}
+                        position={[-3, 2, -2]}
                     />
                     <mesh rotation-x={-Math.PI / 2}>
                         <planeGeometry
@@ -109,7 +128,10 @@ export default function CityScene({ data }: { data: CityData }) {
                         <meshStandardMaterial color={sceneColors.islandTop} />
                     </mesh>
                     <Buildings matrices={layout.matrices} />
-                    <CameraRig radius={radius} />
+                    <CameraRig
+                        radius={framing.radius}
+                        center={framing.center}
+                    />
                     {!fallback && (
                         <ArrowNavigation matrices={layout.matrices} />
                     )}

@@ -43,7 +43,7 @@ These apply to the DOM UI only. The 3D scene keeps its sky gradient and subtle b
 | ---------------------------------- | --------------------------------- | -------------------------------- |
 | `skyTop` / `skyMid` / `skyHorizon` | `#2B1E4A` / `#8A4F7D` / `#F29C6B` | Sky gradient                     |
 | `sun`                              | `#FFB37A`                         | Directional light                |
-| `hemiSky` / `hemiGround`           | `#6B5B95` / `#2A1E2E`             | Hemisphere light                 |
+| `hemiSky` / `hemiGround`           | `#C1B3DC` / `#6A536E`             | Hemisphere light                 |
 | `fog`                              | `#3A2747`                         | Fog                              |
 | `islandTop` / `islandSide`         | `#2E2638` / `#1F1A28`             | Island ground and cliffs         |
 | `road`                             | `#1A1622`                         | Streets                          |
