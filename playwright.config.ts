@@ -1,11 +1,38 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 3100;
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
     testDir: "e2e",
     forbidOnly: Boolean(process.env.CI),
-    use: { baseURL: `http://localhost:${port}` },
+    use: {
+        baseURL,
+        // CI renders WebGL in software, where shadows and bloom slow the page
+        // enough to time out navigation. Pin low quality (filters stay at
+        // their defaults).
+        storageState: {
+            cookies: [],
+            origins: [
+                {
+                    origin: baseURL,
+                    localStorage: [
+                        {
+                            name: "gitscape:settings",
+                            value: JSON.stringify({
+                                state: {
+                                    showForks: false,
+                                    showArchived: false,
+                                    pinnedQuality: "low",
+                                },
+                                version: 1,
+                            }),
+                        },
+                    ],
+                },
+            ],
+        },
+    },
     projects: [
         {
             name: "chromium",
@@ -23,7 +50,7 @@ export default defineConfig({
     ],
     webServer: {
         command: `pnpm build && pnpm start --port ${port}`,
-        url: `http://localhost:${port}`,
+        url: baseURL,
         reuseExistingServer: !process.env.CI,
         env: { USE_FIXTURES: "1" },
         timeout: 180_000,

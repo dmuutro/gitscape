@@ -7,11 +7,15 @@ import type { Quality, Repo } from "@/lib/types";
 import { type Filters, repoVisibility } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 
-// Forks and archived are hidden by default (SPEC › Caps and filters). Only
-// the filters are saved; quality is picked per device by PerformanceMonitor.
+// Forks and archived are hidden by default (SPEC › Caps and filters).
+// `quality` is picked per device by PerformanceMonitor unless `pinnedQuality`
+// fixes it (saved; e2e pins "low" because CI renders WebGL in software).
 // Hydration is manual (`rehydrateSettings`) so server and first client render
 // both use the defaults.
-type Settings = Filters & { quality: Quality };
+type Settings = Filters & {
+    quality: Quality;
+    pinnedQuality: Quality | null;
+};
 
 export const useSettings = create<Settings>()(
     persist(
@@ -22,20 +26,34 @@ export const useSettings = create<Settings>()(
                 typeof window !== "undefined" &&
                     window.matchMedia(COARSE_POINTER_QUERY).matches,
             ),
+            pinnedQuality: null,
         }),
         {
             name: SETTINGS_STORAGE_KEY,
             version: 1,
             skipHydration: true,
-            partialize: ({ showForks, showArchived }) => ({
+            partialize: ({ showForks, showArchived, pinnedQuality }) => ({
                 showForks,
                 showArchived,
+                pinnedQuality,
             }),
+            merge: (persisted, current) => {
+                const saved = persisted as Partial<Settings>;
+                const pinned = saved.pinnedQuality ?? null;
+                return {
+                    ...current,
+                    ...saved,
+                    pinnedQuality: pinned,
+                    quality: pinned ?? current.quality,
+                };
+            },
         },
     ),
 );
 
-export const rehydrateSettings = () => useSettings.persist.rehydrate();
+// `persist` is missing when storage can't be used (e.g. blocked site data);
+// the defaults then stay in place.
+export const rehydrateSettings = async () => useSettings.persist?.rehydrate();
 
 // Hiding a group also drops a hover, focus or selection on one of its repos.
 export function setFilters(repos: Repo[], patch: Partial<Filters>) {

@@ -127,6 +127,7 @@ export default function CityScene({
         [shown],
     );
     const quality = QUALITY[useSettings((state) => state.quality)];
+    const qualityPinned = useSettings((state) => state.pinnedQuality !== null);
     const fogNear = useTuning((state) => state.fogNear);
     const fogFar = useTuning((state) => state.fogFar);
 
@@ -149,18 +150,20 @@ export default function CityScene({
                     className={fallback ? "invisible" : undefined}
                 >
                     {/* Keep sampling: capped quality changes must not stop adaptation. */}
-                    <PerformanceMonitor
-                        onDecline={() =>
-                            useSettings.setState(({ quality }) => ({
-                                quality: stepQuality(quality, -1),
-                            }))
-                        }
-                        onIncline={() =>
-                            useSettings.setState(({ quality }) => ({
-                                quality: stepQuality(quality, 1),
-                            }))
-                        }
-                    />
+                    {!qualityPinned && (
+                        <PerformanceMonitor
+                            onDecline={() =>
+                                useSettings.setState(({ quality }) => ({
+                                    quality: stepQuality(quality, -1),
+                                }))
+                            }
+                            onIncline={() =>
+                                useSettings.setState(({ quality }) => ({
+                                    quality: stepQuality(quality, 1),
+                                }))
+                            }
+                        />
+                    )}
                     <fog
                         attach="fog"
                         args={[
