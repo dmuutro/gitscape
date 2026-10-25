@@ -1,7 +1,7 @@
-import { Color, SRGBColorSpace } from "three";
 import {
     COMMITS_CAP,
     CYLINDER_SHARE,
+    DAY_MS,
     DISK_KB_CAP,
     FADED_DAYS,
     FOUNDATION_FLOORS,
@@ -10,8 +10,6 @@ import {
     GLASS_TOP_SHARE,
     GROUP_CODES,
     HOUSE_MAX_FLOORS,
-    LANGUAGE_DARKEN,
-    LANGUAGE_DESATURATE,
     LIT_STARS_CAP,
     MAX_FLOORS,
     MAX_FOOTPRINT,
@@ -22,11 +20,11 @@ import {
     TOP_LANGUAGES,
 } from "@/constants/layout";
 import { hashSeed, seededRandom } from "@/lib/layout/utils";
-import type { Repo, RepoGroup, Shape, Vec3 } from "@/lib/types";
+import type { Repo, RepoGroup, Shape } from "@/lib/types";
 
-export function clamp(value: number, min: number, max: number): number {
-    return Math.min(max, Math.max(min, value));
-}
+import { clamp, languageColor, nonForkRanks } from "./utils";
+
+export { languageColor } from "./utils";
 
 export function repoHeight(commits: number): number {
     if (commits <= 1) return MIN_FLOORS;
@@ -88,16 +86,6 @@ export function districtLanguage(
     return name && topLanguages.has(name) ? name : OUTSKIRTS_DISTRICT;
 }
 
-// Rank of each repo (by `key` desc, ties by data order) among non-forks.
-function nonForkRanks(repos: Repo[], key: (repo: Repo) => number) {
-    const ranked = repos
-        .map((repo, index) => ({ repo, index }))
-        .filter(({ repo }) => !repo.isFork)
-        .sort((a, b) => key(b.repo) - key(a.repo) || a.index - b.index);
-    const ranks = new Map(ranked.map(({ index }, rank) => [index, rank]));
-    return { ranks, total: ranked.length };
-}
-
 export function repoShapes(repos: Repo[], login: string): Shape[] {
     const stars = nonForkRanks(repos, (repo) => repo.stars);
     const commits = nonForkRanks(repos, (repo) => repo.commits);
@@ -132,8 +120,6 @@ export function shapeHeight(shape: Shape, floors: number): number {
     return floors;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 // 1 when pushed within FRESH_DAYS of `fetchedAt`, 0 at FADED_DAYS or never.
 export function repoFreshness(
     pushedAt: string | null,
@@ -147,20 +133,6 @@ export function repoFreshness(
 // Share of windows lit, on a log scale up to LIT_STARS_CAP stars.
 export function litWindowShare(stars: number): number {
     return clamp(Math.log10(stars + 1) / Math.log10(LIT_STARS_CAP + 1), 0, 1);
-}
-
-// Linear RGB for a linguist color, toned down per DESIGN; null without one.
-export function languageColor(hex: string | null | undefined): Vec3 | null {
-    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
-    const color = new Color().setStyle(hex, SRGBColorSpace);
-    const hsl = color.getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace);
-    color.setHSL(
-        hsl.h,
-        hsl.s * (1 - LANGUAGE_DESATURATE),
-        hsl.l * (1 - LANGUAGE_DARKEN),
-        SRGBColorSpace,
-    );
-    return [color.r, color.g, color.b];
 }
 
 export function repoAttrs(
@@ -178,5 +150,6 @@ export function repoAttrs(
         litWindowShare(repo.stars),
         repoFreshness(repo.pushedAt, fetchedAt),
         GROUP_CODES[repoGroup(repo)],
+        Number(repo.isArchived),
     ];
 }

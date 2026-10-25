@@ -5,21 +5,22 @@ import {
     InstancedInterleavedBuffer,
     InterleavedBufferAttribute,
 } from "three";
-import { ATTRS_SIZE, GROUP_CODES, SHAPES } from "@/constants/layout";
+import { ATTRS_SIZE, SHAPES } from "@/constants/layout";
 import { CLICK_SLOP } from "@/constants/scene";
 import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { defaultThemeId, themes } from "@/themes";
 import {
-    type BuildingUniforms,
+    createBuildingDepthMaterial,
     createBuildingMaterial,
     createBuildingUniforms,
 } from "./buildingMaterial";
 import { createShapeGeometry } from "./shapes";
+import type { BuildingUniforms } from "./types";
+import { visibleRepo } from "./utils";
 
 const sceneColors = themes[defaultThemeId].scene;
-const index = (repo: number | null) => repo ?? -1;
 
 export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
     const hovered = useSelection((state) => state.hovered);
@@ -30,10 +31,10 @@ export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
         const sync = () => {
             const selection = useSelection.getState();
             const settings = useSettings.getState();
-            uniforms.uHovered.value = index(selection.hovered);
-            uniforms.uFocused.value = index(selection.focused);
-            uniforms.uSelected.value = index(selection.selected);
-            uniforms.uForceShown.value = index(selection.forceShown);
+            uniforms.uHovered.value = selection.hovered ?? -1;
+            uniforms.uFocused.value = selection.focused ?? -1;
+            uniforms.uSelected.value = selection.selected ?? -1;
+            uniforms.uForceShown.value = selection.forceShown ?? -1;
             uniforms.uShowForks.value = Number(settings.showForks);
             uniforms.uShowArchived.value = Number(settings.showArchived);
         };
@@ -65,20 +66,6 @@ export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
     );
 }
 
-// Hidden instances still raycast, so events on them pass through.
-function visibleRepo(mesh: ShapeMesh, instance: number | undefined) {
-    if (instance === undefined) return null;
-    const repo = mesh.repoIndex[instance];
-    const group = mesh.attrs[instance * ATTRS_SIZE + 5];
-    const { showForks, showArchived } = useSettings.getState();
-    const { selected, focused, forceShown } = useSelection.getState();
-    const hidden =
-        (group === GROUP_CODES.forks && !showForks) ||
-        (group === GROUP_CODES.archived && !showArchived);
-    const pinned = repo === selected || repo === focused || repo === forceShown;
-    return hidden && !pinned ? null : repo;
-}
-
 function ShapeInstances({
     shape,
     mesh,
@@ -95,7 +82,7 @@ function ShapeInstances({
             "aColor",
             new InterleavedBufferAttribute(attrs, 3, 0),
         );
-        next.setAttribute("aData", new InterleavedBufferAttribute(attrs, 3, 3));
+        next.setAttribute("aData", new InterleavedBufferAttribute(attrs, 4, 3));
         next.setAttribute(
             "aRepo",
             new InstancedBufferAttribute(mesh.repoIndex, 1),
@@ -108,8 +95,14 @@ function ShapeInstances({
         [uniforms, shape],
     );
 
+    const depthMaterial = useMemo(
+        () => createBuildingDepthMaterial(uniforms),
+        [uniforms],
+    );
+
     useEffect(() => () => geometry.dispose(), [geometry]);
     useEffect(() => () => material.dispose(), [material]);
+    useEffect(() => () => depthMaterial.dispose(), [depthMaterial]);
 
     const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
         if (event.pointerType !== "mouse") return;
@@ -123,6 +116,9 @@ function ShapeInstances({
         // biome-ignore lint/a11y/noStaticElementInteractions: a three.js object, not DOM; keyboard access is the repo list.
         <instancedMesh
             args={[geometry, material, mesh.count]}
+            customDepthMaterial={depthMaterial}
+            castShadow
+            receiveShadow
             onPointerOver={onPointerOver}
             onPointerOut={() => useSelection.setState({ hovered: null })}
             onClick={(event) => {

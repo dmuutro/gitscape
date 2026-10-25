@@ -3,11 +3,11 @@ import { GROUND_MARGIN } from "@/constants/scene";
 import { demoCity } from "@/lib/demo";
 import { buildLayout } from "@/lib/layout";
 import { repoMatrix } from "@/lib/layout/instances";
-import { labelFontSize } from "./Districts";
 import {
     cityCameraBounds,
     groundQuads,
     islandRect,
+    labelFontSize,
     unpackRects,
 } from "./utils";
 

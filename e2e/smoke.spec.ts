@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 test("searches for a user, renders their city and selects a repo by keyboard", async ({
     page,
 }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+    });
     await page.goto("/");
     await expect(page.getByRole("main").locator("canvas")).toBeVisible();
 
@@ -23,4 +28,5 @@ test("searches for a user, renders their city and selects a repo by keyboard", a
         name: "Repository react-hot-loader",
     });
     await expect(panel).toBeVisible();
+    expect(errors).toEqual([]);
 });

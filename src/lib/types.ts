@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { SHAPES } from "@/constants/layout";
+import type { QUALITY_LEVELS } from "@/constants/scene";
 import type { cityDataSchema } from "./schema";
 
 export type CityData = z.infer<typeof cityDataSchema>;
@@ -37,3 +38,5 @@ export type CityLayout = {
     streets: Float32Array<ArrayBuffer>;
     bounds: Rect;
 };
+
+export type Quality = (typeof QUALITY_LEVELS)[number];

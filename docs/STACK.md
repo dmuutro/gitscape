@@ -27,16 +27,16 @@ How these fit together: [ARCHITECTURE](./ARCHITECTURE.md). Major versions as of 
 
 ## Tooling
 
-| Area              | Choice                                                  | Why                                                                                                                                   |
-| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Package manager   | pnpm                                                    | Fast, strict                                                                                                                          |
-| Node version      | Node 24 LTS via `.nvmrc` + `engines` + `packageManager` | Vercel's default and newest supported; Corepack pins pnpm. Move to 26 once Vercel supports it                                         |
-| Lint + format     | Biome 2                                                 | One fast tool instead of ESLint + Prettier                                                                                            |
-| Git hooks         | Lefthook                                                | Biome on staged files before commit                                                                                                   |
-| Unit tests        | Vitest                                                  | Data, layout and cache logic                                                                                                          |
-| E2E + screenshots | Playwright                                              | User flows and visual checks                                                                                                          |
-| CI                | GitHub Actions                                          | Biome, typecheck, tests on every PR                                                                                                   |
-| 3D debugging      | Leva, r3f-perf                                          | Live tweaking and perf overlay, dev builds only. Check r3f-perf supports R3F 9 when adding it; fallback: drei `<StatsGl>` + `gl.info` |
+| Area              | Choice                                                  | Why                                                                                                                                         |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package manager   | pnpm                                                    | Fast, strict                                                                                                                                |
+| Node version      | Node 24 LTS via `.nvmrc` + `engines` + `packageManager` | Vercel's default and newest supported; Corepack pins pnpm. Move to 26 once Vercel supports it                                               |
+| Lint + format     | Biome 2                                                 | One fast tool instead of ESLint + Prettier                                                                                                  |
+| Git hooks         | Lefthook                                                | Biome on staged files before commit                                                                                                         |
+| Unit tests        | Vitest                                                  | Data, layout and cache logic                                                                                                                |
+| E2E + screenshots | Playwright                                              | User flows and visual checks                                                                                                                |
+| CI                | GitHub Actions                                          | Biome, typecheck, tests on every PR                                                                                                         |
+| 3D debugging      | Leva, drei `<StatsGl>` + `gl.info`                      | Live tweaking, FPS and draw calls, dev builds only. r3f-perf was tried and dropped: it breaks Turbopack dev source maps and pulls in drei 9 |
 
 ## Conventions
 

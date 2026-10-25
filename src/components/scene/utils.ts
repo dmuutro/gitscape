@@ -1,5 +1,27 @@
-import { GROUND_MARGIN } from "@/constants/scene";
-import type { CityLayout, Rect, Vec3 } from "@/lib/types";
+import { Color, Shape } from "three";
+import { ATTRS_SIZE, GROUP_CODES } from "@/constants/layout";
+import {
+    DISTRICT_TINT,
+    GROUND_MARGIN,
+    ISLAND_CORNER_RADIUS,
+    LABEL_CHAR_WIDTH,
+    LABEL_FONT_SIZE,
+    SKY_MID_HEIGHT,
+    SKY_TOP_HEIGHT,
+    SUN_DIRECTION,
+} from "@/constants/scene";
+import { languageColor } from "@/lib/mapping/utils";
+import type {
+    CityData,
+    CityLayout,
+    District,
+    Rect,
+    ShapeMesh,
+    Vec3,
+} from "@/lib/types";
+import { useSelection } from "@/store/selection";
+import { useSettings } from "@/store/settings";
+import { defaultThemeId, themes } from "@/themes";
 
 export function cityCameraBounds({ bounds, meshes }: CityLayout): {
     center: Vec3;
@@ -74,4 +96,99 @@ export function islandRect({ minX, minZ, maxX, maxZ }: Rect): Rect {
         maxX: maxX + GROUND_MARGIN,
         maxZ: maxZ + GROUND_MARGIN,
     };
+}
+
+const sceneColors = themes[defaultThemeId].scene;
+
+// Sun position and orthographic shadow frustum that cover the whole island
+// (the layout is centered on the origin) up to `height`.
+export function sunShadowFrame(island: Rect, height: number) {
+    const half = Math.max(island.maxX, -island.minX, island.maxZ, -island.minZ);
+    const reach = Math.hypot(half, half, height);
+    const length = Math.hypot(...SUN_DIRECTION);
+    const position = SUN_DIRECTION.map((v) => (v / length) * reach * 2) as [
+        number,
+        number,
+        number,
+    ];
+    return { position, half: reach, far: reach * 4 };
+}
+
+// Color at view height `h` (-1 below .. 1 straight up). Below the horizon it
+// fades into the fog so the island floats in it.
+export function skyColor(h: number, target = new Color()): Color {
+    const horizon = new Color(sceneColors.skyHorizon);
+    if (h <= 0) {
+        return target
+            .copy(horizon)
+            .lerp(new Color(sceneColors.fog), Math.min(1, -h / SKY_MID_HEIGHT));
+    }
+    if (h < SKY_MID_HEIGHT) {
+        return target
+            .copy(horizon)
+            .lerp(new Color(sceneColors.skyMid), h / SKY_MID_HEIGHT);
+    }
+    const t = Math.min(
+        1,
+        (h - SKY_MID_HEIGHT) / (SKY_TOP_HEIGHT - SKY_MID_HEIGHT),
+    );
+    return target
+        .copy(new Color(sceneColors.skyMid))
+        .lerp(new Color(sceneColors.skyTop), t);
+}
+
+export function districtTint(
+    language: string,
+    repos: CityData["repos"],
+): Color {
+    const hex = repos.find((repo) => repo.language?.name === language)?.language
+        ?.color;
+    const rgb = languageColor(hex);
+    const color = rgb
+        ? new Color().setRGB(...rgb)
+        : new Color(sceneColors.outskirts);
+    return new Color(sceneColors.islandTop).lerp(color, DISTRICT_TINT);
+}
+
+export function labelFontSize({ language, bounds }: District): number {
+    const width = Math.min(
+        bounds.maxX - bounds.minX,
+        bounds.maxZ - bounds.minZ,
+    );
+    return Math.min(
+        LABEL_FONT_SIZE,
+        width / (language.length * LABEL_CHAR_WIDTH),
+    );
+}
+
+export function roundedRect({ minX, minZ, maxX, maxZ }: Rect): Shape {
+    const r = Math.min(
+        ISLAND_CORNER_RADIUS,
+        (maxX - minX) / 2,
+        (maxZ - minZ) / 2,
+    );
+    return new Shape()
+        .moveTo(minX + r, minZ)
+        .lineTo(maxX - r, minZ)
+        .quadraticCurveTo(maxX, minZ, maxX, minZ + r)
+        .lineTo(maxX, maxZ - r)
+        .quadraticCurveTo(maxX, maxZ, maxX - r, maxZ)
+        .lineTo(minX + r, maxZ)
+        .quadraticCurveTo(minX, maxZ, minX, maxZ - r)
+        .lineTo(minX, minZ + r)
+        .quadraticCurveTo(minX, minZ, minX + r, minZ);
+}
+
+// Hidden instances still raycast, so events on them pass through.
+export function visibleRepo(mesh: ShapeMesh, instance: number | undefined) {
+    if (instance === undefined) return null;
+    const repo = mesh.repoIndex[instance];
+    const group = mesh.attrs[instance * ATTRS_SIZE + 5];
+    const { showForks, showArchived } = useSettings.getState();
+    const { selected, focused, forceShown } = useSelection.getState();
+    const hidden =
+        (group === GROUP_CODES.forks && !showForks) ||
+        (group === GROUP_CODES.archived && !showArchived);
+    const pinned = repo === selected || repo === focused || repo === forceShown;
+    return hidden && !pinned ? null : repo;
 }
