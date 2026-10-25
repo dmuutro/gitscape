@@ -1,7 +1,9 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { type ReactNode, useState } from "react";
+import { popupMotion } from "./popupMotion";
 
 // Small line icons, drawn in the text color.
 const icon = (path: ReactNode) => (
@@ -74,52 +76,67 @@ const SHAPES = [
 ] as const;
 
 export function Legend() {
+    // Controlled and kept mounted so Motion can play the exit (see CityMenu).
+    const [open, setOpen] = useState(false);
+
     return (
-        <Popover.Root>
+        <Popover.Root open={open} onOpenChange={setOpen}>
             <Popover.Trigger
                 aria-label="Legend"
-                className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface font-semibold text-lg hover:bg-surface-raised aria-expanded:bg-surface-raised"
+                className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface font-semibold text-lg transition-colors hover:bg-surface-raised aria-expanded:bg-surface-raised"
             >
                 ?
             </Popover.Trigger>
-            <Popover.Portal>
-                <Popover.Positioner
-                    side="bottom"
-                    align="end"
-                    sideOffset={8}
-                    className="z-30"
-                >
-                    <Popover.Popup className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none">
-                        <Popover.Title className="font-semibold text-base">
-                            How to read the city
-                        </Popover.Title>
-                        <dl className="mt-3 flex flex-col gap-3">
-                            {MAPPING.map((row) => (
-                                <div key={row.data} className="flex gap-3">
-                                    {row.icon}
-                                    <div>
-                                        <dt className="font-medium">
-                                            {row.data}
-                                        </dt>
-                                        <dd className="text-text-muted">
-                                            {row.city}
-                                        </dd>
-                                    </div>
-                                </div>
-                            ))}
-                        </dl>
-                        <h3 className="mt-4 font-medium">Shapes</h3>
-                        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                            {SHAPES.map(([shape, rule]) => (
-                                <div key={shape} className="contents">
-                                    <dt>{shape}</dt>
-                                    <dd className="text-text-muted">{rule}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </Popover.Popup>
-                </Popover.Positioner>
-            </Popover.Portal>
+            <AnimatePresence>
+                {open && (
+                    <Popover.Portal keepMounted>
+                        <Popover.Positioner
+                            side="bottom"
+                            align="end"
+                            sideOffset={8}
+                            className="z-30"
+                        >
+                            <Popover.Popup
+                                render={<motion.div {...popupMotion} />}
+                                className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none"
+                            >
+                                <Popover.Title className="font-semibold text-base">
+                                    How to read the city
+                                </Popover.Title>
+                                <dl className="mt-3 flex flex-col gap-3">
+                                    {MAPPING.map((row) => (
+                                        <div
+                                            key={row.data}
+                                            className="flex gap-3"
+                                        >
+                                            {row.icon}
+                                            <div>
+                                                <dt className="font-medium">
+                                                    {row.data}
+                                                </dt>
+                                                <dd className="text-text-muted">
+                                                    {row.city}
+                                                </dd>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <h3 className="mt-4 font-medium">Shapes</h3>
+                                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                                    {SHAPES.map(([shape, rule]) => (
+                                        <div key={shape} className="contents">
+                                            <dt>{shape}</dt>
+                                            <dd className="text-text-muted">
+                                                {rule}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </Popover.Popup>
+                        </Popover.Positioner>
+                    </Popover.Portal>
+                )}
+            </AnimatePresence>
         </Popover.Root>
     );
 }

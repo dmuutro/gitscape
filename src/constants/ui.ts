@@ -65,3 +65,14 @@ export const CLOUD_BANKS = [
 // A still bank along the bottom edge so tall screens never show bare sky
 // there. Its height is fixed; the cloud is cropped to fill it.
 export const CLOUD_BASE = { height: "30vh", opacity: 0.9 } as const;
+
+// DESIGN › Motion, in seconds as Motion expects them.
+export const UI_FAST = 0.15;
+export const UI_BASE = 0.25;
+export const UI_SLOW = 0.5;
+export const UI_EASE = [0.22, 1, 0.36, 1] as const;
+export const PANEL_SLIDE = 8;
+
+// The landing search hands its box to the top bar only if the next page
+// mounts soon enough to read as one movement.
+export const SEARCH_MORPH_TTL_MS = 2000;

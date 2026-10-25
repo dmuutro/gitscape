@@ -37,10 +37,21 @@
 
     --radius-lg: 0.75rem;
 
+    /* DESIGN › Motion: `fast` and `ease` for every `transition-*` utility. */
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
     --animate-cloud-rise: cloud-rise linear infinite;
 
     --font-sans: var(--font-space-grotesk);
     --font-mono: var(--font-jetbrains-mono);
+}
+
+/* Registered so the search morph can interpolate it. */
+@property --search-h {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 44px;
 }
 
 html,

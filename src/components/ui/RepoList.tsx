@@ -59,7 +59,7 @@ export function RepoList({
                             })
                         }
                         className={cn(
-                            "flex cursor-pointer justify-between gap-4 rounded-xl px-3 py-2 hover:bg-surface-raised",
+                            "flex cursor-pointer justify-between gap-4 rounded-xl px-3 py-2 transition-colors hover:bg-surface-raised",
                             index === focused && "bg-surface-raised",
                             index === selected && "text-accent",
                         )}
