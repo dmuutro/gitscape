@@ -1,5 +1,9 @@
 export const GROUND_MARGIN = 2;
 
+export const HEMISPHERE_INTENSITY = 3;
+export const SUN_INTENSITY = 3;
+export const FILL_INTENSITY = 1.5;
+
 export const CAMERA_SMOOTH_TIME = 0.1;
 export const CAMERA_DRAG_SMOOTH_TIME = 0.125;
 

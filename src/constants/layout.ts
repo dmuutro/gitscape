@@ -1,2 +1,23 @@
-// One lot plus a one-lot gap.
-export const SPACING = 2;
+export const TOP_LANGUAGES = 6;
+export const OUTSKIRTS_DISTRICT = "Outskirts";
+
+export const MIN_FLOORS = 1;
+export const MAX_FLOORS = 40;
+export const COMMITS_CAP = 10_000;
+
+export const MIN_FOOTPRINT = 1;
+export const MAX_FOOTPRINT = 3;
+export const DISK_KB_CAP = 100_000;
+
+// Each lot cell is 4×4 units so a max 3×3 building with ±0.25 jitter still
+// leaves at least 0.25 units of margin inside its lot on every side.
+export const LOT_SIZE = 4;
+export const LOT_JITTER = 0.25;
+
+export const STREET_EVERY_LOTS = 3;
+export const STREET_WIDTH = 1.5;
+export const MAIN_ROAD_WIDTH = 2.5;
+export const OUTER_RING_GAP = 3;
+
+export const DISTRICT_WEIGHT_PADDING = 1;
+export const DISTRICT_LABEL_Y = 0.5;

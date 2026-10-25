@@ -10,15 +10,25 @@ import {
     WHEEL_SPEED,
 } from "@/constants/scene";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import type { Vec3 } from "@/lib/types";
 
-export function CameraRig({ radius }: { radius: number }) {
+export function CameraRig({
+    radius,
+    center: [x, y, z],
+}: {
+    radius: number;
+    center: Vec3;
+}) {
     const controls = useRef<CameraControlsImpl>(null);
     const canvas = useThree((state) => state.gl.domElement);
     const reducedMotion = useReducedMotion();
 
     useEffect(() => {
-        controls.current?.fitToSphere(new Sphere(new Vector3(), radius), false);
-    }, [radius]);
+        controls.current?.fitToSphere(
+            new Sphere(new Vector3(x, y, z), radius),
+            false,
+        );
+    }, [radius, x, y, z]);
 
     // camera-controls maps trackpad pinch to lens zoom and scales wheel input
     // differently per device, so wheel input is handled here instead.
