@@ -6,6 +6,7 @@ import {
     HOUSE_MAX_FLOORS,
     MAIN_ROAD_WIDTH,
     OUTSKIRTS_DISTRICT,
+    REVEAL_ORDER_OFFSET,
     TOP_LANGUAGES,
 } from "@/constants/layout";
 import { demoCity } from "@/lib/demo";
@@ -366,7 +367,7 @@ describe("buildLayout", () => {
                 instance * ATTRS_SIZE,
                 (instance + 1) * ATTRS_SIZE,
             );
-            expect([...attrs]).toEqual(
+            expect([...attrs.subarray(0, REVEAL_ORDER_OFFSET)]).toEqual(
                 repoAttrs(repo, top, demoCity.fetchedAt).map(Math.fround),
             );
         });
@@ -399,6 +400,28 @@ describe("buildLayout", () => {
                 .map(({ index }) => repoMatrix(layout, index)[5]);
             expect(district.labelPos[1]).toBe(
                 Math.max(...heights) + DISTRICT_LABEL_GAP,
+            );
+        }
+    });
+
+    it("reveals the largest buildings first, each repo at its own step", () => {
+        const layout = buildLayout(demoCity);
+        const count = demoCity.repos.length;
+        const steps = demoCity.repos.map((_, index) => {
+            const { mesh, instance } = repoInstance(layout, index);
+            const m = repoMatrix(layout, index);
+            return {
+                order: mesh.attrs[instance * ATTRS_SIZE + REVEAL_ORDER_OFFSET],
+                volume: m[0] * m[5] * m[10],
+            };
+        });
+        const sorted = steps.toSorted((a, b) => a.order - b.order);
+        expect(sorted[0].order).toBe(0);
+        expect(sorted.at(-1)?.order).toBeCloseTo((count - 1) / count);
+        for (let i = 1; i < sorted.length; i++) {
+            expect(sorted[i].order).toBeGreaterThan(sorted[i - 1].order);
+            expect(sorted[i].volume).toBeLessThanOrEqual(
+                sorted[i - 1].volume + 1e-4,
             );
         }
     });

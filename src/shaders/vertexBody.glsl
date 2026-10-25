@@ -6,5 +6,5 @@ vec3 instanceScale = vec3(
     length(instanceMatrix[1].xyz),
     length(instanceMatrix[2].xyz)
 );
-vWallPos = position * instanceScale;
+vWallPos = transformed * instanceScale;
 vWallNormal = normal;

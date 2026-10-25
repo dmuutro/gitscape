@@ -17,6 +17,7 @@ import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
 import { SHOW_ALL } from "@/lib/visibility";
+import { useIntro } from "@/store/intro";
 import { useLoadingStep } from "@/store/loading";
 import { resetSelection } from "@/store/selection";
 import { rehydrateSettings, useSettings } from "@/store/settings";
@@ -71,6 +72,7 @@ export default function CityScene({
         let active = true;
         setLayout(undefined);
         setDrawn(false);
+        useIntro.setState({ interactive: false });
         resetSelection();
         setLayoutFailed(false);
         let worker: Worker | undefined;
@@ -124,6 +126,9 @@ export default function CityScene({
         () => (layout ? repoPositions(layout) : undefined),
         [layout],
     );
+    // Reveal progress, 0 → 1 (tweened by the intro); a fresh one per layout.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `layout` only resets it.
+    const reveal = useMemo(() => ({ value: 0 }), [layout]);
     const fallback = !supported || contextLost || layoutFailed;
     useLoadingStep(
         fallback ? null : !layout ? "layout" : !drawn ? "upload" : null,
@@ -187,11 +192,17 @@ export default function CityScene({
                         repos={data.repos}
                     />
                     <Streets streets={layout.streets} />
-                    <Buildings meshes={layout.meshes} filters={override} />
+                    <Buildings
+                        meshes={layout.meshes}
+                        filters={override}
+                        reveal={reveal}
+                    />
                     <CameraRig
                         radius={framing.radius}
                         center={framing.center}
                         bounds={island}
+                        reveal={reveal}
+                        play={drawn}
                     />
                     {!fallback && points && (
                         <ArrowNavigation points={points} visible={shown} />

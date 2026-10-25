@@ -6,6 +6,7 @@ import {
     STREET_WIDTH,
 } from "@/constants/layout";
 import type { Rect, Vec2 } from "@/lib/types";
+import type { LotPlacement } from "./types";
 
 export function hashSeed(input: string): number {
     let hash = 0x811c9dc5;
@@ -118,6 +119,19 @@ export function writeMatrix(
     matrices.set(
         [footprint, 0, 0, 0, 0, height, 0, 0, 0, 0, footprint, 0, x, 0, z, 1],
         index * 16,
+    );
+}
+
+// Per repo: when it starts rising in the reveal, from 0 (the largest
+// building) to just under 1, largest first; ties go by repo order.
+export function revealOrder(placements: LotPlacement[]): Map<number, number> {
+    const volume = ({ footprint, height }: LotPlacement) =>
+        footprint * footprint * height;
+    const ranked = placements.toSorted(
+        (a, b) => volume(b) - volume(a) || a.index - b.index,
+    );
+    return new Map(
+        ranked.map(({ index }, rank) => [index, rank / ranked.length]),
     );
 }
 
