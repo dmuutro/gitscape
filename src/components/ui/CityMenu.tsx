@@ -1,11 +1,10 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { useEffect } from "react";
 import { repoGroup } from "@/lib/mapping";
 import type { CityData, RepoGroup } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
-import { rehydrateSettings, setFilters, useSettings } from "@/store/settings";
+import { setFilters, useSettings } from "@/store/settings";
 
 const TOGGLES = [
     { group: "forks", label: "Forks", key: "showForks" },
@@ -18,10 +17,9 @@ const TOGGLES = [
 
 // The `⋯` menu. Share, postcard and quality land here in later tasks.
 export function CityMenu({ data }: { data: CityData }) {
-    const settings = useSettings();
-    useEffect(() => {
-        rehydrateSettings();
-    }, []);
+    const showForks = useSettings((state) => state.showForks);
+    const showArchived = useSettings((state) => state.showArchived);
+    const settings = { showForks, showArchived };
 
     return (
         <Menu.Root>

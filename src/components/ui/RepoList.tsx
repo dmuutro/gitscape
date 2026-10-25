@@ -25,7 +25,9 @@ export function RepoList({
             tabIndex={0}
             aria-label={`Repositories (${shown.filter(Boolean).length})`}
             aria-activedescendant={
-                focused === null ? undefined : optionId(focused)
+                focused !== null && shown[focused]
+                    ? optionId(focused)
+                    : undefined
             }
             className={
                 visible

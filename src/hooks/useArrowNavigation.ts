@@ -21,8 +21,9 @@ export function useArrowNavigation(
             event.preventDefault();
 
             const { focused, selected } = useSelection.getState();
-            const current =
-                focused ?? selected ?? Math.max(0, visible?.indexOf(true) ?? 0);
+            const first = visible ? visible.indexOf(true) : 0;
+            if (first === -1) return;
+            const current = focused ?? selected ?? first;
             if (focused === null) {
                 useSelection.setState({ focused: current });
                 return;

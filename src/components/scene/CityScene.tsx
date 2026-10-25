@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
-import { MoreNote } from "@/components/ui/MoreNote";
+import { AllHiddenNote, MoreNote } from "@/components/ui/MoreNote";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -190,13 +190,23 @@ export default function CityScene({ data }: { data: CityData }) {
                 }
             >
                 {fallback && (
-                    <CityFallback data={data} layout={layout} shown={shown} />
+                    <>
+                        <CityFallback
+                            data={data}
+                            layout={layout}
+                            shown={shown}
+                        />
+                        <MoreNote data={data} inline />
+                    </>
                 )}
                 <RepoList repos={data.repos} shown={shown} visible={fallback} />
             </div>
             {!fallback && <Tooltip repos={data.repos} />}
             <KeyboardShortcuts indices={shownIndices} linear={!layout} />
-            <MoreNote data={data} />
+            {!fallback && <MoreNote data={data} />}
+            {shownIndices.length === 0 && (
+                <AllHiddenNote count={data.repos.length} />
+            )}
             <Suspense fallback={null}>
                 <DevPanel />
             </Suspense>
