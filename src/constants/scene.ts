@@ -97,3 +97,8 @@ export const INTRO_MS = 1400;
 export const INTRO_DISTANCE = 2.2;
 export const INTRO_POLAR = 0.55;
 export const INTRO_SWING = -0.7;
+
+export const FLY_TO_MS = 1000;
+export const FLY_TO_PADDING = 1.25;
+export const HOVER_MS = 150;
+export const SELECTION_MS = 250;

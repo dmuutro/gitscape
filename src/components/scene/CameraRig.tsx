@@ -6,6 +6,8 @@ import { Box3, Sphere, Spherical, Vector3 } from "three";
 import {
     CAMERA_DRAG_SMOOTH_TIME,
     CAMERA_SMOOTH_TIME,
+    FLY_TO_MS,
+    FLY_TO_PADDING,
     INTRO_DISTANCE,
     INTRO_MS,
     INTRO_POLAR,
@@ -16,8 +18,12 @@ import {
     WHEEL_SPEED,
 } from "@/constants/scene";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import type { Rect, Vec3 } from "@/lib/types";
+import { repoMatrix } from "@/lib/layout/instances";
+import type { CityLayout, Rect, Vec3 } from "@/lib/types";
 import { useIntro } from "@/store/intro";
+import { useSelection } from "@/store/selection";
+import { flyToView } from "./cameraFlight";
+import type { CameraView } from "./types";
 
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
@@ -26,12 +32,14 @@ const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 // camera in, then input is enabled. Reduced motion skips straight to the end.
 export function CameraRig({
     radius,
+    layout,
     center: [x, y, z],
     bounds,
     reveal,
     play,
 }: {
     radius: number;
+    layout: CityLayout;
     center: Vec3;
     // The orbit target stays over this area.
     bounds: Rect;
@@ -39,6 +47,9 @@ export function CameraRig({
     play: boolean;
 }) {
     const controls = useRef<CameraControlsImpl>(null);
+    const home = useRef<CameraView | null>(null);
+    const flight = useRef<gsap.core.Tween | null>(null);
+    const selected = useSelection((state) => state.selected);
     const framed = useRef<Spherical | null>(null);
     const canvas = useThree((state) => state.gl.domElement);
     const reducedMotion = useReducedMotion();
@@ -48,9 +59,8 @@ export function CameraRig({
     // the flight starts.
     useEffect(() => {
         const current = controls.current;
-        if (!current) return;
+        if (!current || useIntro.getState().interactive) return;
         current.fitToSphere(new Sphere(new Vector3(x, y, z), radius), false);
-        if (useIntro.getState().interactive) return;
         framed.current = current.getSpherical(new Spherical()).clone();
         if (reducedMotion) return;
         const { theta, phi, radius: distance } = framed.current;
@@ -59,7 +69,7 @@ export function CameraRig({
     }, [radius, x, y, z, reducedMotion]);
 
     useEffect(() => {
-        if (!play) return;
+        if (!play || useIntro.getState().interactive) return;
         const current = controls.current;
         const to = framed.current;
         const finish = () => useIntro.setState({ interactive: true });
@@ -115,6 +125,49 @@ export function CameraRig({
         );
     }, [bounds, y]);
 
+    // All input paths select through the same store. Keep the original view
+    // until the return flight finishes, including when flights are interrupted.
+    useEffect(() => {
+        const current = controls.current;
+        if (!current || !interactive) return;
+        if (reducedMotion) {
+            home.current = null;
+            return;
+        }
+        current.stop();
+        const from = {
+            position: current.getPosition(new Vector3(), false),
+            target: current.getTarget(new Vector3(), false),
+        };
+        let to = home.current;
+        if (selected !== null) {
+            home.current ??= from;
+            const m = repoMatrix(layout, selected);
+            const target = new Vector3(m[12], m[13] + m[5] / 2, m[14]);
+            const distance = Math.max(
+                current.minDistance,
+                current.getDistanceToFitSphere(
+                    Math.hypot(m[0], m[5], m[10]) / 2,
+                ) * FLY_TO_PADDING,
+            );
+            to = {
+                target,
+                position: from.position
+                    .clone()
+                    .sub(from.target)
+                    .setLength(distance)
+                    .add(target),
+            };
+        }
+        if (!to) return;
+        flight.current = flyToView(current, from, to, FLY_TO_MS / 1000, () => {
+            if (selected === null) home.current = null;
+        });
+        return () => {
+            flight.current?.kill();
+        };
+    }, [selected, interactive, reducedMotion, layout]);
+
     // camera-controls maps trackpad pinch to lens zoom and scales wheel input
     // differently per device, so wheel input is handled here instead.
     useEffect(() => {
@@ -122,6 +175,7 @@ export function CameraRig({
         const onWheel = (event: WheelEvent) => {
             if (!controls.current || !useIntro.getState().interactive) return;
             event.preventDefault();
+            flight.current?.kill();
             const pixels =
                 event.deltaMode === WheelEvent.DOM_DELTA_LINE
                     ? event.deltaY * LINE_HEIGHT
@@ -140,6 +194,7 @@ export function CameraRig({
             makeDefault
             ref={controls}
             enabled={interactive}
+            onControlStart={() => flight.current?.kill()}
             mouseButtons-wheel={CameraControlsImpl.ACTION.NONE}
             smoothTime={reducedMotion ? 0 : CAMERA_SMOOTH_TIME}
             draggingSmoothTime={reducedMotion ? 0 : CAMERA_DRAG_SMOOTH_TIME}

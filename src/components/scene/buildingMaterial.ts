@@ -6,7 +6,6 @@ import {
 } from "three";
 import { GROUP_CODES } from "@/constants/layout";
 import {
-    DIMMED,
     FADED_COLOR_KEEP,
     FADED_SHADE,
     HOVER_TINT,
@@ -58,7 +57,10 @@ export function createBuildingUniforms(
         uShowForks: { value: 0 },
         uShowArchived: { value: 0 },
         uHoverTint: { value: HOVER_TINT },
-        uDimmed: { value: DIMMED },
+        uDimmed: { value: 1 },
+        uHoverAmount: { value: 0 },
+        uFocusAmount: { value: 0 },
+        uSelectAmount: { value: 0 },
         uOutskirts: { value: new Color(colors.outskirts) },
         uSelection: { value: new Color(colors.selection) },
         uWindowLit: { value: new Color(colors.windowLit) },
