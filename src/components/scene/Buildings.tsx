@@ -46,31 +46,21 @@ export function Buildings({
 
     useEffect(() => {
         const channels = [
-            {
-                key: "hovered",
-                index: uniforms.uHovered,
-                amount: uniforms.uHoverAmount,
-                ms: HOVER_MS,
-            },
-            {
-                key: "focused",
-                index: uniforms.uFocused,
-                amount: uniforms.uFocusAmount,
-                ms: HOVER_MS,
-            },
-            {
-                key: "selected",
-                index: uniforms.uSelected,
-                amount: uniforms.uSelectAmount,
-                ms: SELECTION_MS,
-            },
+            ["hovered", uniforms.uHovered, uniforms.uHoverAmount, HOVER_MS],
+            ["focused", uniforms.uFocused, uniforms.uFocusAmount, HOVER_MS],
+            [
+                "selected",
+                uniforms.uSelected,
+                uniforms.uSelectAmount,
+                SELECTION_MS,
+            ],
         ] as const;
         const animations = new Map<string, gsap.core.Timeline>();
         const syncSelection = (
             selection: ReturnType<typeof useSelection.getState>,
             previous?: ReturnType<typeof useSelection.getState>,
         ) => {
-            for (const { key, index, amount, ms } of channels) {
+            for (const [key, index, amount, ms] of channels) {
                 if (previous && selection[key] === previous[key]) continue;
                 animations.get(key)?.kill();
                 animations.set(

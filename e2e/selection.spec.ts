@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { DIMMED } from "../src/constants/scene";
 
 declare global {
     interface Window {
@@ -20,7 +21,7 @@ test.beforeEach(async ({ page }) => {
                 ["modelViewMatrix", "uDimmed", "uSelectAmount"].includes(
                     name,
                 ) &&
-                this.getAttribLocation(program, "aRepo") >= 0
+                getLocation.call(this, program, "uSelectAmount") !== null
             )
                 names.set(location, name);
             return location;
@@ -44,6 +45,35 @@ test.beforeEach(async ({ page }) => {
     });
 });
 
+async function settledView(page: Page) {
+    // Observe stability over several frames, including after orbit damping.
+    let previous = "";
+    let stable = 0;
+    await expect
+        .poll(
+            async () => {
+                const matrix = await page.evaluate(() =>
+                    JSON.stringify(window.selectionViewMatrix),
+                );
+                stable = matrix && matrix === previous ? stable + 1 : 0;
+                previous = matrix;
+                return stable;
+            },
+            { intervals: [200], timeout: 10000 },
+        )
+        .toBeGreaterThanOrEqual(3);
+    const view = await page.evaluate(() => window.selectionViewMatrix ?? []);
+    expect(view).toHaveLength(16);
+    return view;
+}
+
+async function viewDistance(page: Page, saved: number[]) {
+    return page.evaluate((view) => {
+        const current = window.selectionViewMatrix ?? [];
+        return Math.max(...current.map((v, i) => Math.abs(v - view[i])));
+    }, saved);
+}
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
     test(`selection and Escape respect ${reducedMotion} motion`, async ({
         page,
@@ -58,33 +88,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         const canvas = page.getByRole("main").locator("canvas");
         await expect(canvas).toBeVisible();
         await expect(page.getByRole("status")).toHaveCount(0);
-        // Wait for the intro to settle, not just for the loading overlay to part.
-        let previous = "";
-        let stable = 0;
-        await expect
-            .poll(
-                async () => {
-                    const matrix = await page.evaluate(() =>
-                        JSON.stringify(window.selectionViewMatrix),
-                    );
-                    stable = matrix && matrix === previous ? stable + 1 : 0;
-                    previous = matrix;
-                    return stable;
-                },
-                { intervals: [200], timeout: 10000 },
-            )
-            .toBeGreaterThanOrEqual(3);
-        const home = await page.evaluate(
-            () => window.selectionViewMatrix ?? [],
-        );
-        expect(home).toHaveLength(16);
-        const distance = () =>
-            page.evaluate((saved) => {
-                const current = window.selectionViewMatrix ?? [];
-                return Math.max(
-                    ...current.map((v, i) => Math.abs(v - saved[i])),
-                );
-            }, home);
+        const home = await settledView(page);
+        const distance = () => viewDistance(page, home);
 
         const list = page.getByRole("listbox");
         await list.focus();
@@ -93,7 +98,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         await expect(page.getByRole("complementary")).toBeVisible();
         await expect
             .poll(() => page.evaluate(() => window.selectionUniforms))
-            .toMatchObject({ uDimmed: 0.4, uSelectAmount: 1 });
+            .toMatchObject({ uDimmed: DIMMED, uSelectAmount: 1 });
         if (reducedMotion === "reduce")
             expect(await distance()).toBeLessThan(0.001);
         if (reducedMotion === "no-preference") {
@@ -114,3 +119,64 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         expect(errors).toEqual([]);
     });
 }
+
+for (const input of ["orbit", "zoom"] as const) {
+    test(`a cancelled return flight saves a fresh home after ${input}`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.goto("/u/torvalds");
+        await expect(page.getByRole("status")).toHaveCount(0);
+        const original = await settledView(page);
+        const option = page.getByRole("option").first();
+        await option.dispatchEvent("click");
+        await expect
+            .poll(() => viewDistance(page, original))
+            .toBeGreaterThan(0.5);
+        await settledView(page);
+        await page.keyboard.press("Escape");
+        const canvas = page.getByRole("main").locator("canvas");
+        const bounds = await canvas.boundingBox();
+        if (!bounds) throw new Error("Canvas has no bounds");
+        await page.mouse.move(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2,
+        );
+        if (input === "zoom") {
+            await page.mouse.wheel(0, -120);
+        } else {
+            await page.mouse.down();
+            await page.mouse.move(
+                bounds.x + bounds.width / 2 + 100,
+                bounds.y + bounds.height / 2 + 40,
+                { steps: 5 },
+            );
+            await page.mouse.up();
+        }
+        const home = await settledView(page);
+        expect(await viewDistance(page, original)).toBeGreaterThan(0.5);
+        await option.dispatchEvent("click");
+        await expect.poll(() => viewDistance(page, home)).toBeGreaterThan(0.5);
+        await page.keyboard.press("Escape");
+        await expect.poll(() => viewDistance(page, home)).toBeLessThan(0.001);
+    });
+}
+
+test("motion preference changes preserve the selected repo's return view", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/u/torvalds");
+    await expect(page.getByRole("status")).toHaveCount(0);
+    const home = await settledView(page);
+    await page.getByRole("option").first().dispatchEvent("click");
+    await expect.poll(() => viewDistance(page, home)).toBeGreaterThan(0.5);
+    const selected = await settledView(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await settledView(page);
+    expect(await viewDistance(page, selected)).toBeLessThan(0.001);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await settledView(page);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => viewDistance(page, home)).toBeLessThan(0.001);
+});

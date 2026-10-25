@@ -258,7 +258,7 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 | Camera damping               | CameraControls (its own update loop) |
 | DOM UI                       | Motion                               |
 
-Selection flights listen to the shared selection store, so building clicks, keyboard selection and the repo list use the same camera path. Esc or closing the panel returns to the view saved before the first selection. A new selection replaces the current flight; manual orbit or zoom cancels it. Reduced motion keeps the camera still. Hover, focus and selection strengths fade via uniforms; repository IDs change only once the outgoing highlight has faded.
+Selection flights listen to the shared selection store, so building clicks, keyboard selection and the repo list use the same camera path. Esc or closing the panel returns to the view saved before the first selection. A new selection replaces the current flight; manual orbit or zoom cancels it. Cancelling a return flight clears the saved view, so the next selection returns to the new exploration view. Reduced motion keeps the camera still and preserves the return view while a repo remains selected. Bounds changes reframe the city independently of motion preferences; layout identity changes alone do not start a flight. Hover, focus and selection strengths fade via uniforms; repository IDs change only once the outgoing highlight has faded (at most 40 ms on a switch).
 
 **Quality levels:**
 

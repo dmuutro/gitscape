@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { afterEach, expect, it } from "vitest";
+import { HIGHLIGHT_OUT_MS } from "@/constants/scene";
 import { animateHighlight } from "./selectionAnimation";
 
 afterEach(() => {
@@ -10,14 +11,14 @@ it("fades before changing repo IDs, including an interrupted selection", () => {
     const index = { value: 2 };
     const amount = { value: 1 };
     const first = animateHighlight(index, amount, 8, 0.25).pause();
-    first.time(0.06, false);
+    first.time(HIGHLIGHT_OUT_MS / 2000, false);
     expect(index.value).toBe(2);
     expect(amount.value).toBeGreaterThan(0);
     expect(amount.value).toBeLessThan(1);
     first.kill();
 
     const next = animateHighlight(index, amount, 12, 0.25).pause();
-    next.time(0.125, false);
+    next.time(HIGHLIGHT_OUT_MS / 1000, false);
     expect(index.value).toBe(12);
     expect(amount.value).toBe(0);
     next.progress(1, false);
