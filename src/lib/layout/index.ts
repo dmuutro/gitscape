@@ -1,7 +1,7 @@
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import {
     ATTRS_SIZE,
-    DISTRICT_LABEL_Y,
+    DISTRICT_LABEL_GAP,
     DISTRICT_WEIGHT_PADDING,
     LOT_SIZE,
     MAIN_ROAD_WIDTH,
@@ -216,7 +216,12 @@ function layoutDistrictCore(
         districts.push({
             language: leaf.group.language,
             bounds,
-            labelPos: [centerX, DISTRICT_LABEL_Y, centerZ],
+            labelPos: [
+                centerX,
+                Math.max(...leaf.group.repos.map((item) => item.height)) +
+                    DISTRICT_LABEL_GAP,
+                centerZ,
+            ],
         });
 
         if (leaf.x1 < 1 - eps) {

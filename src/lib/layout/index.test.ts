@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     ATTRS_SIZE,
+    DISTRICT_LABEL_GAP,
     FOUNDATION_FLOORS,
     HOUSE_MAX_FLOORS,
     MAIN_ROAD_WIDTH,
@@ -382,5 +383,23 @@ describe("buildLayout", () => {
         });
         expect(repoMatrix(layout, 0)[5]).toBe(HOUSE_MAX_FLOORS);
         expect(repoMatrix(layout, 1)[5]).toBe(FOUNDATION_FLOORS);
+    });
+
+    it("floats each district label above its tallest building", () => {
+        const layout = buildLayout(demoCity);
+        const top = new Set(rankDistrictLanguages(demoCity.repos));
+        for (const district of layout.districts) {
+            const heights = demoCity.repos
+                .map((repo, index) => ({ repo, index }))
+                .filter(
+                    ({ repo }) =>
+                        repoGroup(repo) === "sources" &&
+                        districtLanguage(repo, top) === district.language,
+                )
+                .map(({ index }) => repoMatrix(layout, index)[5]);
+            expect(district.labelPos[1]).toBe(
+                Math.max(...heights) + DISTRICT_LABEL_GAP,
+            );
+        }
     });
 });

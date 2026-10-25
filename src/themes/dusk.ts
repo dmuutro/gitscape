@@ -17,5 +17,6 @@ export const dusk = {
         beacon: "#FFE3A3",
         selection: "#FFB547",
         outskirts: "#6E6680",
+        label: "#F4EFE8",
     },
 } as const satisfies Theme;

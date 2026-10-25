@@ -13,6 +13,7 @@ export type SceneTokens = {
     beacon: string;
     selection: string;
     outskirts: string;
+    label: string;
 };
 
 export type Theme = {
