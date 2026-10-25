@@ -21,6 +21,8 @@ test("searches for a user, renders their city and selects a repo by keyboard", a
         page.getByRole("listbox", { name: "Repositories (57)" }),
     ).toBeAttached();
     await expect(page.getByRole("main").locator("canvas")).toBeVisible();
+    // The loading clouds part once the city is drawn.
+    await expect(page.getByText("Raising towers…")).toHaveCount(0);
 
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");

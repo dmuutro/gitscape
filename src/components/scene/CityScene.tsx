@@ -17,6 +17,7 @@ import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
 import { SHOW_ALL } from "@/lib/visibility";
+import { useLoadingStep } from "@/store/loading";
 import { resetSelection } from "@/store/selection";
 import { rehydrateSettings, useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
@@ -27,6 +28,7 @@ import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 import { Districts } from "./Districts";
 import { Effects } from "./Effects";
+import { FirstFrame } from "./FirstFrame";
 import { Island } from "./Island";
 import { Lights } from "./Lights";
 import { Sky } from "./Sky";
@@ -59,6 +61,7 @@ export default function CityScene({
     const [supported] = useState(() => WebGL.isWebGL2Available());
     const [contextLost, setContextLost] = useState(false);
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+    const [drawn, setDrawn] = useState(false);
 
     useEffect(() => {
         rehydrateSettings();
@@ -67,6 +70,7 @@ export default function CityScene({
     useEffect(() => {
         let active = true;
         setLayout(undefined);
+        setDrawn(false);
         resetSelection();
         setLayoutFailed(false);
         let worker: Worker | undefined;
@@ -121,6 +125,9 @@ export default function CityScene({
         [layout],
     );
     const fallback = !supported || contextLost || layoutFailed;
+    useLoadingStep(
+        fallback ? null : !layout ? "layout" : !drawn ? "upload" : null,
+    );
     const shown = useRepoVisibility(data.repos, override);
     const shownIndices = useMemo(
         () => shown.flatMap((isShown, index) => (isShown ? [index] : [])),
@@ -190,6 +197,7 @@ export default function CityScene({
                         <ArrowNavigation points={points} visible={shown} />
                     )}
                     <Effects />
+                    <FirstFrame onDrawn={() => setDrawn(true)} />
                     <Suspense fallback={null}>
                         <DevTools />
                     </Suspense>

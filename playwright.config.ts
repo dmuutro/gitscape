@@ -8,6 +8,9 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     use: {
         baseURL,
+        // No drifting loading clouds: they cost CPU that CI's software
+        // rendering can't spare.
+        reducedMotion: "reduce",
         // CI renders WebGL in software, where shadows and bloom slow the page
         // enough to time out navigation. Pin low quality (filters stay at
         // their defaults).

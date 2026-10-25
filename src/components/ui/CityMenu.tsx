@@ -30,7 +30,12 @@ export function CityMenu({ data }: { data: CityData }) {
                 ⋯
             </Menu.Trigger>
             <Menu.Portal>
-                <Menu.Positioner side="bottom" align="end" sideOffset={8}>
+                <Menu.Positioner
+                    side="bottom"
+                    align="end"
+                    sideOffset={8}
+                    className="z-30"
+                >
                     <Menu.Popup className="min-w-56 rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none">
                         {TOGGLES.map(({ group, label, key }) => {
                             const count = data.repos.filter(
