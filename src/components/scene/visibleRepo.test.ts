@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { demoCity } from "@/lib/demo";
 import { buildLayout } from "@/lib/layout";
 import { repoInstance } from "@/lib/layout/instances";
-import { repoVisibility } from "@/lib/visibility";
+import { repoVisibility, SHOW_ALL } from "@/lib/visibility";
 import { resetSelection, useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { visibleRepo } from "./utils";
@@ -36,4 +36,14 @@ it("lets a force-shown hidden repo be picked", () => {
     useSelection.setState({ forceShown: fork });
     const { mesh, instance } = repoInstance(layout, fork);
     expect(visibleRepo(mesh, instance)).toBe(fork);
+});
+
+it("ignores the saved filters when given an override", () => {
+    const layout = buildLayout(demoCity);
+    useSettings.setState({ showForks: false, showArchived: false });
+    demoCity.repos.forEach((_, index) => {
+        const { mesh, instance } = repoInstance(layout, index);
+        expect(visibleRepo(mesh, instance, SHOW_ALL)).toBe(index);
+    });
+    expect(useSettings.getState().showForks).toBe(false);
 });

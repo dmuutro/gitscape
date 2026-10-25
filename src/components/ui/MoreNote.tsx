@@ -2,7 +2,7 @@
 
 import type { CityData } from "@/lib/types";
 import { cn, formatNumber } from "@/lib/utils";
-import { moreCount } from "@/lib/visibility";
+import { type Filters, moreCount } from "@/lib/visibility";
 import { useSettings } from "@/store/settings";
 
 // Repos the caps left out of the city, for the groups currently shown.
@@ -11,13 +11,16 @@ import { useSettings } from "@/store/settings";
 export function MoreNote({
     data,
     inline = false,
+    filters,
 }: {
     data: CityData;
     inline?: boolean;
+    // Replaces the saved filters when given (the landing demo).
+    filters?: Filters;
 }) {
     const showForks = useSettings((state) => state.showForks);
     const showArchived = useSettings((state) => state.showArchived);
-    const more = moreCount(data, { showForks, showArchived });
+    const more = moreCount(data, filters ?? { showForks, showArchived });
     if (more === 0) return null;
     return (
         <p

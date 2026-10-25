@@ -16,6 +16,7 @@ import { useRepoVisibility } from "@/hooks/useRepoVisibility";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
+import { SHOW_ALL } from "@/lib/visibility";
 import { resetSelection } from "@/store/selection";
 import { rehydrateSettings, useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
@@ -43,7 +44,16 @@ const DevPanel =
         ? lazy(() => import("./DevPanel"))
         : () => null;
 
-export default function CityScene({ data }: { data: CityData }) {
+// `showAll` ignores the saved filters and shows every group (the landing
+// demo).
+export default function CityScene({
+    data,
+    showAll = false,
+}: {
+    data: CityData;
+    showAll?: boolean;
+}) {
+    const override = showAll ? SHOW_ALL : undefined;
     const [layoutFailed, setLayoutFailed] = useState(false);
     const [layout, setLayout] = useState<CityLayout>();
     const [supported] = useState(() => WebGL.isWebGL2Available());
@@ -111,7 +121,7 @@ export default function CityScene({ data }: { data: CityData }) {
         [layout],
     );
     const fallback = !supported || contextLost || layoutFailed;
-    const shown = useRepoVisibility(data.repos);
+    const shown = useRepoVisibility(data.repos, override);
     const shownIndices = useMemo(
         () => shown.flatMap((isShown, index) => (isShown ? [index] : [])),
         [shown],
@@ -167,7 +177,7 @@ export default function CityScene({ data }: { data: CityData }) {
                         repos={data.repos}
                     />
                     <Streets streets={layout.streets} />
-                    <Buildings meshes={layout.meshes} />
+                    <Buildings meshes={layout.meshes} filters={override} />
                     <CameraRig
                         radius={framing.radius}
                         center={framing.center}
@@ -196,14 +206,14 @@ export default function CityScene({ data }: { data: CityData }) {
                             layout={layout}
                             shown={shown}
                         />
-                        <MoreNote data={data} inline />
+                        <MoreNote data={data} inline filters={override} />
                     </>
                 )}
                 <RepoList repos={data.repos} shown={shown} visible={fallback} />
             </div>
             {!fallback && <Tooltip repos={data.repos} />}
             <KeyboardShortcuts indices={shownIndices} linear={!layout} />
-            {!fallback && <MoreNote data={data} />}
+            {!fallback && <MoreNote data={data} filters={override} />}
             {shownIndices.length === 0 && (
                 <AllHiddenNote count={data.repos.length} />
             )}

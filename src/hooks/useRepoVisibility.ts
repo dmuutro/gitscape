@@ -1,12 +1,18 @@
 import { useMemo } from "react";
 import type { Repo } from "@/lib/types";
-import { repoVisibility } from "@/lib/visibility";
+import { type Filters, repoVisibility } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 
-export function useRepoVisibility(repos: Repo[]): boolean[] {
-    const showForks = useSettings((state) => state.showForks);
-    const showArchived = useSettings((state) => state.showArchived);
+// `override` replaces the saved filters (the landing demo shows everything).
+export function useRepoVisibility(
+    repos: Repo[],
+    override?: Filters,
+): boolean[] {
+    const savedForks = useSettings((state) => state.showForks);
+    const savedArchived = useSettings((state) => state.showArchived);
+    const showForks = override?.showForks ?? savedForks;
+    const showArchived = override?.showArchived ?? savedArchived;
     const forceShown = useSelection((state) => state.forceShown);
     return useMemo(
         () => repoVisibility(repos, { showForks, showArchived }, forceShown),

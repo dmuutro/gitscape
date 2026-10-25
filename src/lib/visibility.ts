@@ -3,6 +3,9 @@ import type { CityData, Repo, RepoGroup } from "@/lib/types";
 
 export type Filters = { showForks: boolean; showArchived: boolean };
 
+// For the landing demo, which shows every group whatever the saved filters.
+export const SHOW_ALL: Filters = { showForks: true, showArchived: true };
+
 export function isGroupShown(group: RepoGroup, filters: Filters): boolean {
     if (group === "forks") return filters.showForks;
     if (group === "archived") return filters.showArchived;

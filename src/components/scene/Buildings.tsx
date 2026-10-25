@@ -8,6 +8,7 @@ import {
 import { ATTRS_SIZE, SHAPES } from "@/constants/layout";
 import { CLICK_SLOP } from "@/constants/scene";
 import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
+import type { Filters } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { defaultThemeId, themes } from "@/themes";
@@ -22,7 +23,14 @@ import { visibleRepo } from "./utils";
 
 const sceneColors = themes[defaultThemeId].scene;
 
-export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
+// `filters` replaces the saved filters when given (the landing demo).
+export function Buildings({
+    meshes,
+    filters,
+}: {
+    meshes: CityLayout["meshes"];
+    filters?: Filters;
+}) {
     const hovered = useSelection((state) => state.hovered);
     const canvas = useThree((state) => state.gl.domElement);
     const uniforms = useMemo(() => createBuildingUniforms(sceneColors), []);
@@ -30,7 +38,7 @@ export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
     useEffect(() => {
         const sync = () => {
             const selection = useSelection.getState();
-            const settings = useSettings.getState();
+            const settings = filters ?? useSettings.getState();
             uniforms.uHovered.value = selection.hovered ?? -1;
             uniforms.uFocused.value = selection.focused ?? -1;
             uniforms.uSelected.value = selection.selected ?? -1;
@@ -45,7 +53,7 @@ export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
             unsubscribeSelection();
             unsubscribeSettings();
         };
-    }, [uniforms]);
+    }, [uniforms, filters]);
 
     useEffect(() => {
         canvas.style.cursor = hovered === null ? "" : "pointer";
@@ -61,6 +69,7 @@ export function Buildings({ meshes }: { meshes: CityLayout["meshes"] }) {
                 shape={shape}
                 mesh={meshes[shape]}
                 uniforms={uniforms}
+                filters={filters}
             />
         ) : null,
     );
@@ -70,9 +79,11 @@ function ShapeInstances({
     shape,
     mesh,
     uniforms,
+    filters,
 }: {
     shape: Shape;
     mesh: ShapeMesh;
+    filters?: Filters;
     uniforms: BuildingUniforms;
 }) {
     const geometry = useMemo(() => {
@@ -106,7 +117,7 @@ function ShapeInstances({
 
     const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
         if (event.pointerType !== "mouse") return;
-        const repo = visibleRepo(mesh, event.instanceId);
+        const repo = visibleRepo(mesh, event.instanceId, filters);
         if (repo === null) return;
         event.stopPropagation();
         useSelection.setState({ hovered: repo });
@@ -123,7 +134,7 @@ function ShapeInstances({
             onPointerOut={() => useSelection.setState({ hovered: null })}
             onClick={(event) => {
                 if (event.delta > CLICK_SLOP) return;
-                const repo = visibleRepo(mesh, event.instanceId);
+                const repo = visibleRepo(mesh, event.instanceId, filters);
                 if (repo === null) return;
                 event.stopPropagation();
                 useSelection.setState({ selected: repo, focused: repo });

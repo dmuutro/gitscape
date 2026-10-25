@@ -20,7 +20,7 @@ import type {
     ShapeMesh,
     Vec3,
 } from "@/lib/types";
-import { isGroupShown } from "@/lib/visibility";
+import { type Filters, isGroupShown } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { defaultThemeId, themes } from "@/themes";
@@ -187,13 +187,17 @@ const GROUP_BY_CODE = Object.fromEntries(
 
 // Same rule as `repoVisibility`: hidden instances still raycast, so events on
 // them pass through.
-export function visibleRepo(mesh: ShapeMesh, instance: number | undefined) {
+export function visibleRepo(
+    mesh: ShapeMesh,
+    instance: number | undefined,
+    filters: Filters = useSettings.getState(),
+) {
     if (instance === undefined) return null;
     const repo = mesh.repoIndex[instance];
     const code = mesh.attrs[instance * ATTRS_SIZE + 5];
     const group = GROUP_BY_CODE[code] ?? "sources";
     const shown =
         repo === useSelection.getState().forceShown ||
-        isGroupShown(group, useSettings.getState());
+        isGroupShown(group, filters);
     return shown ? repo : null;
 }
