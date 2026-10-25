@@ -1,8 +1,9 @@
 import { CameraControlsImpl } from "@react-three/drei";
 import gsap from "gsap";
 import * as THREE from "three";
-import { afterEach, expect, it, vi } from "vitest";
-import { flyToView } from "./cameraFlight";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { INTRO_DISTANCE } from "@/constants/scene";
+import { flyToView, frameCityView, prepareIntroView } from "./cameraFlight";
 
 CameraControlsImpl.install({ THREE });
 afterEach(() => {
@@ -10,7 +11,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it("flies smoothly, can be interrupted, and returns to the saved view", () => {
+beforeEach(() => {
     vi.stubGlobal(
         "DOMRect",
         class {
@@ -20,6 +21,9 @@ it("flies smoothly, can be interrupted, and returns to the saved view", () => {
             height = 0;
         },
     );
+});
+
+it("flies smoothly, can be interrupted, and returns to the saved view", () => {
     const controls = new CameraControlsImpl(new THREE.PerspectiveCamera());
     const home = {
         position: new THREE.Vector3(60, 50, 60),
@@ -52,5 +56,34 @@ it("flies smoothly, can be interrupted, and returns to the saved view", () => {
         controls.getTarget(new THREE.Vector3(), false).distanceTo(home.target),
     ).toBeLessThan(0.00001);
     expect(done).toHaveBeenCalledOnce();
+    controls.dispose();
+});
+
+it("preserves a selected view on bounds changes and reframes the overview", () => {
+    const controls = new CameraControlsImpl(new THREE.PerspectiveCamera());
+    controls.setLookAt(60, 50, 60, 0, 10, 0, false);
+    const position = controls.getPosition(new THREE.Vector3(), false);
+    const target = controls.getTarget(new THREE.Vector3(), false);
+    const bounds = new THREE.Sphere(new THREE.Vector3(30, 20, 30), 80);
+    expect(frameCityView(controls, bounds, true)).toBeNull();
+    expect(controls.getPosition(new THREE.Vector3(), false)).toEqual(position);
+    expect(controls.getTarget(new THREE.Vector3(), false)).toEqual(target);
+    expect(frameCityView(controls, bounds, false)).not.toBeNull();
+    expect(controls.getTarget(new THREE.Vector3(), false)).toEqual(
+        bounds.center,
+    );
+    controls.dispose();
+});
+
+it("prepares the intro pose before playback and can restore reduced-motion framing", () => {
+    const controls = new CameraControlsImpl(new THREE.PerspectiveCamera());
+    controls.setLookAt(60, 50, 60, 0, 10, 0, false);
+    const framed = controls.getSpherical(new THREE.Spherical()).clone();
+    prepareIntroView(controls, framed, false);
+    const start = controls.getSpherical(new THREE.Spherical(), false);
+    expect(start.radius).toBeCloseTo(framed.radius * INTRO_DISTANCE);
+    expect(start.phi).toBeLessThan(framed.phi);
+    prepareIntroView(controls, framed, true);
+    expect(controls.getSpherical(new THREE.Spherical(), false)).toEqual(framed);
     controls.dispose();
 });

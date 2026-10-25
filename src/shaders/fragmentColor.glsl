@@ -35,6 +35,10 @@ float isHot = max(
     float(vRepo == uFocused) * uFocusAmount
 );
 base = mix(base, uSelection, max(isHot * uHoverTint, isSelected));
-float dim = mix(uDimmed, 1.0, isSelected);
+// While clearing, keep the outgoing repo bright until the city has recovered.
+// Its tint fades independently; the index is released at the end of that fade.
+float strength = uClearStrength < 0.0 ? uSelectAmount : uClearStrength;
+float undimmed = float(vRepo == uSelected) * strength;
+float dim = mix(uDimmed, 1.0, undimmed);
 diffuseColor.rgb =
     base * dim * mix(1.0, UNLIT_WINDOW_SHADE, windowMask - windowLit);

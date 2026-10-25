@@ -60,6 +60,14 @@ export function Buildings({
             selection: ReturnType<typeof useSelection.getState>,
             previous?: ReturnType<typeof useSelection.getState>,
         ) => {
+            if (!previous || selection.selected !== previous.selected) {
+                // Freeze the outgoing brightness contribution while the city
+                // recovers, including when deselecting a partially faded repo.
+                uniforms.uClearStrength.value =
+                    selection.selected === null
+                        ? uniforms.uSelectAmount.value
+                        : -1;
+            }
             for (const [key, index, amount, ms] of channels) {
                 if (previous && selection[key] === previous[key]) continue;
                 animations.get(key)?.kill();

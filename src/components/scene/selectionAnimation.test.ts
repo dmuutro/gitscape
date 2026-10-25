@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { afterEach, expect, it } from "vitest";
-import { HIGHLIGHT_OUT_MS } from "@/constants/scene";
+import { HIGHLIGHT_OUT_MS, SELECTION_MS } from "@/constants/scene";
 import { animateHighlight } from "./selectionAnimation";
 
 afterEach(() => {
@@ -40,4 +40,26 @@ it("reverses a fading highlight without jumping its brightness", () => {
     animation.progress(1, false);
     expect(index.value).toBe(3);
     expect(amount.value).toBe(1);
+});
+
+it("clears over the full duration and retains the index until the fade ends", () => {
+    const index = { value: 4 };
+    const amount = { value: 1 };
+    const duration = SELECTION_MS / 1000;
+    const clear = animateHighlight(index, amount, -1, duration).pause();
+    clear.time(HIGHLIGHT_OUT_MS / 1000, false);
+    expect(index.value).toBe(4);
+    expect(amount.value).toBeGreaterThan(0);
+    expect(clear.duration()).toBe(duration);
+    expect(
+        clear
+            .getChildren(false, true, false)
+            .filter((child) => child.duration() > 0),
+    ).toHaveLength(1);
+    clear.progress(1, false);
+    expect(index.value).toBe(-1);
+    expect(amount.value).toBe(0);
+
+    const empty = animateHighlight(index, amount, -1, duration).pause();
+    expect(empty.duration()).toBe(0);
 });

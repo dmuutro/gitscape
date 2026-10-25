@@ -61,6 +61,7 @@ export function createBuildingUniforms(
         uHoverAmount: { value: 0 },
         uFocusAmount: { value: 0 },
         uSelectAmount: { value: 0 },
+        uClearStrength: { value: 0 },
         uOutskirts: { value: new Color(colors.outskirts) },
         uSelection: { value: new Color(colors.selection) },
         uWindowLit: { value: new Color(colors.windowLit) },

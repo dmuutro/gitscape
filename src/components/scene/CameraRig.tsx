@@ -1,17 +1,14 @@
 import { CameraControls, CameraControlsImpl } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { Box3, Sphere, Spherical, Vector3 } from "three";
 import {
     CAMERA_DRAG_SMOOTH_TIME,
     CAMERA_SMOOTH_TIME,
     FLY_TO_MS,
     FLY_TO_PADDING,
-    INTRO_DISTANCE,
     INTRO_MS,
-    INTRO_POLAR,
-    INTRO_SWING,
     LINE_HEIGHT,
     PINCH_SPEED,
     REVEAL_MS,
@@ -22,7 +19,7 @@ import { repoMatrix } from "@/lib/layout/instances";
 import type { CityLayout, Rect, Vec3 } from "@/lib/types";
 import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
-import { flyToView } from "./cameraFlight";
+import { flyToView, frameCityView, prepareIntroView } from "./cameraFlight";
 import type { CameraView } from "./types";
 
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -65,7 +62,7 @@ export function CameraRig({
         if (useSelection.getState().selected === null) home.current = null;
     }, []);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         controls.current?.setBoundary(
             new Box3(
                 new Vector3(bounds.minX, 0, bounds.minZ),
@@ -74,15 +71,30 @@ export function CameraRig({
         );
     }, [bounds, y]);
 
-    // Reframe when the city's bounds change, independently of motion settings.
-    useEffect(() => {
+    // Bounds changes must not steal a selected view or discard its return view.
+    useLayoutEffect(() => {
         const current = controls.current;
         if (!current) return;
+        const next = frameCityView(
+            current,
+            new Sphere(new Vector3(x, y, z), radius),
+            useIntro.getState().interactive &&
+                useSelection.getState().selected !== null,
+        );
+        if (!next) return;
         flight.current?.kill();
         home.current = null;
-        current.fitToSphere(new Sphere(new Vector3(x, y, z), radius), false);
-        framed.current = current.getSpherical(new Spherical()).clone();
+        framed.current = next;
     }, [radius, x, y, z]);
+
+    // Set the backed-off pose before any frame can be drawn, not at `play`.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: bounds changes replace framed.current in the preceding effect.
+    useLayoutEffect(() => {
+        const current = controls.current;
+        const to = framed.current;
+        if (!current || !to || useIntro.getState().interactive) return;
+        prepareIntroView(current, to, reducedMotion);
+    }, [radius, x, y, z, reducedMotion]);
 
     useEffect(() => {
         if (!play || useIntro.getState().interactive) return;
@@ -98,8 +110,6 @@ export function CameraRig({
             finish();
             return;
         }
-        current.rotateTo(to.theta + INTRO_SWING, to.phi * INTRO_POLAR, false);
-        current.dollyTo(to.radius * INTRO_DISTANCE, false);
         const from = current.getSpherical(new Spherical()).clone();
         const flight = { t: 0 };
         const timeline = gsap

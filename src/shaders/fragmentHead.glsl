@@ -6,6 +6,7 @@ uniform float uDimmed;
 uniform float uHoverAmount;
 uniform float uFocusAmount;
 uniform float uSelectAmount;
+uniform float uClearStrength;
 uniform vec3 uOutskirts;
 uniform vec3 uSelection;
 uniform vec3 uWindowLit;

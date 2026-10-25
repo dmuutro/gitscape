@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DIMMED } from "../src/constants/scene";
+import { DIMMED, FLY_TO_MS, SELECTION_MS } from "../src/constants/scene";
 
 declare global {
     interface Window {
         selectionViewMatrix?: number[];
+        firstSelectionViewMatrix?: number[];
         selectionUniforms?: Record<string, number>;
     }
 }
@@ -18,9 +19,13 @@ test.beforeEach(async ({ page }) => {
             const location = getLocation.call(this, program, name);
             if (
                 location &&
-                ["modelViewMatrix", "uDimmed", "uSelectAmount"].includes(
-                    name,
-                ) &&
+                [
+                    "modelViewMatrix",
+                    "uDimmed",
+                    "uSelectAmount",
+                    "uClearStrength",
+                    "uSelected",
+                ].includes(name) &&
                 getLocation.call(this, program, "uSelectAmount") !== null
             )
                 names.set(location, name);
@@ -39,6 +44,7 @@ test.beforeEach(async ({ page }) => {
         proto.uniformMatrix4fv = function (location, transpose, data, ...rest) {
             if (location && names.get(location) === "modelViewMatrix") {
                 window.selectionViewMatrix = Array.from(data);
+                window.firstSelectionViewMatrix ??= Array.from(data);
             }
             setMatrix.call(this, location, transpose, data, ...rest);
         };
@@ -90,6 +96,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         await expect(page.getByRole("status")).toHaveCount(0);
         const home = await settledView(page);
         const distance = () => viewDistance(page, home);
+        if (reducedMotion === "no-preference") {
+            const first = await page.evaluate(
+                () => window.firstSelectionViewMatrix ?? [],
+            );
+            expect(first).toHaveLength(16);
+            // The first frame is already backed off, before playback starts.
+            expect(await viewDistance(page, first)).toBeGreaterThan(0.5);
+        }
 
         const list = page.getByRole("listbox");
         await list.focus();
@@ -124,6 +138,7 @@ for (const input of ["orbit", "zoom"] as const) {
     test(`a cancelled return flight saves a fresh home after ${input}`, async ({
         page,
     }) => {
+        await page.clock.install();
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await page.goto("/u/torvalds");
         await expect(page.getByRole("status")).toHaveCount(0);
@@ -133,8 +148,7 @@ for (const input of ["orbit", "zoom"] as const) {
         await expect
             .poll(() => viewDistance(page, original))
             .toBeGreaterThan(0.5);
-        await settledView(page);
-        await page.keyboard.press("Escape");
+        const selected = await settledView(page);
         const canvas = page.getByRole("main").locator("canvas");
         const bounds = await canvas.boundingBox();
         if (!bounds) throw new Error("Canvas has no bounds");
@@ -142,6 +156,15 @@ for (const input of ["orbit", "zoom"] as const) {
             bounds.x + bounds.width / 2,
             bounds.y + bounds.height / 2,
         );
+        // Freeze time, start the return, then advance into (but not through) it.
+        // Input is delivered while the clock remains paused at that exact point.
+        await page.clock.pauseAt(
+            await page.evaluate(() => Date.now() + 60_000),
+        );
+        await page.keyboard.press("Escape");
+        await page.clock.runFor(FLY_TO_MS / 4);
+        expect(await viewDistance(page, selected)).toBeGreaterThan(0.001);
+        expect(await viewDistance(page, original)).toBeGreaterThan(0.001);
         if (input === "zoom") {
             await page.mouse.wheel(0, -120);
         } else {
@@ -153,6 +176,7 @@ for (const input of ["orbit", "zoom"] as const) {
             );
             await page.mouse.up();
         }
+        await page.clock.resume();
         const home = await settledView(page);
         expect(await viewDistance(page, original)).toBeGreaterThan(0.5);
         await option.dispatchEvent("click");
@@ -179,4 +203,48 @@ test("motion preference changes preserve the selected repo's return view", async
     await settledView(page);
     await page.keyboard.press("Escape");
     await expect.poll(() => viewDistance(page, home)).toBeLessThan(0.001);
+});
+
+test("deselect keeps the outgoing repo bright throughout the full clear fade", async ({
+    page,
+}) => {
+    await page.clock.install();
+    await page.goto("/u/torvalds");
+    await settledView(page);
+    await page.getByRole("option").first().dispatchEvent("click");
+    await expect
+        .poll(() => page.evaluate(() => window.selectionUniforms))
+        .toMatchObject({
+            uSelectAmount: 1,
+            uClearStrength: -1,
+            uDimmed: DIMMED,
+        });
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(SELECTION_MS / 2);
+    const uniforms = await page.evaluate(() => window.selectionUniforms ?? {});
+    expect(uniforms.uSelected).toBeGreaterThanOrEqual(0);
+    expect(uniforms.uClearStrength).toBe(1);
+    expect(uniforms.uSelectAmount).toBeGreaterThan(0);
+    expect(uniforms.uSelectAmount).toBeLessThan(1);
+    expect(uniforms.uDimmed).toBeGreaterThan(DIMMED);
+    await page.clock.runFor(SELECTION_MS);
+    expect(await page.evaluate(() => window.selectionUniforms)).toMatchObject({
+        uSelected: -1,
+        uSelectAmount: 0,
+        uDimmed: 1,
+    });
+    // Deselecting halfway through the tint fade must not jump to full brightness.
+    await page.getByRole("option").first().dispatchEvent("click");
+    await page.clock.runFor(SELECTION_MS / 4);
+    const partial = await page.evaluate(
+        () => window.selectionUniforms?.uSelectAmount,
+    );
+    expect(partial).toBeGreaterThan(0);
+    expect(partial).toBeLessThan(1);
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(SELECTION_MS / 4);
+    expect(
+        await page.evaluate(() => window.selectionUniforms?.uClearStrength),
+    ).toBe(partial);
 });

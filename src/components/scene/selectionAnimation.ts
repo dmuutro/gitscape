@@ -10,6 +10,15 @@ export function animateHighlight(
     duration: number,
 ) {
     const timeline = gsap.timeline();
+    if (next < 0) {
+        if (amount.value > 0) {
+            timeline.to(amount, { value: 0, duration, ease: "power2.out" });
+        }
+        return timeline.call(() => {
+            index.value = next;
+        });
+    }
+
     const outgoing =
         index.value !== next && amount.value > 0
             ? Math.min(duration / 2, HIGHLIGHT_OUT_MS / 1000)
@@ -26,7 +35,7 @@ export function animateHighlight(
             index.value = next;
         })
         .to(amount, {
-            value: next < 0 ? 0 : 1,
+            value: 1,
             duration: duration - outgoing,
             ease: "power2.out",
         });
