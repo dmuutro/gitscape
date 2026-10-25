@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { USERNAME_PATTERN } from "@/constants/github";
 import { SearchForm } from "./SearchForm";
 
@@ -18,7 +18,14 @@ function RouteSearchForm() {
     );
 }
 
-export function TopBar({ username }: { username?: string }) {
+// `actions` sit at the right end (the city page's menu and legend).
+export function TopBar({
+    username,
+    actions,
+}: {
+    username?: string;
+    actions?: ReactNode;
+}) {
     return (
         <header className="pointer-events-none fixed inset-x-0 top-0 flex items-start gap-4 p-4">
             <Link
@@ -34,6 +41,7 @@ export function TopBar({ username }: { username?: string }) {
                     <RouteSearchForm />
                 </Suspense>
             )}
+            {actions && <div className="ml-auto flex gap-2">{actions}</div>}
         </header>
     );
 }

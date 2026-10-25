@@ -3,16 +3,18 @@ import { INTERACTIVE } from "@/constants/ui";
 import { isWithin } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
+// `indices` are the repos that can be focused (not hidden), in list order.
 export function KeyboardShortcuts({
-    count,
+    indices,
     linear = false,
 }: {
-    count: number;
+    indices: number[];
     linear?: boolean;
 }) {
     useEffect(() => {
-        if (count === 0) return;
-        const last = count - 1;
+        if (indices.length === 0) return;
+        const first = indices[0];
+        const last = indices[indices.length - 1];
         const onKeyDown = (event: KeyboardEvent) => {
             if (isWithin(event, INTERACTIVE) && event.key !== "Escape") return;
             const { focused, selected } = useSelection.getState();
@@ -28,27 +30,38 @@ export function KeyboardShortcuts({
                     event.key === "ArrowUp" || event.key === "ArrowLeft"
                         ? -1
                         : 1;
+                const at = focused === null ? -1 : indices.indexOf(focused);
                 useSelection.setState({
                     focused:
-                        focused === null
-                            ? (selected ?? 0)
-                            : Math.max(0, Math.min(last, focused + direction)),
+                        at === -1
+                            ? (selected ?? first)
+                            : indices[
+                                  Math.max(
+                                      0,
+                                      Math.min(
+                                          indices.length - 1,
+                                          at + direction,
+                                      ),
+                                  )
+                              ],
                 });
             } else if (event.key === "Home" || event.key === "End") {
                 event.preventDefault();
                 useSelection.setState({
-                    focused: event.key === "Home" ? 0 : last,
+                    focused: event.key === "Home" ? first : last,
                 });
             } else if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                useSelection.setState({ selected: focused ?? selected ?? 0 });
+                useSelection.setState({
+                    selected: focused ?? selected ?? first,
+                });
             } else if (event.key === "Escape") {
                 useSelection.setState({ selected: null, focused: null });
             }
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [count, linear]);
+    }, [indices, linear]);
 
     return null;
 }

@@ -11,9 +11,11 @@ const topDown = () => TOP_DOWN_VIEW;
 export function CityFallback({
     data,
     layout,
+    shown,
 }: {
     data: CityData;
     layout?: CityLayout;
+    shown: boolean[];
 }) {
     const focused = useSelection((state) => state.focused);
     const selected = useSelection((state) => state.selected);
@@ -21,7 +23,7 @@ export function CityFallback({
         () => (layout ? repoPositions(layout) : undefined),
         [layout],
     );
-    useArrowNavigation(points, topDown);
+    useArrowNavigation(points, topDown, shown);
 
     return (
         <>
@@ -36,6 +38,7 @@ export function CityFallback({
                     className="w-full max-w-xs shrink-0"
                 >
                     {data.repos.map((repo, index) => {
+                        if (!shown[index]) return null;
                         const m = repoMatrix(layout, index);
                         return (
                             <rect

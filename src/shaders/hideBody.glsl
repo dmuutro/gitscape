@@ -1,4 +1,4 @@
-bool pinned = aRepo == uSelected || aRepo == uFocused || aRepo == uForceShown;
+bool pinned = aRepo == uForceShown;
 bool hidden =
     (aData.z == GROUP_FORKS && uShowForks < 0.5) ||
     (aData.z == GROUP_ARCHIVED && uShowArchived < 0.5);

@@ -9,6 +9,18 @@ const grid: Vec2[] = [0, 1, 2].flatMap((row) =>
 const center = 4;
 
 describe("nearestInDirection", () => {
+    it("skips points that are not allowed", () => {
+        const row: [number, number][] = [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+        ];
+        expect(nearestInDirection(row, 0, [1, 0], [true, false, true])).toBe(2);
+        expect(
+            nearestInDirection(row, 0, [1, 0], [true, false, false]),
+        ).toBeNull();
+    });
+
     it.each([
         ["right", [1, 0], 5],
         ["left", [-1, 0], 3],

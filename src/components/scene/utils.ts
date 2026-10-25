@@ -16,9 +16,11 @@ import type {
     CityLayout,
     District,
     Rect,
+    RepoGroup,
     ShapeMesh,
     Vec3,
 } from "@/lib/types";
+import { type Filters, isGroupShown } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { defaultThemeId, themes } from "@/themes";
@@ -179,16 +181,23 @@ export function roundedRect({ minX, minZ, maxX, maxZ }: Rect): Shape {
         .quadraticCurveTo(minX, minZ, minX + r, minZ);
 }
 
-// Hidden instances still raycast, so events on them pass through.
-export function visibleRepo(mesh: ShapeMesh, instance: number | undefined) {
+const GROUP_BY_CODE = Object.fromEntries(
+    Object.entries(GROUP_CODES).map(([group, code]) => [code, group]),
+) as Record<number, RepoGroup>;
+
+// Same rule as `repoVisibility`: hidden instances still raycast, so events on
+// them pass through.
+export function visibleRepo(
+    mesh: ShapeMesh,
+    instance: number | undefined,
+    filters: Filters = useSettings.getState(),
+) {
     if (instance === undefined) return null;
     const repo = mesh.repoIndex[instance];
-    const group = mesh.attrs[instance * ATTRS_SIZE + 5];
-    const { showForks, showArchived } = useSettings.getState();
-    const { selected, focused, forceShown } = useSelection.getState();
-    const hidden =
-        (group === GROUP_CODES.forks && !showForks) ||
-        (group === GROUP_CODES.archived && !showArchived);
-    const pinned = repo === selected || repo === focused || repo === forceShown;
-    return hidden && !pinned ? null : repo;
+    const code = mesh.attrs[instance * ATTRS_SIZE + 5];
+    const group = GROUP_BY_CODE[code] ?? "sources";
+    const shown =
+        repo === useSelection.getState().forceShown ||
+        isGroupShown(group, filters);
+    return shown ? repo : null;
 }

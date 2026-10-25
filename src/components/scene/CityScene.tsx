@@ -7,15 +7,18 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { AllHiddenNote, MoreNote } from "@/components/ui/MoreNote";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { CAMERA_FAR, QUALITY, SKY_RADIUS } from "@/constants/scene";
+import { useRepoVisibility } from "@/hooks/useRepoVisibility";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
+import { SHOW_ALL } from "@/lib/visibility";
 import { resetSelection } from "@/store/selection";
-import { useSettings } from "@/store/settings";
+import { rehydrateSettings, useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
 import { defaultThemeId, themes } from "@/themes";
 import type { LayoutWorkerApi } from "@/workers/layout.worker";
@@ -36,13 +39,30 @@ const DevTools =
     process.env.NODE_ENV === "development"
         ? lazy(() => import("./DevTools"))
         : () => null;
+const DevPanel =
+    process.env.NODE_ENV === "development"
+        ? lazy(() => import("./DevPanel"))
+        : () => null;
 
-export default function CityScene({ data }: { data: CityData }) {
+// `showAll` ignores the saved filters and shows every group (the landing
+// demo).
+export default function CityScene({
+    data,
+    showAll = false,
+}: {
+    data: CityData;
+    showAll?: boolean;
+}) {
+    const override = showAll ? SHOW_ALL : undefined;
     const [layoutFailed, setLayoutFailed] = useState(false);
     const [layout, setLayout] = useState<CityLayout>();
     const [supported] = useState(() => WebGL.isWebGL2Available());
     const [contextLost, setContextLost] = useState(false);
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+
+    useEffect(() => {
+        rehydrateSettings();
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -101,7 +121,13 @@ export default function CityScene({ data }: { data: CityData }) {
         [layout],
     );
     const fallback = !supported || contextLost || layoutFailed;
+    const shown = useRepoVisibility(data.repos, override);
+    const shownIndices = useMemo(
+        () => shown.flatMap((isShown, index) => (isShown ? [index] : [])),
+        [shown],
+    );
     const quality = QUALITY[useSettings((state) => state.quality)];
+    const qualityPinned = useSettings((state) => state.pinnedQuality !== null);
     const fogNear = useTuning((state) => state.fogNear);
     const fogFar = useTuning((state) => state.fogFar);
 
@@ -124,18 +150,20 @@ export default function CityScene({ data }: { data: CityData }) {
                     className={fallback ? "invisible" : undefined}
                 >
                     {/* Keep sampling: capped quality changes must not stop adaptation. */}
-                    <PerformanceMonitor
-                        onDecline={() =>
-                            useSettings.setState(({ quality }) => ({
-                                quality: stepQuality(quality, -1),
-                            }))
-                        }
-                        onIncline={() =>
-                            useSettings.setState(({ quality }) => ({
-                                quality: stepQuality(quality, 1),
-                            }))
-                        }
-                    />
+                    {!qualityPinned && (
+                        <PerformanceMonitor
+                            onDecline={() =>
+                                useSettings.setState(({ quality }) => ({
+                                    quality: stepQuality(quality, -1),
+                                }))
+                            }
+                            onIncline={() =>
+                                useSettings.setState(({ quality }) => ({
+                                    quality: stepQuality(quality, 1),
+                                }))
+                            }
+                        />
+                    )}
                     <fog
                         attach="fog"
                         args={[
@@ -152,13 +180,15 @@ export default function CityScene({ data }: { data: CityData }) {
                         repos={data.repos}
                     />
                     <Streets streets={layout.streets} />
-                    <Buildings meshes={layout.meshes} />
+                    <Buildings meshes={layout.meshes} filters={override} />
                     <CameraRig
                         radius={framing.radius}
                         center={framing.center}
                         bounds={island}
                     />
-                    {!fallback && points && <ArrowNavigation points={points} />}
+                    {!fallback && points && (
+                        <ArrowNavigation points={points} visible={shown} />
+                    )}
                     <Effects />
                     <Suspense fallback={null}>
                         <DevTools />
@@ -172,11 +202,27 @@ export default function CityScene({ data }: { data: CityData }) {
                         : undefined
                 }
             >
-                {fallback && <CityFallback data={data} layout={layout} />}
-                <RepoList repos={data.repos} visible={fallback} />
+                {fallback && (
+                    <>
+                        <CityFallback
+                            data={data}
+                            layout={layout}
+                            shown={shown}
+                        />
+                        <MoreNote data={data} inline filters={override} />
+                    </>
+                )}
+                <RepoList repos={data.repos} shown={shown} visible={fallback} />
             </div>
             {!fallback && <Tooltip repos={data.repos} />}
-            <KeyboardShortcuts count={data.repos.length} linear={!layout} />
+            <KeyboardShortcuts indices={shownIndices} linear={!layout} />
+            {!fallback && <MoreNote data={data} filters={override} />}
+            {shownIndices.length === 0 && (
+                <AllHiddenNote count={data.repos.length} />
+            )}
+            <Suspense fallback={null}>
+                <DevPanel />
+            </Suspense>
             <RepoPanel data={data} />
         </>
     );

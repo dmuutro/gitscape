@@ -10,6 +10,7 @@ import { useSelection } from "@/store/selection";
 export function useArrowNavigation(
     points: Vec2[] | undefined,
     getView: () => Vec2,
+    visible?: boolean[],
 ) {
     useEffect(() => {
         if (!points || points.length === 0) return;
@@ -20,7 +21,9 @@ export function useArrowNavigation(
             event.preventDefault();
 
             const { focused, selected } = useSelection.getState();
-            const current = focused ?? selected ?? 0;
+            const first = visible ? visible.indexOf(true) : 0;
+            if (first === -1) return;
+            const current = focused ?? selected ?? first;
             if (focused === null) {
                 useSelection.setState({ focused: current });
                 return;
@@ -30,10 +33,11 @@ export function useArrowNavigation(
                 points,
                 current,
                 gridDirection(arrow, getView()),
+                visible,
             );
             if (next !== null) useSelection.setState({ focused: next });
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [points, getView]);
+    }, [points, getView, visible]);
 }
