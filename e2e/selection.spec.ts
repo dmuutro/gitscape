@@ -10,6 +10,9 @@ declare global {
 }
 
 // Observe the actual camera sent to WebGL, without adding app test hooks.
+// Software-rendered CI runs these multi-flight tests several times slower.
+test.setTimeout(90_000);
+
 test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
         const names = new WeakMap<WebGLUniformLocation, string>();
