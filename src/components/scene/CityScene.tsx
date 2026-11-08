@@ -20,6 +20,7 @@ import type { CityData, CityLayout } from "@/lib/types";
 import { SHOW_ALL } from "@/lib/visibility";
 import { useIntro } from "@/store/intro";
 import { useLoadingStep } from "@/store/loading";
+import { syncRepoLink } from "@/store/repoLink";
 import { resetSelection } from "@/store/selection";
 import { rehydrateSettings, useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
@@ -84,6 +85,7 @@ export default function CityScene({
         setDrawn(false);
         useIntro.setState({ interactive: false });
         resetSelection();
+        const stopRepoLink = showAll ? undefined : syncRepoLink(data);
         setLayoutFailed(false);
         let worker: Worker | undefined;
         const onError = () => {
@@ -108,9 +110,10 @@ export default function CityScene({
         }
         return () => {
             active = false;
+            stopRepoLink?.();
             worker?.terminate();
         };
-    }, [data]);
+    }, [data, showAll]);
 
     // three.js restores a lost context by itself; only the fallback needs
     // toggling. Removing the listeners on cleanup avoids catching the

@@ -18,7 +18,7 @@ const TOGGLES = [
     key: "showForks" | "showArchived";
 }[];
 
-// The `⋯` menu. Share, postcard and quality land here in later tasks.
+// The `⋯` menu. Postcard and quality land here in later tasks.
 export function CityMenu({ data }: { data: CityData }) {
     const showForks = useSettings((state) => state.showForks);
     const showArchived = useSettings((state) => state.showArchived);
@@ -26,9 +26,27 @@ export function CityMenu({ data }: { data: CityData }) {
     // Controlled and kept mounted so Motion can play the exit before the
     // popup leaves the DOM.
     const [open, setOpen] = useState(false);
+    const [copyStatus, setCopyStatus] = useState("");
+
+    const copyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            setCopyStatus("Link copied");
+        } catch {
+            setCopyStatus(
+                "Could not copy link. Copy the address from your browser.",
+            );
+        }
+    };
 
     return (
-        <Menu.Root open={open} onOpenChange={setOpen}>
+        <Menu.Root
+            open={open}
+            onOpenChange={(next) => {
+                setOpen(next);
+                if (next) setCopyStatus("");
+            }}
+        >
             <Menu.Trigger
                 aria-label="City options"
                 className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface text-xl transition-colors hover:bg-surface-raised aria-expanded:bg-surface-raised"
@@ -48,6 +66,19 @@ export function CityMenu({ data }: { data: CityData }) {
                                 render={<motion.div {...popupMotion} />}
                                 className="min-w-56 rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
                             >
+                                <Menu.Item
+                                    closeOnClick={false}
+                                    onClick={copyLink}
+                                    className="flex cursor-pointer items-center rounded-lg px-3 py-2 outline-none transition-colors data-highlighted:bg-border"
+                                >
+                                    Copy link
+                                </Menu.Item>
+                                <p
+                                    role="status"
+                                    className="px-3 text-text-muted text-xs"
+                                >
+                                    {copyStatus}
+                                </p>
                                 {TOGGLES.map(({ group, label, key }) => {
                                     const count = data.repos.filter(
                                         (repo) => repoGroup(repo) === group,

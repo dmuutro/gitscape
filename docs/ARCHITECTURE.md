@@ -185,6 +185,14 @@ One repository list stays mounted while layout loads and if the worker fails to 
 - `?repo=<name>` is parsed with Zod on load, resolved to a repo index, and written back with `history.replaceState`.
 - No per-frame React state; per-frame values go to uniforms via `getState()`.
 
+Shared selection is synchronized after the city resets its store, before layout
+finishes. `?repo=` accepts one Zod-validated repository name and resolves it
+case-insensitively; unknown or malformed names are ignored. Selection changes
+use `history.replaceState`, preserving router state, other query parameters and
+the hash. Back/forward reads the URL again. A shared repo bypasses its group's
+filter only while selected; saved filters never change. The city menu copies the
+current URL with success or clipboard-failure feedback.
+
 ## Layout (worker)
 
 1. Compute height, footprint, shape, color, freshness per repo (`lib/mapping`, SPEC rules, `fetchedAt` as "now").
