@@ -23,8 +23,13 @@ test("search reflects the current city after navigating back and forward", async
     await expect(input).toHaveValue("torvalds");
     await expect(page.getByRole("complementary")).toHaveCount(0);
     await page.goForward();
-    await expect(page).toHaveURL("/u/gaearon");
+    await expect(page).toHaveURL("/u/gaearon?repo=react-hot-loader");
     await expect(input).toHaveValue("gaearon");
+    await expect(
+        page.getByRole("complementary", {
+            name: "Repository react-hot-loader",
+        }),
+    ).toBeVisible();
 });
 
 test("repositories remain usable when the layout worker cannot start", async ({
