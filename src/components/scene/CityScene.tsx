@@ -13,6 +13,7 @@ import { RepoPanel } from "@/components/ui/RepoPanel";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { CAMERA_FAR, QUALITY, SKY_RADIUS } from "@/constants/scene";
 import { useRepoVisibility } from "@/hooks/useRepoVisibility";
+import { finishInteractiveMeasurement } from "@/lib/interactive";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
@@ -63,6 +64,15 @@ export default function CityScene({
     const [contextLost, setContextLost] = useState(false);
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
     const [drawn, setDrawn] = useState(false);
+
+    useEffect(() => {
+        if (showAll) return;
+        return useIntro.subscribe((state, previous) => {
+            if (state.interactive && !previous.interactive) {
+                finishInteractiveMeasurement(data.user.login);
+            }
+        });
+    }, [data.user.login, showAll]);
 
     useEffect(() => {
         rehydrateSettings();

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { USERNAME_PATTERN } from "@/constants/github";
 import { EDITABLE, UI_EASE, UI_SLOW } from "@/constants/ui";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { startInteractiveMeasurement } from "@/lib/interactive";
 import { cn, isWithin } from "@/lib/utils";
 import { handOffSearchBox, takeSearchBox } from "./searchMorph";
 
@@ -106,6 +107,7 @@ export function SearchForm({
         if (large && box.current) {
             handOffSearchBox(box.current.getBoundingClientRect());
         }
+        startInteractiveMeasurement(username);
         router.push(`/u/${username}`);
     };
 

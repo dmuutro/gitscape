@@ -299,3 +299,25 @@ Phones start at medium; `PerformanceMonitor` moves up or down and keeps sampling
 | Flows + visuals          | Playwright | Share, error pages, screenshots of 3 fixture cities with animations off (`?test=1`)      |
 
 Tests and CI run in fixture mode.
+
+### Interactive timing
+
+Valid search submissions start the browser User Timing mark `gitscape:search`.
+The matching city's completed intro (reveal finished and input enabled) writes
+`gitscape:interactive` and the measure `gitscape:time-to-interactive`. The landing
+demo and fallback views do not complete this measure. A new search replaces the
+previous measurement. These entries stay in the browser; nothing is uploaded.
+
+`pnpm e2e e2e/interactive.spec.ts` exercises the full-motion flow and keyboard
+selection, prints the duration and attaches it to the Playwright results. Its
+fixture server, pinned low quality and software WebGL do **not** verify live
+cached/uncached or reference-device targets.
+
+For acceptance, use a production build on the SPEC reference devices with normal
+motion and automatic quality. Measure a search after confirming a server cache
+miss, then repeat in a fresh browser context against the now-cached city (do not
+warm it with an API request before the miss run). On the phone use Chrome Fast
+4G throttling. Record device, network, account/repo count, cache state and repeated
+durations from `performance.getEntriesByName("gitscape:time-to-interactive")`.
+Compare cached runs to 2500 ms and uncached runs to 5000 ms. Fixture and emulated
+phone measurements must be labeled separately from real-device/live results.
