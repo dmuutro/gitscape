@@ -9,18 +9,13 @@ import {
     LOCK_TTL_SECONDS,
     LOCK_WAIT_MS,
 } from "@/constants/cache";
-import { createMemoryCacheStore } from "@/lib/cache/memory";
 import {
     createRedisRateLimiter,
     createUnlimitedRateLimiter,
     getRequesterIp,
 } from "@/lib/cache/ratelimit";
-import {
-    cityKey,
-    createRedisCacheStore,
-    lockKey,
-    parseCachedCity,
-} from "@/lib/cache/redis";
+import { cityKey, lockKey, parseCachedCity } from "@/lib/cache/redis";
+import { cityCacheStore } from "@/lib/cache/store";
 import type { CacheStore, RateLimiter } from "@/lib/cache/types";
 import { FetchError } from "@/lib/city/errors";
 import { env } from "@/lib/env";
@@ -139,13 +134,6 @@ export async function loadCityData(
     throw new FetchError("busy");
 }
 
-const defaultStore = env.useFixtures
-    ? createMemoryCacheStore()
-    : createRedisCacheStore(
-          env.UPSTASH_REDIS_REST_URL,
-          env.UPSTASH_REDIS_REST_TOKEN,
-      );
-
 const defaultRateLimit = env.useFixtures
     ? createUnlimitedRateLimiter()
     : createRedisRateLimiter(
@@ -154,7 +142,7 @@ const defaultRateLimit = env.useFixtures
       );
 
 const defaultDeps: CityDataDeps = {
-    store: defaultStore,
+    store: cityCacheStore,
     rateLimit: defaultRateLimit,
     getIp: getRequesterIp,
     fetchCity: (login) =>

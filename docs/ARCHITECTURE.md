@@ -294,6 +294,15 @@ Phones start at medium; `PerformanceMonitor` moves up or down and keeps sampling
 ## Sharing
 
 - `generateMetadata` on `/u/[username]` sets `og:image` to `/api/og/<login>`. The OG skyline is drawn in 2D from repo heights.
+- OG images are 1200×630 PNGs, cached by browsers/CDNs for five minutes. The
+  endpoint reads the shared city cache only; it never acquires locks, refreshes
+  stale data or calls GitHub queries. Missing, invalid or unavailable cache data
+  produces a generic card. Avatar assets are restricted to GitHub's avatar host
+  with a short timeout; failure omits the avatar without losing the city card.
+- Metadata includes absolute canonical and image URLs, Open Graph tags and a
+  Twitter large-image card. Metadata and the server page share `getCityData`
+  through React cache. Stars on the image are explicitly scoped to repos in the
+  city; the repository count uses uncapped group totals.
 - Postcard: switch camera and effects to postcard mode, render one frame to an offscreen target at the export size, `toBlob()`, download.
 
 ## Testing
