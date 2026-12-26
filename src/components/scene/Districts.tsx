@@ -7,10 +7,8 @@ import {
     LABEL_OUTLINE,
 } from "@/constants/scene";
 import type { CityData, District } from "@/lib/types";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import { districtTint, groundQuads, labelFontSize } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 export function Districts({
     districts,

@@ -1,10 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 import { ROAD_Y } from "@/constants/scene";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import { groundQuads, unpackRects } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 export function Streets({ streets }: { streets: Float32Array }) {
     const geometry = useMemo(() => {

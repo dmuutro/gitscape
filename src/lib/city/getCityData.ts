@@ -35,32 +35,17 @@ export type CityDataDeps = {
     now: () => number;
 };
 
-async function readCache(store: CacheStore, key: string) {
+async function orRedisDown<T>(work: () => Promise<T>): Promise<T> {
     try {
-        return parseCachedCity(await store.get(key));
+        return await work();
     } catch (error) {
         console.error("redis", error);
         throw new FetchError("redis-down");
     }
 }
 
-async function tryLock(store: CacheStore, key: string) {
-    try {
-        return await store.acquireLock(key, LOCK_TTL_SECONDS);
-    } catch (error) {
-        console.error("redis", error);
-        throw new FetchError("redis-down");
-    }
-}
-
-async function checkRateLimit(rateLimit: RateLimiter, ip: string) {
-    try {
-        return await rateLimit(ip);
-    } catch (error) {
-        console.error("redis", error);
-        throw new FetchError("redis-down");
-    }
-}
+const readCache = (store: CacheStore, key: string) =>
+    orRedisDown(async () => parseCachedCity(await store.get(key)));
 
 async function refreshInBackground(
     login: string,
@@ -105,20 +90,19 @@ export async function loadCityData(
         return cached;
     }
 
-    const token = await tryLock(deps.store, lKey);
+    const token = await orRedisDown(() =>
+        deps.store.acquireLock(lKey, LOCK_TTL_SECONDS),
+    );
     if (token) {
         try {
             const ip = await deps.getIp();
-            if (!(await checkRateLimit(deps.rateLimit, ip))) {
+            if (!(await orRedisDown(() => deps.rateLimit(ip)))) {
                 throw new FetchError("ip-rate-limited");
             }
             const data = await deps.fetchCity(login);
-            try {
-                await deps.store.set(cKey, data, CACHE_TTL_SECONDS);
-            } catch (error) {
-                console.error("redis", error);
-                throw new FetchError("redis-down");
-            }
+            await orRedisDown(() =>
+                deps.store.set(cKey, data, CACHE_TTL_SECONDS),
+            );
             return data;
         } finally {
             await deps.store.releaseLock(lKey, token).catch(() => {});

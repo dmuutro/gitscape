@@ -1,5 +1,5 @@
 import type { Vector3 } from "three";
-import type { createBuildingUniforms } from "./buildingMaterial";
+import type { createBuildingUniforms } from "./buildingUniforms";
 
 export type BuildingUniforms = ReturnType<typeof createBuildingUniforms>;
 

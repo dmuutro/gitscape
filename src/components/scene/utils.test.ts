@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GROUND_MARGIN } from "@/constants/scene";
+import { CAMERA_FOV, FOG_FAR, GROUND_MARGIN } from "@/constants/scene";
 import { demoCity } from "@/lib/demo";
 import { buildLayout } from "@/lib/layout";
 import { repoMatrix } from "@/lib/layout/instances";
@@ -8,6 +8,7 @@ import {
     groundQuads,
     islandRect,
     labelFontSize,
+    portraitBackoff,
     unpackRects,
 } from "./utils";
 
@@ -27,6 +28,20 @@ it("frames the full height of a tall building in a small city", () => {
                 ).toBeLessThanOrEqual(radius);
             }
         }
+    }
+});
+
+it("keeps the framed city as clear of fog on phones as in landscape", () => {
+    const landscape = 1 / Math.sin((CAMERA_FOV * Math.PI) / 360);
+    expect(portraitBackoff(1.6)).toBe(1);
+    expect(portraitBackoff(1)).toBe(1);
+    for (const aspect of [0.45, 0.75]) {
+        const halfWidth = Math.atan(
+            Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect,
+        );
+        const distance = 1 / Math.sin(halfWidth);
+        const fogFar = FOG_FAR * portraitBackoff(aspect);
+        expect(distance / fogFar).toBeCloseTo(landscape / FOG_FAR);
     }
 });
 

@@ -29,6 +29,7 @@ const scripted = (...steps: Step[]) => {
 describe("handleGitHubErrors", () => {
     beforeEach(() => {
         vi.spyOn(console, "info").mockImplementation(() => {});
+        vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
     it("returns the data that came with NOT_FOUND errors", async () => {
@@ -105,6 +106,48 @@ describe("handleGitHubErrors", () => {
             reason: "rate-limited",
             resetAt: new Date(1792850400 * 1000),
         });
+    });
+
+    it("waits for retry-after on a secondary limit, not the primary reset", async () => {
+        vi.useFakeTimers({ now: new Date("2026-10-24T12:00:00Z") });
+        try {
+            const { client } = scripted({
+                error: {
+                    status: 403,
+                    response: {
+                        headers: {
+                            "retry-after": "60",
+                            "x-ratelimit-remaining": "4000",
+                            "x-ratelimit-reset": "1792850400",
+                        },
+                    },
+                },
+            });
+            await expect(client("query", {})).rejects.toMatchObject({
+                reason: "rate-limited",
+                resetAt: new Date("2026-10-24T12:01:00Z"),
+            });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("does not report a forbidden request with quota left as rate limited", async () => {
+        const { client } = scripted({
+            error: {
+                status: 403,
+                response: {
+                    headers: {
+                        "x-ratelimit-remaining": "4000",
+                        "x-ratelimit-reset": "1792850400",
+                    },
+                },
+            },
+        });
+        await expect(client("query", {})).rejects.toMatchObject({
+            reason: "github-down",
+        });
+        expect(console.error).toHaveBeenCalled();
     });
 });
 

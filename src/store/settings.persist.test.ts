@@ -56,3 +56,25 @@ it("keeps the defaults when storage can't be used", async () => {
     await expect(rehydrateSettings()).resolves.toBeUndefined();
     expect(useSettings.getState().showForks).toBe(false);
 });
+
+it("replaces invalid saved values and keeps the valid ones", async () => {
+    stubStorage({
+        state: { showForks: true, showArchived: "yes", pinnedQuality: "ultra" },
+        version: 1,
+    });
+    const { rehydrateSettings, useSettings } = await import("./settings");
+    await rehydrateSettings();
+    expect(useSettings.getState()).toEqual({
+        showForks: true,
+        showArchived: false,
+        pinnedQuality: null,
+        quality: "high",
+    });
+});
+
+it("finishes hydrating when nothing was saved", async () => {
+    stubStorage(null);
+    const { rehydrateSettings, useSettings } = await import("./settings");
+    await rehydrateSettings();
+    expect(useSettings.persist.hasHydrated()).toBe(true);
+});

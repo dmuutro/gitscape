@@ -50,6 +50,7 @@ export const LANGUAGE_DARKEN = 0.1;
 // freshness, group code, archived flag, reveal order. A negative red means
 // "use the outskirts color".
 export const ATTRS_SIZE = 8;
+export const GROUP_OFFSET = 5;
 export const REVEAL_ORDER_OFFSET = 7;
 export const OUTSKIRTS_COLOR = -1;
 export const GROUP_CODES = { sources: 0, forks: 1, archived: 2 } as const;

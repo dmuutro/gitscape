@@ -1,5 +1,4 @@
 import { type ThreeEvent, useThree } from "@react-three/fiber";
-import gsap from "gsap";
 import { useEffect, useMemo } from "react";
 import {
     InstancedBufferAttribute,
@@ -7,24 +6,23 @@ import {
     InterleavedBufferAttribute,
 } from "three";
 import { ATTRS_SIZE, REVEAL_ORDER_OFFSET, SHAPES } from "@/constants/layout";
-import { CLICK_SLOP, DIMMED, HOVER_MS, SELECTION_MS } from "@/constants/scene";
+import { CLICK_SLOP } from "@/constants/scene";
 import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
 import type { Filters } from "@/lib/visibility";
 import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
-import { useSettings } from "@/store/settings";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import {
     createBuildingDepthMaterial,
     createBuildingMaterial,
-    createBuildingUniforms,
 } from "./buildingMaterial";
-import { animateHighlight } from "./selectionAnimation";
+import {
+    createBuildingUniforms,
+    syncBuildingUniforms,
+} from "./buildingUniforms";
 import { createShapeGeometry } from "./shapes";
 import type { BuildingUniforms } from "./types";
 import { visibleRepo } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 // `filters` replaces the saved filters when given (the landing demo).
 // `reveal` is the wave progress the intro tweens (see CameraRig).
@@ -44,69 +42,10 @@ export function Buildings({
         [reveal],
     );
 
-    useEffect(() => {
-        const channels = [
-            ["hovered", uniforms.uHovered, uniforms.uHoverAmount, HOVER_MS],
-            ["focused", uniforms.uFocused, uniforms.uFocusAmount, HOVER_MS],
-            [
-                "selected",
-                uniforms.uSelected,
-                uniforms.uSelectAmount,
-                SELECTION_MS,
-            ],
-        ] as const;
-        const animations = new Map<string, gsap.core.Timeline>();
-        const syncSelection = (
-            selection: ReturnType<typeof useSelection.getState>,
-            previous?: ReturnType<typeof useSelection.getState>,
-        ) => {
-            if (!previous || selection.selected !== previous.selected) {
-                // Freeze the outgoing brightness contribution while the city
-                // recovers, including when deselecting a partially faded repo.
-                uniforms.uClearStrength.value =
-                    selection.selected === null
-                        ? uniforms.uSelectAmount.value
-                        : -1;
-            }
-            for (const [key, index, amount, ms] of channels) {
-                if (previous && selection[key] === previous[key]) continue;
-                animations.get(key)?.kill();
-                animations.set(
-                    key,
-                    animateHighlight(
-                        index,
-                        amount,
-                        selection[key] ?? -1,
-                        ms / 1000,
-                    ),
-                );
-            }
-            if (!previous || selection.selected !== previous.selected) {
-                gsap.to(uniforms.uDimmed, {
-                    value: selection.selected === null ? 1 : DIMMED,
-                    duration: SELECTION_MS / 1000,
-                    ease: "power2.out",
-                    overwrite: true,
-                });
-            }
-            uniforms.uForceShown.value = selection.forceShown ?? -1;
-        };
-        const syncSettings = () => {
-            const settings = filters ?? useSettings.getState();
-            uniforms.uShowForks.value = Number(settings.showForks);
-            uniforms.uShowArchived.value = Number(settings.showArchived);
-        };
-        syncSelection(useSelection.getState());
-        syncSettings();
-        const unsubscribeSelection = useSelection.subscribe(syncSelection);
-        const unsubscribeSettings = useSettings.subscribe(syncSettings);
-        return () => {
-            unsubscribeSelection();
-            unsubscribeSettings();
-            for (const animation of animations.values()) animation.kill();
-            gsap.killTweensOf(uniforms.uDimmed);
-        };
-    }, [uniforms, filters]);
+    useEffect(
+        () => syncBuildingUniforms(uniforms, filters),
+        [uniforms, filters],
+    );
 
     useEffect(() => {
         canvas.style.cursor = hovered === null ? "" : "pointer";

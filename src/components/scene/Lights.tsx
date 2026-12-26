@@ -10,10 +10,8 @@ import {
 import type { Rect } from "@/lib/types";
 import { useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import { sunShadowFrame } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 export function Lights({ island, height }: { island: Rect; height: number }) {
     const sun = useRef<DirectionalLight>(null);

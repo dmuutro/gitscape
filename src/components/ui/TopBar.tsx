@@ -27,7 +27,7 @@ export function TopBar({
     actions?: ReactNode;
 }) {
     return (
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start gap-4 p-4">
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start gap-2 p-4 sm:gap-4">
             <Link
                 href="/"
                 className="pointer-events-auto flex h-11 items-center rounded-xl border border-border bg-surface px-4 font-semibold text-xl lowercase transition-colors hover:bg-surface-raised"

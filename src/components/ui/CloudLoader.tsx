@@ -9,9 +9,7 @@ import {
 } from "@/constants/ui";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { type LoadingStep, useLoading } from "@/store/loading";
-import { defaultThemeId, themes } from "@/themes";
-
-const sceneColors = themes[defaultThemeId].scene;
+import { sceneColors } from "@/themes";
 
 const SKY = `linear-gradient(${sceneColors.skyTop}, ${sceneColors.skyMid} 65%, ${sceneColors.skyHorizon})`;
 
@@ -106,7 +104,7 @@ export function CloudLoader() {
 
     return (
         <div
-            className="pointer-events-none fixed inset-0 z-10 overflow-hidden transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none fixed inset-0 z-10 overflow-hidden transition-opacity"
             style={{
                 background: SKY,
                 opacity: parting ? 0 : 1,
@@ -116,7 +114,7 @@ export function CloudLoader() {
             {CLOUD_BANKS.map((bank, index) => (
                 <div
                     key={bank.top}
-                    className="absolute transition-transform ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="absolute transition-transform"
                     style={{
                         top: bank.top,
                         left: bank.left,
@@ -137,7 +135,7 @@ export function CloudLoader() {
                 </div>
             ))}
             <div
-                className="absolute inset-x-0 bottom-0 transition-transform ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="absolute inset-x-0 bottom-0 transition-transform"
                 style={{
                     height: CLOUD_BASE.height,
                     opacity: CLOUD_BASE.opacity,

@@ -56,6 +56,8 @@ export const FILL_DIRECTION = [-3, 2, -2] as const;
 export const SHADOW_BIAS = -0.0005;
 export const SHADOW_NORMAL_BIAS = 0.04;
 
+// Vertical, in degrees.
+export const CAMERA_FOV = 45;
 // Multiples of the city's framing radius.
 export const CAMERA_FAR = 12;
 export const SKY_RADIUS = 0.9 * CAMERA_FAR;

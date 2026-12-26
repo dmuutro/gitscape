@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FetchError } from "./errors";
 import { errorResponse } from "./utils";
 
 const NOW = new Date("2026-10-24T12:00:00Z").getTime();
+
+beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+});
 
 describe("errorResponse", () => {
     it.each([

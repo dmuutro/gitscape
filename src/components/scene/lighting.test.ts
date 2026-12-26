@@ -1,10 +1,8 @@
 import { Color } from "three";
 import { describe, expect, it } from "vitest";
 import { SUN_DIRECTION } from "@/constants/scene";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import { skyColor, sunShadowFrame } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 describe("skyColor", () => {
     it("runs horizon → mid → top going up and fades into fog below", () => {

@@ -9,8 +9,8 @@ function logCost(data: unknown) {
 }
 
 // Turns GitHub's partial NOT_FOUND answers into data, retries a failed
-// request once, maps upstream failures to FetchError and logs what each
-// request cost.
+// request once, maps upstream failures to FetchError and logs both those
+// failures and what each request cost.
 export function handleGitHubErrors(
     request: GitHubClient,
     signal?: AbortSignal,
@@ -28,7 +28,13 @@ export function handleGitHubErrors(
             if (data !== undefined) return logCost(data);
             if (canRetry && !signal?.aborted && isRetryable(error))
                 return send(query, variables, false);
-            throw toFetchError(error);
+            const failure = toFetchError(error);
+            console.error(
+                "github",
+                failure.reason,
+                error instanceof Error ? error.message : error,
+            );
+            throw failure;
         }
     };
     return (query, variables) => send(query, variables, true);

@@ -3,7 +3,7 @@ import { ARROW_DIRECTIONS } from "@/constants/navigation";
 import { INTERACTIVE } from "@/constants/ui";
 import { gridDirection, nearestInDirection } from "@/lib/navigation";
 import type { Vec2 } from "@/lib/types";
-import { isWithin } from "@/lib/utils";
+import { hasModifier, isWithin } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
 // `getView` returns the ground direction ([x, z]) the viewer is looking along.
@@ -17,7 +17,8 @@ export function useArrowNavigation(
 
         const onKeyDown = (event: KeyboardEvent) => {
             const arrow = ARROW_DIRECTIONS[event.key];
-            if (!arrow || isWithin(event, INTERACTIVE)) return;
+            if (!arrow || hasModifier(event) || isWithin(event, INTERACTIVE))
+                return;
             event.preventDefault();
 
             const { focused, selected } = useSelection.getState();

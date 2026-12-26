@@ -20,6 +20,11 @@ export function isWithin(event: Event, selector: string): boolean {
     );
 }
 
+// Browser and OS shortcuts such as Alt+Left are never ours to handle.
+export function hasModifier(event: KeyboardEvent): boolean {
+    return event.altKey || event.ctrlKey || event.metaKey;
+}
+
 export function chunk<T>(items: T[], size: number): T[][] {
     const chunks: T[][] = [];
     for (let i = 0; i < items.length; i += size) {

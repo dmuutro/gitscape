@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { CityData } from "@/lib/types";
 import { cn, formatNumber } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
@@ -18,9 +19,18 @@ export function RepoList({
 }) {
     const focused = useSelection((state) => state.focused);
     const selected = useSelection((state) => state.selected);
+    const list = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!visible || focused === null) return;
+        list.current
+            ?.querySelector(`#${optionId(focused)}`)
+            ?.scrollIntoView({ block: "nearest" });
+    }, [visible, focused]);
 
     return (
         <div
+            ref={list}
             role="listbox"
             tabIndex={0}
             aria-label={`Repositories (${shown.filter(Boolean).length})`}
@@ -59,7 +69,7 @@ export function RepoList({
                             })
                         }
                         className={cn(
-                            "flex cursor-pointer justify-between gap-4 rounded-xl px-3 py-2 transition-colors hover:bg-surface-raised",
+                            "flex scroll-mt-20 cursor-pointer justify-between gap-4 rounded-xl px-3 py-2 transition-colors hover:bg-surface-raised",
                             index === focused && "bg-surface-raised",
                             index === selected && "text-accent",
                         )}

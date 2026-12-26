@@ -1,6 +1,7 @@
+import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { COARSE_POINTER_QUERY } from "@/constants/scene";
+import { COARSE_POINTER_QUERY, QUALITY_LEVELS } from "@/constants/scene";
 import { SETTINGS_STORAGE_KEY } from "@/constants/ui";
 import { initialQuality } from "@/lib/quality";
 import type { Quality, Repo } from "@/lib/types";
@@ -17,16 +18,23 @@ type Settings = Filters & {
     pinnedQuality: Quality | null;
 };
 
+// Storage can hold anything; invalid or missing values fall back one by one.
+const savedSettingsSchema = z.object({
+    showForks: z.boolean().catch(false),
+    showArchived: z.boolean().catch(false),
+    pinnedQuality: z.enum(QUALITY_LEVELS).nullable().catch(null),
+});
+
+const defaultSettings = savedSettingsSchema.parse({});
+
 export const useSettings = create<Settings>()(
     persist(
         (): Settings => ({
-            showForks: false,
-            showArchived: false,
+            ...defaultSettings,
             quality: initialQuality(
                 typeof window !== "undefined" &&
                     window.matchMedia(COARSE_POINTER_QUERY).matches,
             ),
-            pinnedQuality: null,
         }),
         {
             name: SETTINGS_STORAGE_KEY,
@@ -38,13 +46,13 @@ export const useSettings = create<Settings>()(
                 pinnedQuality,
             }),
             merge: (persisted, current) => {
-                const saved = persisted as Partial<Settings>;
-                const pinned = saved.pinnedQuality ?? null;
+                const saved = savedSettingsSchema
+                    .catch(defaultSettings)
+                    .parse(persisted);
                 return {
                     ...current,
                     ...saved,
-                    pinnedQuality: pinned,
-                    quality: pinned ?? current.quality,
+                    quality: saved.pinnedQuality ?? current.quality,
                 };
             },
         },

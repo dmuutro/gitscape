@@ -128,6 +128,7 @@ export function SearchForm({
                         placeholder="Enter a GitHub username"
                         autoComplete="off"
                         spellCheck={false}
+                        enterKeyHint="go"
                         aria-invalid={invalid}
                         aria-describedby={invalid ? errorId : undefined}
                         onChange={() => setInvalid(false)}
@@ -143,7 +144,7 @@ export function SearchForm({
                         className={cn(
                             large
                                 ? "h-14 px-5 text-lg"
-                                : "h-(--search-h) px-4 text-base",
+                                : "h-(--search-h) px-4 text-base max-sm:hidden",
                         )}
                     >
                         Go

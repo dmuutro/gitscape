@@ -2,7 +2,7 @@ import { CameraControls, CameraControlsImpl } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { Box3, Sphere, Spherical, Vector3 } from "three";
+import { Box3, MathUtils, Sphere, Spherical, Vector3 } from "three";
 import {
     CAMERA_DRAG_SMOOTH_TIME,
     CAMERA_SMOOTH_TIME,
@@ -21,8 +21,6 @@ import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
 import { flyToView, frameCityView, prepareIntroView } from "./cameraFlight";
 import type { CameraView } from "./types";
-
-const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
 // Owns the camera and the intro: once `play` turns true (the first frame is
 // drawn) one GSAP timeline raises the buildings (`reveal`) and flies the
@@ -127,12 +125,12 @@ export function CameraRig({
                     ease: "power3.out",
                     onUpdate: () => {
                         current.rotateTo(
-                            lerp(from.theta, to.theta, flight.t),
-                            lerp(from.phi, to.phi, flight.t),
+                            MathUtils.lerp(from.theta, to.theta, flight.t),
+                            MathUtils.lerp(from.phi, to.phi, flight.t),
                             false,
                         );
                         current.dollyTo(
-                            lerp(from.radius, to.radius, flight.t),
+                            MathUtils.lerp(from.radius, to.radius, flight.t),
                             false,
                         );
                     },

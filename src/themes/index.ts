@@ -10,3 +10,5 @@ export const themes = {
 export type ThemeId = keyof typeof themes;
 
 export const defaultThemeId: ThemeId = "dusk";
+
+export const sceneColors = themes[defaultThemeId].scene;

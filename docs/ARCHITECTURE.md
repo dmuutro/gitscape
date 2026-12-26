@@ -41,6 +41,7 @@ src/
     city/getCityData.ts       cache + fetch orchestration
     city/errors.ts            shared application failure contract
     navigation.ts             pure directional navigation helpers
+    random.ts                 seeded randomness for layout and mapping
     layout/                   pure layout functions (run in the worker)
     mapping/                  data → visual values (SPEC rules)
     schema.ts                 CityData Zod schema

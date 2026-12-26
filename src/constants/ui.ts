@@ -1,8 +1,10 @@
 export const TOOLTIP_OFFSET = 12;
 
-// Elements whose keys are their own: typing fields, then buttons and links.
+// Elements whose keys are their own: typing fields, open menus and popovers,
+// then those plus buttons and links.
 export const EDITABLE = "input, textarea, select, [contenteditable]";
-export const INTERACTIVE = `a, button, ${EDITABLE}`;
+export const POPUP = '[role="menu"], [role="dialog"]';
+export const INTERACTIVE = `a, button, ${EDITABLE}, ${POPUP}`;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 

@@ -17,10 +17,17 @@ export function Tooltip({ repos }: { repos: CityData["repos"] }) {
     // Follows the cursor outside React so moving the mouse doesn't re-render.
     useEffect(() => {
         const onMove = (event: PointerEvent) => {
-            element.current?.style.setProperty(
-                "translate",
-                `${event.clientX + TOOLTIP_OFFSET}px ${event.clientY + TOOLTIP_OFFSET}px`,
+            const tooltip = element.current;
+            if (!tooltip) return;
+            const x = Math.min(
+                event.clientX,
+                window.innerWidth - tooltip.offsetWidth - TOOLTIP_OFFSET * 2,
             );
+            const y = Math.min(
+                event.clientY,
+                window.innerHeight - tooltip.offsetHeight - TOOLTIP_OFFSET * 2,
+            );
+            tooltip.style.translate = `${x + TOOLTIP_OFFSET}px ${y + TOOLTIP_OFFSET}px`;
         };
         window.addEventListener("pointermove", onMove, { passive: true });
         return () => window.removeEventListener("pointermove", onMove);

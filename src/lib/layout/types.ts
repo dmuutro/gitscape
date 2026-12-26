@@ -1,4 +1,4 @@
-import type { Rect, Repo, Vec2 } from "@/lib/types";
+import type { District, Rect, Repo, Vec2 } from "@/lib/types";
 
 export type IndexedRepo = {
     index: number;
@@ -31,11 +31,7 @@ export type LotPlacement = {
 };
 
 export type CoreLayout = {
-    districts: {
-        language: string;
-        bounds: Rect;
-        labelPos: [number, number, number];
-    }[];
+    districts: District[];
     placements: LotPlacement[];
     streets: Rect[];
     coreHalf: number;

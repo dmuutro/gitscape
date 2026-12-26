@@ -1,11 +1,12 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { parseFetchError } from "./errors";
+import { FetchError, parseFetchError } from "./errors";
 
 export function errorResponse(
     error: unknown,
     now = Date.now(),
 ): NextResponse<{ error: string }> {
+    if (!(error instanceof FetchError)) console.error("city", error);
     const { reason, resetAt } = parseFetchError(error);
     switch (reason) {
         case "not-found":

@@ -10,12 +10,11 @@ import { FetchError, parseFetchError } from "@/lib/city/errors";
 import { getCityData } from "@/lib/city/getCityData";
 import { cityMetadata } from "@/lib/city/metadata";
 import { env } from "@/lib/env";
+import type { CityData } from "@/lib/types";
 
 export async function generateMetadata({
     params,
-}: {
-    params: Promise<{ username: string }>;
-}) {
+}: Pick<PageProps<"/u/[username]">, "params">) {
     await connection();
     const { username } = await params;
     try {
@@ -34,27 +33,21 @@ export async function generateMetadata({
 
 export default async function CityPage({
     params,
-}: {
-    params: Promise<{ username: string }>;
-}) {
+}: Pick<PageProps<"/u/[username]">, "params">) {
     await connection();
     const { username } = await params;
-    let data: Awaited<ReturnType<typeof getCityData>>;
+    let data: CityData;
     try {
         data = await getCityData(username);
     } catch (error) {
-        if (error instanceof FetchError && error.reason === "not-found") {
-            notFound();
-        }
-        if (error instanceof FetchError) {
-            return (
-                <CityErrorView
-                    failure={parseFetchError(error)}
-                    username={username}
-                />
-            );
-        }
-        throw error;
+        if (!(error instanceof FetchError)) throw error;
+        if (error.reason === "not-found") notFound();
+        return (
+            <CityErrorView
+                failure={parseFetchError(error)}
+                username={username}
+            />
+        );
     }
 
     if (data.repos.length === 0) {

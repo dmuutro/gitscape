@@ -2,10 +2,8 @@ import { useEffect, useMemo } from "react";
 import { ExtrudeGeometry } from "three";
 import { ISLAND_CURVE_SEGMENTS, ISLAND_DEPTH } from "@/constants/scene";
 import type { Rect } from "@/lib/types";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 import { islandRect, roundedRect } from "./utils";
-
-const sceneColors = themes[defaultThemeId].scene;
 
 // A slab whose top face is at y = 0. Extrusion runs along +z, so rotating
 // it a quarter turn about x sends the depth downward and maps shape y to z.

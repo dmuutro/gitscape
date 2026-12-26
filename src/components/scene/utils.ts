@@ -1,6 +1,7 @@
-import { Color, Shape } from "three";
-import { ATTRS_SIZE, GROUP_CODES } from "@/constants/layout";
+import { Color, MathUtils, Shape } from "three";
+import { ATTRS_SIZE, GROUP_CODES, GROUP_OFFSET } from "@/constants/layout";
 import {
+    CAMERA_FOV,
     DISTRICT_TINT,
     GROUND_MARGIN,
     ISLAND_CORNER_RADIUS,
@@ -23,7 +24,7 @@ import type {
 import { type Filters, isGroupShown } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
-import { defaultThemeId, themes } from "@/themes";
+import { sceneColors } from "@/themes";
 
 export function cityCameraBounds({ bounds, meshes }: CityLayout): {
     center: Vec3;
@@ -45,6 +46,14 @@ export function cityCameraBounds({ bounds, meshes }: CityLayout): {
         ],
         radius: Math.hypot(width, height, depth) / 2,
     };
+}
+
+// How many times farther than in landscape the camera backs off to fit the
+// city's width on a portrait screen.
+export function portraitBackoff(aspect: number): number {
+    if (aspect >= 1) return 1;
+    const half = MathUtils.degToRad(CAMERA_FOV) / 2;
+    return Math.sin(half) / Math.sin(Math.atan(Math.tan(half) * aspect));
 }
 
 // Two triangles per rect, flat at height `y`, facing up.
@@ -100,19 +109,13 @@ export function islandRect({ minX, minZ, maxX, maxZ }: Rect): Rect {
     };
 }
 
-const sceneColors = themes[defaultThemeId].scene;
-
 // Sun position and orthographic shadow frustum that cover the whole island
 // (the layout is centered on the origin) up to `height`.
 export function sunShadowFrame(island: Rect, height: number) {
     const half = Math.max(island.maxX, -island.minX, island.maxZ, -island.minZ);
     const reach = Math.hypot(half, half, height);
     const length = Math.hypot(...SUN_DIRECTION);
-    const position = SUN_DIRECTION.map((v) => (v / length) * reach * 2) as [
-        number,
-        number,
-        number,
-    ];
+    const position = SUN_DIRECTION.map((v) => (v / length) * reach * 2) as Vec3;
     return { position, half: reach, far: reach * 4 };
 }
 
@@ -194,7 +197,7 @@ export function visibleRepo(
 ) {
     if (instance === undefined) return null;
     const repo = mesh.repoIndex[instance];
-    const code = mesh.attrs[instance * ATTRS_SIZE + 5];
+    const code = mesh.attrs[instance * ATTRS_SIZE + GROUP_OFFSET];
     const group = GROUP_BY_CODE[code] ?? "sources";
     const shown =
         repo === useSelection.getState().forceShown ||

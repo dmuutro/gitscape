@@ -19,7 +19,7 @@ import {
     OUTSKIRTS_DISTRICT,
     TOP_LANGUAGES,
 } from "@/constants/layout";
-import { hashSeed, seededRandom } from "@/lib/layout/utils";
+import { hashSeed, seededRandom } from "@/lib/random";
 import type { Repo, RepoGroup, Shape } from "@/lib/types";
 
 import { clamp, languageColor, nonForkRanks } from "./utils";

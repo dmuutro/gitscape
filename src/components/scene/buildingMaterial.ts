@@ -1,5 +1,4 @@
 import {
-    Color,
     MeshDepthMaterial,
     MeshStandardMaterial,
     RGBADepthPacking,
@@ -8,7 +7,6 @@ import { GROUP_CODES } from "@/constants/layout";
 import {
     FADED_COLOR_KEEP,
     FADED_SHADE,
-    HOVER_TINT,
     REVEAL_MS,
     REVEAL_OVERSHOOT,
     REVEAL_RISE_MS,
@@ -37,36 +35,6 @@ const REVEAL_DEFINES = {
     REVEAL_RISE_MS: REVEAL_RISE_MS.toFixed(1),
     REVEAL_OVERSHOOT: REVEAL_OVERSHOOT.toFixed(4),
 };
-
-// `reveal` is the GSAP-driven 0 → 1 wave progress (owned by the intro).
-export function createBuildingUniforms(
-    colors: {
-        outskirts: string;
-        selection: string;
-        windowLit: string;
-    },
-    reveal: { value: number },
-) {
-    return {
-        uReveal: reveal,
-        // Repo indices; -1 is none.
-        uHovered: { value: -1 },
-        uFocused: { value: -1 },
-        uSelected: { value: -1 },
-        uForceShown: { value: -1 },
-        uShowForks: { value: 0 },
-        uShowArchived: { value: 0 },
-        uHoverTint: { value: HOVER_TINT },
-        uDimmed: { value: 1 },
-        uHoverAmount: { value: 0 },
-        uFocusAmount: { value: 0 },
-        uSelectAmount: { value: 0 },
-        uClearStrength: { value: 0 },
-        uOutskirts: { value: new Color(colors.outskirts) },
-        uSelection: { value: new Color(colors.selection) },
-        uWindowLit: { value: new Color(colors.windowLit) },
-    };
-}
 
 export function createBuildingMaterial(
     uniforms: BuildingUniforms,

@@ -29,22 +29,28 @@ export function isRetryable(error: unknown): boolean {
     );
 }
 
+function responseHeaders(error: unknown): Record<string, unknown> {
+    const { headers, response } = (error ?? {}) as {
+        headers?: Record<string, unknown>;
+        response?: { headers?: Record<string, unknown> };
+    };
+    return headers ?? response?.headers ?? {};
+}
+
+// Secondary limits send `retry-after` next to the primary limit's reset time,
+// so it wins over `x-ratelimit-reset`.
 function resetDate(error: unknown): Date | undefined {
     if (error instanceof GraphqlResponseError) {
         const iso = (error.data as RateLimited | null)?.rateLimit?.resetAt;
         if (iso) return new Date(iso);
     }
-    const headers =
-        (error as { headers?: Record<string, unknown> })?.headers ??
-        (error as { response?: { headers?: Record<string, unknown> } })
-            ?.response?.headers;
-    const reset = Number(headers?.["x-ratelimit-reset"]);
-    if (Number.isFinite(reset) && reset > 0) return new Date(reset * 1000);
-    const retryAfter = Number(headers?.["retry-after"]);
-    if (Number.isFinite(retryAfter) && retryAfter > 0) {
-        return new Date(Date.now() + retryAfter * 1000);
-    }
-    return undefined;
+    const headers = responseHeaders(error);
+    const retryAfter = Number(headers["retry-after"]);
+    if (retryAfter > 0) return new Date(Date.now() + retryAfter * 1000);
+    // Sent with every response; it only explains a failure once nothing is left.
+    if (Number(headers["x-ratelimit-remaining"]) > 0) return undefined;
+    const reset = Number(headers["x-ratelimit-reset"]);
+    return reset > 0 ? new Date(reset * 1000) : undefined;
 }
 
 export function toFetchError(error: unknown): FetchError {

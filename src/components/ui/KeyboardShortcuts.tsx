@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { INTERACTIVE } from "@/constants/ui";
-import { isWithin } from "@/lib/utils";
+import { LIST_STEPS } from "@/constants/navigation";
+import { INTERACTIVE, POPUP } from "@/constants/ui";
+import { hasModifier, isWithin } from "@/lib/utils";
 import { useSelection } from "@/store/selection";
 
 // `indices` are the repos that can be focused (not hidden), in list order.
@@ -16,34 +17,19 @@ export function KeyboardShortcuts({
         const first = indices[0];
         const last = indices[indices.length - 1];
         const onKeyDown = (event: KeyboardEvent) => {
+            if (hasModifier(event) || isWithin(event, POPUP)) return;
             if (isWithin(event, INTERACTIVE) && event.key !== "Escape") return;
             const { focused, selected } = useSelection.getState();
 
-            if (
-                linear &&
-                ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
-                    event.key,
-                )
-            ) {
+            const step = linear ? LIST_STEPS[event.key] : undefined;
+            if (step !== undefined) {
                 event.preventDefault();
-                const direction =
-                    event.key === "ArrowUp" || event.key === "ArrowLeft"
-                        ? -1
-                        : 1;
                 const at = focused === null ? -1 : indices.indexOf(focused);
                 useSelection.setState({
                     focused:
                         at === -1
                             ? (selected ?? first)
-                            : indices[
-                                  Math.max(
-                                      0,
-                                      Math.min(
-                                          indices.length - 1,
-                                          at + direction,
-                                      ),
-                                  )
-                              ],
+                            : (indices[at + step] ?? focused),
                 });
             } else if (event.key === "Home" || event.key === "End") {
                 event.preventDefault();
