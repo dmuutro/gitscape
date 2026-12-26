@@ -26,7 +26,8 @@ export function MoreNote({
         <p
             className={cn(
                 "rounded-xl border border-border bg-surface px-3 py-2 font-mono text-sm text-text-muted tabular-nums",
-                !inline && "pointer-events-none fixed bottom-4 left-4",
+                !inline &&
+                    "pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4",
             )}
         >
             +{formatNumber(more)} more

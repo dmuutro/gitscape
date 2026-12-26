@@ -11,6 +11,7 @@ export const HOVER_TINT = 0.3;
 export const DIMMED = 0.4;
 // Pixels the pointer may move between down and up and still count as a click.
 export const CLICK_SLOP = 5;
+export const TOUCH_CLICK_SLOP = 10;
 
 // Zoom factor per pixel of scroll. Trackpad pinch sends far smaller deltas.
 export const WHEEL_SPEED = 0.003;

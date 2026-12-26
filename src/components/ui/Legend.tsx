@@ -94,11 +94,12 @@ export function Legend() {
                             side="bottom"
                             align="end"
                             sideOffset={8}
+                            collisionPadding={16}
                             className="z-30"
                         >
                             <Popover.Popup
                                 render={<motion.div {...popupMotion} />}
-                                className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none"
+                                className="max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none"
                             >
                                 <Popover.Title className="font-semibold text-base">
                                     How to read the city

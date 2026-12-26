@@ -60,11 +60,12 @@ export function CityMenu({ data }: { data: CityData }) {
                             side="bottom"
                             align="end"
                             sideOffset={8}
+                            collisionPadding={16}
                             className="z-30"
                         >
                             <Menu.Popup
                                 render={<motion.div {...popupMotion} />}
-                                className="min-w-56 rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
+                                className="max-h-[calc(100dvh-6rem)] min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
                             >
                                 <Menu.Item
                                     closeOnClick={false}

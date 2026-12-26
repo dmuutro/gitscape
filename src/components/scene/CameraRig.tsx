@@ -213,6 +213,9 @@ export function CameraRig({
             enabled={interactive}
             onControlStart={cancelFlight}
             mouseButtons-wheel={CameraControlsImpl.ACTION.NONE}
+            touches-one={CameraControlsImpl.ACTION.TOUCH_ROTATE}
+            touches-two={CameraControlsImpl.ACTION.TOUCH_DOLLY_TRUCK}
+            touches-three={CameraControlsImpl.ACTION.TOUCH_TRUCK}
             smoothTime={reducedMotion ? 0 : CAMERA_SMOOTH_TIME}
             draggingSmoothTime={reducedMotion ? 0 : CAMERA_DRAG_SMOOTH_TIME}
             minDistance={radius / 2}

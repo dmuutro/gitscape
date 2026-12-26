@@ -5,7 +5,10 @@ import { CAMERA_FAR, CAMERA_FOV, QUALITY, SKY_RADIUS } from "@/constants/scene";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
 import type { CityData, CityLayout } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import type { Filters } from "@/lib/visibility";
+import { useIntro } from "@/store/intro";
+import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
@@ -77,7 +80,18 @@ export function CityCanvas({
             }}
             dpr={[1, quality.maxDpr]}
             shadows
-            className={hidden ? "invisible" : undefined}
+            className={cn(
+                "touch-none [&_canvas]:touch-none",
+                hidden && "invisible",
+            )}
+            onPointerMissed={() => {
+                if (
+                    useIntro.getState().interactive &&
+                    useSelection.getState().selected !== null
+                ) {
+                    useSelection.setState({ selected: null });
+                }
+            }}
         >
             {/* Keep sampling: capped quality changes must not stop adaptation. */}
             {!qualityPinned && (

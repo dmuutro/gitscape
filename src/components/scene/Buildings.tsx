@@ -6,7 +6,8 @@ import {
     InterleavedBufferAttribute,
 } from "three";
 import { ATTRS_SIZE, REVEAL_ORDER_OFFSET, SHAPES } from "@/constants/layout";
-import { CLICK_SLOP } from "@/constants/scene";
+import { CLICK_SLOP, TOUCH_CLICK_SLOP } from "@/constants/scene";
+import { isCoarsePointer, shouldHoverPointer } from "@/hooks/useCoarsePointer";
 import type { CityLayout, Shape, ShapeMesh } from "@/lib/types";
 import type { Filters } from "@/lib/visibility";
 import { useIntro } from "@/store/intro";
@@ -112,12 +113,18 @@ function ShapeInstances({
     useEffect(() => () => depthMaterial.dispose(), [depthMaterial]);
 
     const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
-        if (event.pointerType !== "mouse") return;
+        if (!shouldHoverPointer(event.pointerType)) return;
         if (!useIntro.getState().interactive) return;
         const repo = visibleRepo(mesh, event.instanceId, filters);
         if (repo === null) return;
         event.stopPropagation();
         useSelection.setState({ hovered: repo });
+    };
+
+    const onPointerOut = () => {
+        if (useSelection.getState().hovered !== null) {
+            useSelection.setState({ hovered: null });
+        }
     };
 
     return (
@@ -128,9 +135,10 @@ function ShapeInstances({
             castShadow
             receiveShadow
             onPointerOver={onPointerOver}
-            onPointerOut={() => useSelection.setState({ hovered: null })}
+            onPointerOut={onPointerOut}
             onClick={(event) => {
-                if (event.delta > CLICK_SLOP) return;
+                const slop = isCoarsePointer() ? TOUCH_CLICK_SLOP : CLICK_SLOP;
+                if (event.delta > slop) return;
                 if (!useIntro.getState().interactive) return;
                 const repo = visibleRepo(mesh, event.instanceId, filters);
                 if (repo === null) return;

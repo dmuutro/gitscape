@@ -28,21 +28,27 @@ export function TopBar({
     actions?: ReactNode;
 }) {
     return (
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start gap-2 p-4 sm:gap-4">
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-4 sm:flex-nowrap sm:gap-4">
             <Link
                 href="/"
                 className="pointer-events-auto flex h-11 shrink-0 items-center rounded-xl border border-border bg-surface px-3 transition-colors hover:bg-surface-raised sm:px-4"
             >
                 <Logo size="sm" />
             </Link>
-            {username !== undefined ? (
-                <SearchForm defaultValue={username} />
-            ) : (
-                <Suspense fallback={null}>
-                    <RouteSearchForm />
-                </Suspense>
+            {actions && (
+                <div className="ml-auto flex shrink-0 gap-2 sm:order-3">
+                    {actions}
+                </div>
             )}
-            {actions && <div className="ml-auto flex gap-2">{actions}</div>}
+            <div className="order-3 w-full sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1">
+                {username !== undefined ? (
+                    <SearchForm defaultValue={username} />
+                ) : (
+                    <Suspense fallback={null}>
+                        <RouteSearchForm />
+                    </Suspense>
+                )}
+            </div>
         </header>
     );
 }

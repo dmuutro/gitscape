@@ -74,6 +74,7 @@ export const UI_BASE = 0.25;
 export const UI_SLOW = 0.5;
 export const UI_EASE = [0.22, 1, 0.36, 1] as const;
 export const PANEL_SLIDE = 8;
+export const BOTTOM_SHEET_DISMISS_PX = 80;
 
 // The landing search hands its box to the top bar only if the next page
 // mounts soon enough to read as one movement.

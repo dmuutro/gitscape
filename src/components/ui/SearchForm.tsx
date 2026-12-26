@@ -116,7 +116,7 @@ export function SearchForm({
             ref={box}
             className={cn(
                 "pointer-events-auto w-full",
-                large ? "max-w-md" : "max-w-sm",
+                large ? "max-w-md" : "sm:max-w-sm",
             )}
         >
             <form onSubmit={onSubmit} className="flex flex-col gap-2">
@@ -135,7 +135,7 @@ export function SearchForm({
                         className={cn(
                             "bg-surface",
                             large
-                                ? "h-14 px-4 text-lg md:text-lg"
+                                ? "h-14 px-3 text-base sm:px-4 sm:text-lg md:text-lg"
                                 : "h-(--search-h) px-3 text-base md:text-base",
                         )}
                     />
@@ -143,8 +143,8 @@ export function SearchForm({
                         type="submit"
                         className={cn(
                             large
-                                ? "h-14 px-5 text-lg"
-                                : "h-(--search-h) px-4 text-base max-sm:hidden",
+                                ? "h-14 px-4 text-base sm:px-5 sm:text-lg"
+                                : "h-(--search-h) px-4 text-base",
                         )}
                     >
                         Go
