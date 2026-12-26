@@ -4,6 +4,7 @@ import { lazy, type Ref, Suspense, useMemo } from "react";
 import { CAMERA_FAR, CAMERA_FOV, QUALITY, SKY_RADIUS } from "@/constants/scene";
 import { repoPositions } from "@/lib/layout/instances";
 import { stepQuality } from "@/lib/quality";
+import { isTestMode } from "@/lib/testMode";
 import type { CityData, CityLayout } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { Filters } from "@/lib/visibility";
@@ -66,7 +67,7 @@ export function CityCanvas({
     const points = useMemo(() => repoPositions(layout), [layout]);
     // Reveal progress, 0 → 1 (tweened by the intro); a fresh one per layout.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `layout` only resets it.
-    const reveal = useMemo(() => ({ value: 0 }), [layout]);
+    const reveal = useMemo(() => ({ value: isTestMode() ? 1 : 0 }), [layout]);
     const quality = QUALITY[useSettings((state) => state.quality)];
     const qualityPinned = useSettings((state) => state.pinnedQuality !== null);
 

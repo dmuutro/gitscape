@@ -5,6 +5,17 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
     testDir: "e2e",
+    snapshotPathTemplate:
+        "{testDir}/{testFileName}-snapshots/{arg}-{projectName}{ext}",
+    expect: {
+        toHaveScreenshot: {
+            // Tolerance for minor cross-OS (macOS vs Linux) font and
+            // SwiftShader anti-aliasing differences.
+            maxDiffPixelRatio: 0.02,
+            threshold: 0.2,
+            animations: "disabled",
+        },
+    },
     forbidOnly: Boolean(process.env.CI),
     use: {
         baseURL,

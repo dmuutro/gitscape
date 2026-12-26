@@ -72,7 +72,7 @@ test("reports clipboard failure without claiming success", async ({ page }) => {
         .getByRole("menuitem", { name: "Copy link", exact: true })
         .click();
     await expect(
-        page.getByRole("status").filter({ hasText: "Could not copy link" }),
+        page.getByRole("alert").filter({ hasText: "Could not copy link" }),
     ).toBeVisible();
 });
 
@@ -152,4 +152,58 @@ test("copies the current selection link", async ({ page, context }) => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         page.url(),
     );
+});
+
+test("exports landscape and portrait postcards from the city menu", async ({
+    page,
+}) => {
+    await page.goto("/u/torvalds?test=1");
+    await expect(page.getByRole("main").locator("canvas")).toBeVisible();
+    await expect(page.locator(".animate-cloud-rise")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "City options" }).click();
+    const formats = [
+        {
+            label: "Landscape",
+            dimensions: "1920×1080",
+            filename: "gitscape-torvalds-landscape.png",
+            width: 1920,
+            height: 1080,
+        },
+        {
+            label: "Portrait",
+            dimensions: "1080×1350",
+            filename: "gitscape-torvalds-portrait.png",
+            width: 1080,
+            height: 1350,
+        },
+    ] as const;
+
+    for (const format of formats) {
+        const item = page.getByRole("menuitem", {
+            name: new RegExp(`${format.label}.*${format.dimensions}`),
+        });
+        await expect(item).toBeVisible();
+        await expect(item).toBeEnabled();
+
+        const [download] = await Promise.all([
+            page.waitForEvent("download"),
+            item.click(),
+        ]);
+        expect(download.suggestedFilename()).toBe(format.filename);
+        await expect(
+            page
+                .getByRole("status")
+                .filter({ hasText: `${format.label} postcard saved` }),
+        ).toBeVisible();
+
+        const stream = await download.createReadStream();
+        if (!stream) throw new Error("Download stream unavailable");
+        const chunks: Buffer[] = [];
+        for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+        const bytes = Buffer.concat(chunks);
+        expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+        expect(bytes.readUInt32BE(16)).toBe(format.width);
+        expect(bytes.readUInt32BE(20)).toBe(format.height);
+    }
 });

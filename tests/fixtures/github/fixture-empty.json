@@ -1,0 +1,68 @@
+{
+    "groups": {
+        "sources": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "User" },
+                    "user": {
+                        "login": "fixture-empty",
+                        "name": "Empty User",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/0?v=4",
+                        "createdAt": "2024-01-01T00:00:00Z",
+                        "repositories": {
+                            "totalCount": 0,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": null
+                            },
+                            "nodes": []
+                        }
+                    }
+                }
+            }
+        ],
+        "forks": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "User" },
+                    "user": {
+                        "login": "fixture-empty",
+                        "name": "Empty User",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/0?v=4",
+                        "createdAt": "2024-01-01T00:00:00Z",
+                        "repositories": {
+                            "totalCount": 0,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": null
+                            },
+                            "nodes": []
+                        }
+                    }
+                }
+            }
+        ],
+        "archived": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "User" },
+                    "user": {
+                        "login": "fixture-empty",
+                        "name": "Empty User",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/0?v=4",
+                        "createdAt": "2024-01-01T00:00:00Z",
+                        "repositories": {
+                            "totalCount": 0,
+                            "pageInfo": {
+                                "hasNextPage": false,
+                                "endCursor": null
+                            },
+                            "nodes": []
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "commits": []
+}

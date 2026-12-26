@@ -1,0 +1,29 @@
+{
+    "groups": {
+        "sources": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "Organization" },
+                    "user": null
+                }
+            }
+        ],
+        "forks": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "Organization" },
+                    "user": null
+                }
+            }
+        ],
+        "archived": [
+            {
+                "data": {
+                    "repositoryOwner": { "__typename": "Organization" },
+                    "user": null
+                }
+            }
+        ]
+    },
+    "commits": []
+}

@@ -77,6 +77,49 @@ test("not-found pages retain the requested username", async ({ page }) => {
     ).toHaveValue("missing-fixture-user");
 });
 
+test("organization pages show an error and retain the username", async ({
+    page,
+    request,
+}) => {
+    const apiResponse = await request.get("/api/city/fixture-org");
+    expect(apiResponse.status()).toBe(404);
+
+    await page.goto("/u/fixture-org");
+    await expect(
+        page.getByRole("heading", { name: "Orgs aren't supported yet" }),
+    ).toBeVisible();
+    await expect(
+        page.getByText("Enter a personal GitHub username instead."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(
+        0,
+    );
+    const input = page.getByRole("textbox", { name: "GitHub username" });
+    await expect(input).toHaveValue("fixture-org");
+
+    await input.fill("torvalds");
+    await input.press("Enter");
+    await expect(page).toHaveURL("/u/torvalds");
+    await expect(page.getByRole("main").locator("canvas")).toBeVisible();
+});
+
+test("empty cities show the tent screen and retain the username", async ({
+    page,
+}) => {
+    await page.goto("/u/fixture-empty");
+    await expect(
+        page.getByRole("heading", { name: "@fixture-empty" }),
+    ).toBeVisible();
+    await expect(
+        page.getByText(
+            "No public repositories yet — just a tent on an empty plot.",
+        ),
+    ).toBeVisible();
+    await expect(
+        page.getByRole("textbox", { name: "GitHub username" }),
+    ).toHaveValue("fixture-empty");
+});
+
 test("layout loading keeps the list focused without flashing the visible fallback", async ({
     page,
 }) => {

@@ -16,6 +16,7 @@ import {
 } from "@/constants/scene";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { repoMatrix } from "@/lib/layout/instances";
+import { isTestMode } from "@/lib/testMode";
 import type { CityLayout, Rect, Vec3 } from "@/lib/types";
 import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
@@ -52,6 +53,7 @@ export function CameraRig({
     const framed = useRef<Spherical | null>(null);
     const canvas = useThree((state) => state.gl.domElement);
     const reducedMotion = useReducedMotion();
+    const instant = reducedMotion || isTestMode();
     const interactive = useIntro((state) => state.interactive);
 
     const cancelFlight = useCallback(() => {
@@ -91,15 +93,15 @@ export function CameraRig({
         const current = controls.current;
         const to = framed.current;
         if (!current || !to || useIntro.getState().interactive) return;
-        prepareIntroView(current, to, reducedMotion);
-    }, [radius, x, y, z, reducedMotion]);
+        prepareIntroView(current, to, instant);
+    }, [radius, x, y, z, instant]);
 
     useEffect(() => {
         if (!play || useIntro.getState().interactive) return;
         const current = controls.current;
         const to = framed.current;
         const finish = () => useIntro.setState({ interactive: true });
-        if (reducedMotion || !current || !to) {
+        if (instant || !current || !to) {
             reveal.value = 1;
             if (current && to) {
                 current.rotateTo(to.theta, to.phi, false);
@@ -140,14 +142,14 @@ export function CameraRig({
         return () => {
             timeline.kill();
         };
-    }, [play, reducedMotion, reveal]);
+    }, [play, instant, reveal]);
 
     // All input paths select through the same store. Keep the original view
     // until the return flight finishes, including when flights are interrupted.
     useEffect(() => {
         const current = controls.current;
         if (!current || !interactive) return;
-        if (reducedMotion) {
+        if (instant) {
             if (selected === null) home.current = null;
             return;
         }
@@ -183,7 +185,7 @@ export function CameraRig({
         return () => {
             flight.current?.kill();
         };
-    }, [selected, interactive, reducedMotion]);
+    }, [selected, interactive, instant]);
 
     // camera-controls maps trackpad pinch to lens zoom and scales wheel input
     // differently per device, so wheel input is handled here instead.
@@ -216,8 +218,8 @@ export function CameraRig({
             touches-one={CameraControlsImpl.ACTION.TOUCH_ROTATE}
             touches-two={CameraControlsImpl.ACTION.TOUCH_DOLLY_TRUCK}
             touches-three={CameraControlsImpl.ACTION.TOUCH_TRUCK}
-            smoothTime={reducedMotion ? 0 : CAMERA_SMOOTH_TIME}
-            draggingSmoothTime={reducedMotion ? 0 : CAMERA_DRAG_SMOOTH_TIME}
+            smoothTime={instant ? 0 : CAMERA_SMOOTH_TIME}
+            draggingSmoothTime={instant ? 0 : CAMERA_DRAG_SMOOTH_TIME}
             minDistance={radius / 2}
             maxDistance={radius * 6}
             maxPolarAngle={Math.PI / 2.2}

@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { Color } from "three";
 import { DIMMED, HOVER_MS, HOVER_TINT, SELECTION_MS } from "@/constants/scene";
+import { isTestMode } from "@/lib/testMode";
 import type { Filters } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
@@ -45,6 +46,7 @@ export function syncBuildingUniforms(
     uniforms: BuildingUniforms,
     filters?: Filters,
 ): () => void {
+    const testMode = isTestMode();
     const channels = [
         ["hovered", uniforms.uHovered, uniforms.uHoverAmount, HOVER_MS],
         ["focused", uniforms.uFocused, uniforms.uFocusAmount, HOVER_MS],
@@ -53,14 +55,27 @@ export function syncBuildingUniforms(
     const animations = new Map<string, gsap.core.Timeline>();
     const syncSelection = (selection: Selection, previous?: Selection) => {
         if (!previous || selection.selected !== previous.selected) {
-            // Freeze the outgoing brightness contribution while the city
-            // recovers, including when deselecting a partially faded repo.
-            uniforms.uClearStrength.value =
-                selection.selected === null ? uniforms.uSelectAmount.value : -1;
+            if (testMode) {
+                uniforms.uClearStrength.value =
+                    selection.selected === null ? 0 : -1;
+            } else {
+                // Freeze the outgoing brightness contribution while the city
+                // recovers, including when deselecting a partially faded repo.
+                uniforms.uClearStrength.value =
+                    selection.selected === null
+                        ? uniforms.uSelectAmount.value
+                        : -1;
+            }
         }
         for (const [key, index, amount, ms] of channels) {
             if (previous && selection[key] === previous[key]) continue;
             animations.get(key)?.kill();
+            if (testMode) {
+                const next = selection[key] ?? -1;
+                index.value = next;
+                amount.value = next < 0 ? 0 : 1;
+                continue;
+            }
             animations.set(
                 key,
                 animateHighlight(
@@ -72,12 +87,18 @@ export function syncBuildingUniforms(
             );
         }
         if (!previous || selection.selected !== previous.selected) {
-            gsap.to(uniforms.uDimmed, {
-                value: selection.selected === null ? 1 : DIMMED,
-                duration: SELECTION_MS / 1000,
-                ease: "power2.out",
-                overwrite: true,
-            });
+            const target = selection.selected === null ? 1 : DIMMED;
+            if (testMode) {
+                gsap.killTweensOf(uniforms.uDimmed);
+                uniforms.uDimmed.value = target;
+            } else {
+                gsap.to(uniforms.uDimmed, {
+                    value: target,
+                    duration: SELECTION_MS / 1000,
+                    ease: "power2.out",
+                    overwrite: true,
+                });
+            }
         }
         uniforms.uForceShown.value = selection.forceShown ?? -1;
     };
