@@ -1,3 +1,13 @@
+import {
+    ICON_PADDING,
+    ICON_RADIUS,
+    ICON_SIZE,
+    LOGO_BAR_WIDTH,
+    LOGO_BARS,
+    LOGO_VIEWBOX_SIZE,
+    LOGO_WINDOW,
+    SITE_TITLE,
+} from "@/constants/brand";
 import { POSTCARD_OVERLAY } from "@/constants/sharing";
 import { type PostcardStats, postcardOverlayLayout } from "@/lib/postcard";
 import { formatNumber } from "@/lib/utils";
@@ -13,8 +23,6 @@ const DEFAULT_FONTS: PostcardFonts = {
     mono: '"JetBrains Mono", ui-monospace, monospace',
 };
 
-const LOGO_BAR_RATIOS = [0.38, 0.64, 1] as const;
-
 export function readCanvasFonts(): PostcardFonts {
     if (typeof document === "undefined") return DEFAULT_FONTS;
     const styles = getComputedStyle(document.documentElement);
@@ -27,7 +35,7 @@ export function readCanvasFonts(): PostcardFonts {
 }
 
 // DESIGN › Logo: three rising bars in `text` with a lit `accent` window on the
-// tallest bar. Kept self-contained here for the canvas overlay.
+// tallest bar, using the shared geometry from `src/constants/brand.ts`.
 export function drawLogoMark(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -35,33 +43,33 @@ export function drawLogoMark(
     size: number,
     colors: Pick<UiTokens, "bg" | "text" | "accent">,
 ) {
-    const corner = Math.round(size * 0.22);
+    const corner = Math.round((ICON_RADIUS / ICON_SIZE) * size);
     ctx.fillStyle = colors.bg;
     drawRoundedRect(ctx, x, y, size, size, corner);
     ctx.fill();
 
-    const insetX = size * 0.18;
-    const insetBottom = size * 0.16;
-    const maxBarHeight = size * 0.68;
-    const gap = Math.max(1, size * 0.06);
-    const barWidth = (size - insetX * 2 - gap * 2) / 3;
-    const baseline = y + size - insetBottom;
+    const pad = (ICON_PADDING / ICON_SIZE) * size;
+    const scale = (size - pad * 2) / LOGO_VIEWBOX_SIZE;
+    const barWidth = LOGO_BAR_WIDTH * scale;
 
-    LOGO_BAR_RATIOS.forEach((ratio, index) => {
-        const barHeight = maxBarHeight * ratio;
-        const barX = x + insetX + index * (barWidth + gap);
-        const barY = baseline - barHeight;
-        ctx.fillStyle = colors.text;
+    ctx.fillStyle = colors.text;
+    for (const bar of LOGO_BARS) {
+        const barHeight = bar.height * scale;
+        const barX = x + pad + bar.x * scale;
+        const barY = y + pad + (LOGO_VIEWBOX_SIZE - bar.height) * scale;
         ctx.fillRect(barX, barY, barWidth, barHeight);
+    }
 
-        if (index === LOGO_BAR_RATIOS.length - 1) {
-            const dotSize = Math.max(2, barWidth * 0.62);
-            const dotX = barX + (barWidth - dotSize) / 2;
-            const dotY = barY + size * 0.08;
-            ctx.fillStyle = colors.accent;
-            ctx.fillRect(dotX, dotY, dotSize, dotSize);
-        }
-    });
+    const tallest = LOGO_BARS[LOGO_BARS.length - 1];
+    const dotSize = LOGO_WINDOW.size * scale;
+    const dotX =
+        x + pad + (tallest.x + (LOGO_BAR_WIDTH - LOGO_WINDOW.size) / 2) * scale;
+    const dotY =
+        y +
+        pad +
+        (LOGO_VIEWBOX_SIZE - tallest.height + LOGO_WINDOW.offsetTop) * scale;
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(dotX, dotY, dotSize, dotSize);
 }
 
 function drawRoundedRect(
@@ -137,7 +145,7 @@ export function drawPostcardOverlay(
 
     ctx.font = wordmarkFont;
     const brandWidth =
-        layout.logoSize + layout.logoGap + ctx.measureText("gitscape").width;
+        layout.logoSize + layout.logoGap + ctx.measureText(SITE_TITLE).width;
 
     ctx.font = usernameFont;
     const usernameWidth = ctx.measureText(stats.username).width;
@@ -197,7 +205,7 @@ export function drawPostcardOverlay(
     ctx.fillStyle = colors.text;
     const wordmarkY = cursorY + (brandRowHeight - layout.wordmarkSize) / 2;
     ctx.fillText(
-        "gitscape",
+        SITE_TITLE,
         contentX + layout.logoSize + layout.logoGap,
         wordmarkY,
     );

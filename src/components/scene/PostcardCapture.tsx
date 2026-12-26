@@ -2,9 +2,10 @@ import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import type { CityData, Vec3 } from "@/lib/types";
 import { type PostcardExporter, usePostcard } from "@/store/postcard";
-import { capturePostcard } from "./postcardRenderer";
 
 // Registers the offscreen WebGL postcard exporter while the 3D scene is active.
+// Dynamically imports the renderer on demand so `postprocessing` stays out of
+// the initial 3D scene chunk.
 export function PostcardCapture({
     data,
     center,
@@ -19,8 +20,9 @@ export function PostcardCapture({
     const [x, y, z] = center;
 
     useEffect(() => {
-        const exporter: PostcardExporter = (format) =>
-            capturePostcard({
+        const exporter: PostcardExporter = async (format) => {
+            const { capturePostcard } = await import("./postcardRenderer");
+            await capturePostcard({
                 gl,
                 scene,
                 data,
@@ -28,6 +30,7 @@ export function PostcardCapture({
                 radius,
                 format,
             });
+        };
         usePostcard.setState({ exporter });
         return () => {
             if (usePostcard.getState().exporter === exporter) {

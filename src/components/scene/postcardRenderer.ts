@@ -23,7 +23,7 @@ import {
     type WebGLRenderer,
     WebGLRenderTarget,
 } from "three";
-import { BLOOM_SMOOTHING } from "@/constants/scene";
+import { BLOOM_SMOOTHING, DISTRICT_BILLBOARD_NAME } from "@/constants/scene";
 import {
     POSTCARD_FORMATS,
     POSTCARD_MULTISAMPLING,
@@ -42,8 +42,6 @@ import { useTuning } from "@/store/tuning";
 import { uiColors } from "@/themes";
 import type { BuildingUniforms } from "./types";
 import { portraitBackoff } from "./utils";
-
-export const DISTRICT_BILLBOARD_NAME = "district-billboard";
 
 type SavedUniforms = {
     uniforms: BuildingUniforms;

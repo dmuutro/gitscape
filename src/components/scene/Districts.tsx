@@ -2,13 +2,13 @@ import { Billboard, Text } from "@react-three/drei";
 import { memo, Suspense, useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 import {
+    DISTRICT_BILLBOARD_NAME,
     DISTRICT_GROUND_Y,
     LABEL_FONT_URL,
     LABEL_OUTLINE,
 } from "@/constants/scene";
 import type { CityData, District } from "@/lib/types";
 import { sceneColors } from "@/themes";
-import { DISTRICT_BILLBOARD_NAME } from "./postcardRenderer";
 import { districtTint, groundQuads, labelFontSize } from "./utils";
 
 export const Districts = memo(function Districts({

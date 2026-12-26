@@ -33,6 +33,7 @@ export const ISLAND_CORNER_RADIUS = 6;
 // Ground layers sit just above the island top; polygon offset keeps them
 // from flickering at a distance.
 export const DISTRICT_GROUND_Y = 0.01;
+export const DISTRICT_BILLBOARD_NAME = "district-billboard";
 export const ROAD_Y = 0.02;
 export const DISTRICT_TINT = 0.18;
 
