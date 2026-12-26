@@ -116,7 +116,11 @@ export function CityMenu({ data }: { data: CityData }) {
                                     </Menu.Item>
                                     {copyStatus && (
                                         <p
-                                            role="status"
+                                            role={
+                                                copyStatus.error
+                                                    ? "alert"
+                                                    : "status"
+                                            }
                                             className={`px-3 pb-1 text-xs ${
                                                 copyStatus.error
                                                     ? "text-danger"
