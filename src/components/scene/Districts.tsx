@@ -8,6 +8,7 @@ import {
 } from "@/constants/scene";
 import type { CityData, District } from "@/lib/types";
 import { sceneColors } from "@/themes";
+import { DISTRICT_BILLBOARD_NAME } from "./postcardRenderer";
 import { districtTint, groundQuads, labelFontSize } from "./utils";
 
 export const Districts = memo(function Districts({
@@ -64,7 +65,7 @@ const DistrictLabel = memo(function DistrictLabel({
 }) {
     const fontSize = useMemo(() => labelFontSize(district), [district]);
     return (
-        <Billboard position={district.labelPos}>
+        <Billboard name={DISTRICT_BILLBOARD_NAME} position={district.labelPos}>
             <Text
                 font={LABEL_FONT_URL}
                 fontSize={fontSize}

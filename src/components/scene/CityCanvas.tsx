@@ -18,6 +18,7 @@ import { FirstFrame } from "./FirstFrame";
 import { Fog } from "./Fog";
 import { Island } from "./Island";
 import { Lights } from "./Lights";
+import { PostcardCapture } from "./PostcardCapture";
 import { Sky } from "./Sky";
 import { Streets } from "./Streets";
 import { cityCameraBounds, islandRect } from "./utils";
@@ -123,6 +124,9 @@ export function CityCanvas({
                 play={drawn}
             />
             {!hidden && <ArrowNavigation points={points} visible={shown} />}
+            {!hidden && (
+                <PostcardCapture data={data} center={center} radius={radius} />
+            )}
             {quality.bloom && (
                 <Suspense fallback={null}>
                     <Effects />

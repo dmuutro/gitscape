@@ -2,6 +2,18 @@ import type { Theme } from "./types";
 
 export const dusk = {
     id: "dusk",
+    ui: {
+        bg: "#0E0B16",
+        surface: "#17131F",
+        surfaceRaised: "#201B2B",
+        border: "#2C2638",
+        text: "#F4EFE8",
+        textMuted: "#A59DB3",
+        accent: "#FFB547",
+        accentHover: "#FFC772",
+        accentFg: "#1A1206",
+        danger: "#FF6B6B",
+    },
     scene: {
         skyTop: "#2B1E4A",
         skyMid: "#8A4F7D",

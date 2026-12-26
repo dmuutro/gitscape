@@ -3,9 +3,12 @@
 import { Menu } from "@base-ui/react/menu";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { POSTCARD_FORMATS } from "@/constants/sharing";
 import { repoGroup } from "@/lib/mapping";
+import type { PostcardFormat } from "@/lib/postcard";
 import type { CityData, RepoGroup } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
+import { exportPostcard, usePostcard } from "@/store/postcard";
 import { setFilters, useSettings } from "@/store/settings";
 import { popupMotion } from "./popupMotion";
 
@@ -18,24 +21,54 @@ const TOGGLES = [
     key: "showForks" | "showArchived";
 }[];
 
-// The `⋯` menu. Postcard and quality land here in later tasks.
+const POSTCARD_OPTIONS = [
+    "landscape",
+    "portrait",
+] as const satisfies readonly PostcardFormat[];
+
+type Feedback = {
+    text: string;
+    error: boolean;
+};
+
+// The `⋯` menu: share link, postcard export, and group visibility toggles.
 export function CityMenu({ data }: { data: CityData }) {
     const showForks = useSettings((state) => state.showForks);
     const showArchived = useSettings((state) => state.showArchived);
     const settings = { showForks, showArchived };
+    const exporter = usePostcard((state) => state.exporter);
+    const exporting = usePostcard((state) => state.exporting);
     // Controlled and kept mounted so Motion can play the exit before the
     // popup leaves the DOM.
     const [open, setOpen] = useState(false);
-    const [copyStatus, setCopyStatus] = useState("");
+    const [copyStatus, setCopyStatus] = useState<Feedback | null>(null);
+    const [postcardStatus, setPostcardStatus] = useState<Feedback | null>(null);
 
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(window.location.href);
-            setCopyStatus("Link copied");
+            setCopyStatus({ text: "Link copied", error: false });
         } catch {
-            setCopyStatus(
-                "Could not copy link. Copy the address from your browser.",
-            );
+            setCopyStatus({
+                text: "Could not copy link. Copy the address from your browser.",
+                error: true,
+            });
+        }
+    };
+
+    const downloadPostcard = async (format: PostcardFormat) => {
+        setPostcardStatus(null);
+        try {
+            await exportPostcard(format);
+            setPostcardStatus({
+                text: `${POSTCARD_FORMATS[format].label} postcard saved`,
+                error: false,
+            });
+        } catch {
+            setPostcardStatus({
+                text: "Could not export postcard. Try again.",
+                error: true,
+            });
         }
     };
 
@@ -44,7 +77,10 @@ export function CityMenu({ data }: { data: CityData }) {
             open={open}
             onOpenChange={(next) => {
                 setOpen(next);
-                if (next) setCopyStatus("");
+                if (next) {
+                    setCopyStatus(null);
+                    setPostcardStatus(null);
+                }
             }}
         >
             <Menu.Trigger
@@ -65,7 +101,7 @@ export function CityMenu({ data }: { data: CityData }) {
                         >
                             <Menu.Popup
                                 render={<motion.div {...popupMotion} />}
-                                className="max-h-[calc(100dvh-6rem)] min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
+                                className="max-h-[calc(100dvh-6rem)] min-w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
                             >
                                 <Menu.Item
                                     closeOnClick={false}
@@ -74,12 +110,71 @@ export function CityMenu({ data }: { data: CityData }) {
                                 >
                                     Copy link
                                 </Menu.Item>
-                                <p
-                                    role="status"
-                                    className="px-3 text-text-muted text-xs"
-                                >
-                                    {copyStatus}
+                                {copyStatus && (
+                                    <p
+                                        role={
+                                            copyStatus.error
+                                                ? "alert"
+                                                : "status"
+                                        }
+                                        className={`px-3 pb-1 text-xs ${
+                                            copyStatus.error
+                                                ? "text-danger"
+                                                : "text-text-muted"
+                                        }`}
+                                    >
+                                        {copyStatus.text}
+                                    </p>
+                                )}
+                                <Menu.Separator className="my-1 h-px bg-border" />
+                                <p className="px-3 pt-1 pb-0.5 text-text-muted text-xs">
+                                    Postcard PNG
                                 </p>
+                                {POSTCARD_OPTIONS.map((format) => {
+                                    const { label, dimensions } =
+                                        POSTCARD_FORMATS[format];
+                                    const isExportingThis =
+                                        exporting === format;
+                                    const disabled =
+                                        !exporter || exporting !== null;
+                                    return (
+                                        <Menu.Item
+                                            key={format}
+                                            closeOnClick={false}
+                                            disabled={disabled}
+                                            onClick={() =>
+                                                void downloadPostcard(format)
+                                            }
+                                            className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 outline-none transition-colors data-disabled:cursor-default data-disabled:text-text-muted data-highlighted:bg-border"
+                                        >
+                                            <span>
+                                                {isExportingThis
+                                                    ? `Exporting ${label.toLowerCase()}…`
+                                                    : label}
+                                            </span>
+                                            <span className="font-mono text-text-muted text-xs tabular-nums">
+                                                {dimensions}
+                                            </span>
+                                        </Menu.Item>
+                                    );
+                                })}
+                                {postcardStatus && (
+                                    <p
+                                        role={
+                                            postcardStatus.error
+                                                ? "alert"
+                                                : "status"
+                                        }
+                                        className={`px-3 pb-1 text-xs ${
+                                            postcardStatus.error
+                                                ? "text-danger"
+                                                : "text-text-muted"
+                                        }`}
+                                    >
+                                        {postcardStatus.text}
+                                    </p>
+                                )}
+                                <Menu.Separator className="my-1 h-px bg-border" />
                                 {TOGGLES.map(({ group, label, key }) => {
                                     const count = data.repos.filter(
                                         (repo) => repoGroup(repo) === group,

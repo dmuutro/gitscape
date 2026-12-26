@@ -17,7 +17,21 @@ export type SceneTokens = {
     cloud: string;
 };
 
+export type UiTokens = {
+    bg: string;
+    surface: string;
+    surfaceRaised: string;
+    border: string;
+    text: string;
+    textMuted: string;
+    accent: string;
+    accentHover: string;
+    accentFg: string;
+    danger: string;
+};
+
 export type Theme = {
     id: string;
+    ui: UiTokens;
     scene: SceneTokens;
 };
