@@ -70,7 +70,11 @@ body {
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border outline-accent;
+    }
+    :focus-visible {
+        outline: 2px solid var(--ui-accent);
+        outline-offset: 2px;
     }
     button:not(:disabled),
     [role="button"]:not(:disabled) {

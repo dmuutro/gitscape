@@ -15,7 +15,7 @@ import { USERNAME_PATTERN } from "@/constants/github";
 import { EDITABLE, UI_EASE, UI_SLOW } from "@/constants/ui";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { startInteractiveMeasurement } from "@/lib/interactive";
-import { cn, isWithin } from "@/lib/utils";
+import { cn, hasModifier, isWithin } from "@/lib/utils";
 import { handOffSearchBox, takeSearchBox } from "./searchMorph";
 
 // `large` is the landing search; after submit the top-bar (`compact`) search
@@ -42,7 +42,12 @@ export function SearchForm({
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "/" || isWithin(event, EDITABLE)) return;
+            if (
+                event.key !== "/" ||
+                hasModifier(event) ||
+                isWithin(event, EDITABLE)
+            )
+                return;
             event.preventDefault();
             input.current?.focus();
         };
@@ -95,6 +100,7 @@ export function SearchForm({
         const username = input.current?.value.trim() ?? "";
         if (!USERNAME_PATTERN.test(username)) {
             setInvalid(true);
+            input.current?.focus();
             return;
         }
         if (
@@ -125,6 +131,7 @@ export function SearchForm({
                         ref={input}
                         defaultValue={defaultValue}
                         aria-label="GitHub username"
+                        aria-keyshortcuts="/"
                         placeholder="Enter a GitHub username"
                         autoComplete="off"
                         spellCheck={false}
@@ -151,7 +158,11 @@ export function SearchForm({
                     </Button>
                 </div>
                 {invalid && (
-                    <p id={errorId} className="text-danger text-sm">
+                    <p
+                        id={errorId}
+                        role="alert"
+                        className="text-danger text-sm"
+                    >
                         That isn't a valid GitHub username.
                     </p>
                 )}

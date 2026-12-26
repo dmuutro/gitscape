@@ -114,7 +114,7 @@ export function CloudLoader() {
             {CLOUD_BANKS.map((bank, index) => (
                 <div
                     key={bank.top}
-                    className="absolute transition-transform"
+                    className="absolute transition-transform motion-reduce:transition-none"
                     style={{
                         top: bank.top,
                         left: bank.left,
@@ -135,7 +135,7 @@ export function CloudLoader() {
                 </div>
             ))}
             <div
-                className="absolute inset-x-0 bottom-0 transition-transform"
+                className="absolute inset-x-0 bottom-0 transition-transform motion-reduce:transition-none"
                 style={{
                     height: CLOUD_BASE.height,
                     opacity: CLOUD_BASE.opacity,
@@ -146,6 +146,8 @@ export function CloudLoader() {
             </div>
             <p
                 role="status"
+                aria-live="polite"
+                aria-atomic="true"
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-surface px-4 py-1.5 font-medium text-sm text-text empty:hidden"
             >
                 {parting ? "" : LOADING_LABELS[label]}

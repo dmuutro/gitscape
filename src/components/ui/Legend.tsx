@@ -83,9 +83,9 @@ export function Legend() {
         <Popover.Root open={open} onOpenChange={setOpen}>
             <Popover.Trigger
                 aria-label="Legend"
-                className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface font-semibold text-lg transition-colors hover:bg-surface-raised aria-expanded:bg-surface-raised"
+                className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface font-semibold text-lg transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 aria-expanded:bg-surface-raised"
             >
-                ?
+                <span aria-hidden="true">?</span>
             </Popover.Trigger>
             <AnimatePresence>
                 {open && (
@@ -99,7 +99,7 @@ export function Legend() {
                         >
                             <Popover.Popup
                                 render={<motion.div {...popupMotion} />}
-                                className="max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none"
+                                className="max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface-raised p-4 text-sm outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                             >
                                 <Popover.Title className="font-semibold text-base">
                                     How to read the city

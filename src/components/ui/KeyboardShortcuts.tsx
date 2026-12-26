@@ -38,9 +38,8 @@ export function KeyboardShortcuts({
                 });
             } else if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                useSelection.setState({
-                    selected: focused ?? selected ?? first,
-                });
+                const target = focused ?? selected ?? first;
+                useSelection.setState({ selected: target, focused: target });
             } else if (event.key === "Escape") {
                 useSelection.setState({ selected: null, focused: null });
             }

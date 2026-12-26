@@ -55,10 +55,7 @@ export default async function CityPage({
     }
 
     return (
-        <main className="relative h-full">
-            <div className="absolute inset-0">
-                <CityScene data={data} />
-            </div>
+        <>
             <TopBar
                 username={data.user.login}
                 actions={
@@ -68,6 +65,12 @@ export default async function CityPage({
                     </>
                 }
             />
-        </main>
+            <main className="relative h-full">
+                <h1 className="sr-only">@{data.user.login}</h1>
+                <div className="absolute inset-0">
+                    <CityScene data={data} />
+                </div>
+            </main>
+        </>
     );
 }

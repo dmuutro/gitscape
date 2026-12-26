@@ -17,14 +17,16 @@ export function MessageScreen({
     children?: ReactNode;
 }) {
     return (
-        <main className="flex h-full flex-col items-center justify-center gap-6 bg-bg px-4 text-center">
+        <>
             <TopBar username={username} />
-            {art}
-            <div className="flex flex-col gap-1">
-                <h1 className="font-semibold text-xl">{title}</h1>
-                <p className="text-sm text-text-muted">{detail}</p>
-            </div>
-            {children}
-        </main>
+            <main className="flex h-full flex-col items-center justify-center gap-6 bg-bg px-4 pt-24 pb-8 text-center sm:pt-20">
+                {art}
+                <div className="flex flex-col gap-1">
+                    <h1 className="font-semibold text-xl">{title}</h1>
+                    <p className="text-sm text-text-muted">{detail}</p>
+                </div>
+                {children}
+            </main>
+        </>
     );
 }

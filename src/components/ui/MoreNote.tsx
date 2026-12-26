@@ -39,7 +39,11 @@ export function MoreNote({
 // account with only forks.
 export function AllHiddenNote({ count }: { count: number }) {
     return (
-        <p className="pointer-events-none fixed inset-x-4 top-1/2 mx-auto max-w-sm -translate-y-1/2 rounded-2xl border border-border bg-surface p-4 text-center text-sm">
+        <p
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none fixed inset-x-4 top-1/2 mx-auto max-w-sm -translate-y-1/2 rounded-2xl border border-border bg-surface p-4 text-center text-sm"
+        >
             All {formatNumber(count)} repos here are forks or archived. Show
             them from the ⋯ menu.
         </p>

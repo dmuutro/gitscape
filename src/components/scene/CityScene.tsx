@@ -14,6 +14,7 @@ import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { AllHiddenNote, MoreNote } from "@/components/ui/MoreNote";
 import { RepoList } from "@/components/ui/RepoList";
 import { RepoPanel } from "@/components/ui/RepoPanel";
+import { SelectionAnnouncer } from "@/components/ui/SelectionAnnouncer";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useRepoVisibility } from "@/hooks/useRepoVisibility";
 import { finishInteractiveMeasurement } from "@/lib/interactive";
@@ -116,6 +117,7 @@ export default function CityScene({
             </div>
             {!fallback && <Tooltip repos={data.repos} />}
             <KeyboardShortcuts indices={shownIndices} linear={!layout} />
+            <SelectionAnnouncer repos={data.repos} />
             {!fallback && <MoreNote data={data} filters={filters} />}
             {shownIndices.length === 0 && (
                 <AllHiddenNote count={data.repos.length} />

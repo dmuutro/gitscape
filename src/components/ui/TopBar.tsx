@@ -31,7 +31,7 @@ export function TopBar({
         <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-4 sm:flex-nowrap sm:gap-4">
             <Link
                 href="/"
-                className="pointer-events-auto flex h-11 shrink-0 items-center rounded-xl border border-border bg-surface px-3 transition-colors hover:bg-surface-raised sm:px-4"
+                className="pointer-events-auto flex h-11 shrink-0 items-center rounded-xl border border-border bg-surface px-3 transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:px-4"
             >
                 <Logo size="sm" />
             </Link>

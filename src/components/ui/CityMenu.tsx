@@ -57,7 +57,10 @@ export function CityMenu({ data }: { data: CityData }) {
     };
 
     const downloadPostcard = async (format: PostcardFormat) => {
-        setPostcardStatus(null);
+        setPostcardStatus({
+            text: `Exporting ${POSTCARD_FORMATS[format].label.toLowerCase()} postcard…`,
+            error: false,
+        });
         try {
             await exportPostcard(format);
             setPostcardStatus({
@@ -73,145 +76,150 @@ export function CityMenu({ data }: { data: CityData }) {
     };
 
     return (
-        <Menu.Root
-            open={open}
-            onOpenChange={(next) => {
-                setOpen(next);
-                if (next) {
-                    setCopyStatus(null);
-                    setPostcardStatus(null);
-                }
-            }}
-        >
-            <Menu.Trigger
-                aria-label="City options"
-                className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface text-xl transition-colors hover:bg-surface-raised aria-expanded:bg-surface-raised"
+        <>
+            <Menu.Root
+                open={open}
+                onOpenChange={(next) => {
+                    setOpen(next);
+                    if (next) {
+                        setCopyStatus(null);
+                        setPostcardStatus(null);
+                    }
+                }}
             >
-                ⋯
-            </Menu.Trigger>
-            <AnimatePresence>
-                {open && (
-                    <Menu.Portal keepMounted>
-                        <Menu.Positioner
-                            side="bottom"
-                            align="end"
-                            sideOffset={8}
-                            collisionPadding={16}
-                            className="z-30"
-                        >
-                            <Menu.Popup
-                                render={<motion.div {...popupMotion} />}
-                                className="max-h-[calc(100dvh-6rem)] min-w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none"
+                <Menu.Trigger
+                    aria-label="City options"
+                    className="pointer-events-auto flex size-11 items-center justify-center rounded-xl border border-border bg-surface text-xl transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 aria-expanded:bg-surface-raised"
+                >
+                    <span aria-hidden="true">⋯</span>
+                </Menu.Trigger>
+                <AnimatePresence>
+                    {open && (
+                        <Menu.Portal keepMounted>
+                            <Menu.Positioner
+                                side="bottom"
+                                align="end"
+                                sideOffset={8}
+                                collisionPadding={16}
+                                className="z-30"
                             >
-                                <Menu.Item
-                                    closeOnClick={false}
-                                    onClick={copyLink}
-                                    className="flex cursor-pointer items-center rounded-lg px-3 py-2 outline-none transition-colors data-highlighted:bg-border"
+                                <Menu.Popup
+                                    render={<motion.div {...popupMotion} />}
+                                    className="max-h-[calc(100dvh-6rem)] min-w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface-raised p-1 text-sm outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                                 >
-                                    Copy link
-                                </Menu.Item>
-                                {copyStatus && (
-                                    <p
-                                        role={
-                                            copyStatus.error
-                                                ? "alert"
-                                                : "status"
-                                        }
-                                        className={`px-3 pb-1 text-xs ${
-                                            copyStatus.error
-                                                ? "text-danger"
-                                                : "text-text-muted"
-                                        }`}
+                                    <Menu.Item
+                                        closeOnClick={false}
+                                        onClick={copyLink}
+                                        className="flex cursor-pointer items-center rounded-lg px-3 py-2 outline-none transition-colors data-highlighted:bg-border data-highlighted:ring-1 data-highlighted:ring-accent data-highlighted:ring-inset"
                                     >
-                                        {copyStatus.text}
-                                    </p>
-                                )}
-                                <Menu.Separator className="my-1 h-px bg-border" />
-                                <p className="px-3 pt-1 pb-0.5 text-text-muted text-xs">
-                                    Postcard PNG
-                                </p>
-                                {POSTCARD_OPTIONS.map((format) => {
-                                    const { label, dimensions } =
-                                        POSTCARD_FORMATS[format];
-                                    const isExportingThis =
-                                        exporting === format;
-                                    const disabled =
-                                        !exporter || exporting !== null;
-                                    return (
-                                        <Menu.Item
-                                            key={format}
-                                            closeOnClick={false}
-                                            disabled={disabled}
-                                            onClick={() =>
-                                                void downloadPostcard(format)
-                                            }
-                                            className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 outline-none transition-colors data-disabled:cursor-default data-disabled:text-text-muted data-highlighted:bg-border"
+                                        Copy link
+                                    </Menu.Item>
+                                    {copyStatus && (
+                                        <p
+                                            role="status"
+                                            className={`px-3 pb-1 text-xs ${
+                                                copyStatus.error
+                                                    ? "text-danger"
+                                                    : "text-text-muted"
+                                            }`}
                                         >
-                                            <span>
-                                                {isExportingThis
-                                                    ? `Exporting ${label.toLowerCase()}…`
-                                                    : label}
-                                            </span>
-                                            <span className="font-mono text-text-muted text-xs tabular-nums">
-                                                {dimensions}
-                                            </span>
-                                        </Menu.Item>
-                                    );
-                                })}
-                                {postcardStatus && (
-                                    <p
-                                        role={
-                                            postcardStatus.error
-                                                ? "alert"
-                                                : "status"
-                                        }
-                                        className={`px-3 pb-1 text-xs ${
-                                            postcardStatus.error
-                                                ? "text-danger"
-                                                : "text-text-muted"
-                                        }`}
-                                    >
-                                        {postcardStatus.text}
-                                    </p>
-                                )}
-                                <Menu.Separator className="my-1 h-px bg-border" />
-                                {TOGGLES.map(({ group, label, key }) => {
-                                    const count = data.repos.filter(
-                                        (repo) => repoGroup(repo) === group,
-                                    ).length;
-                                    return (
-                                        <Menu.CheckboxItem
-                                            key={key}
-                                            checked={settings[key]}
-                                            closeOnClick={false}
-                                            disabled={count === 0}
-                                            onCheckedChange={(checked) =>
-                                                setFilters(data.repos, {
-                                                    [key]: checked,
-                                                })
+                                            {copyStatus.text}
+                                        </p>
+                                    )}
+                                    <Menu.Separator className="my-1 h-px bg-border" />
+                                    <Menu.Group>
+                                        <Menu.GroupLabel className="px-3 pt-1 pb-0.5 text-text-muted text-xs">
+                                            Postcard PNG
+                                        </Menu.GroupLabel>
+                                        {POSTCARD_OPTIONS.map((format) => {
+                                            const { label, dimensions } =
+                                                POSTCARD_FORMATS[format];
+                                            const isExportingThis =
+                                                exporting === format;
+                                            const disabled =
+                                                !exporter || exporting !== null;
+                                            return (
+                                                <Menu.Item
+                                                    key={format}
+                                                    closeOnClick={false}
+                                                    disabled={disabled}
+                                                    onClick={() =>
+                                                        void downloadPostcard(
+                                                            format,
+                                                        )
+                                                    }
+                                                    className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 outline-none transition-colors data-disabled:cursor-default data-disabled:text-text-muted data-highlighted:bg-border data-highlighted:ring-1 data-highlighted:ring-accent data-highlighted:ring-inset"
+                                                >
+                                                    <span>
+                                                        {isExportingThis
+                                                            ? `Exporting ${label.toLowerCase()}…`
+                                                            : label}
+                                                    </span>
+                                                    <span className="font-mono text-text-muted text-xs tabular-nums">
+                                                        {dimensions}
+                                                    </span>
+                                                </Menu.Item>
+                                            );
+                                        })}
+                                    </Menu.Group>
+                                    {postcardStatus && (
+                                        <p
+                                            role={
+                                                postcardStatus.error
+                                                    ? "alert"
+                                                    : "status"
                                             }
-                                            className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none transition-colors data-disabled:cursor-default data-disabled:text-text-muted data-highlighted:bg-border"
+                                            className={`px-3 pb-1 text-xs ${
+                                                postcardStatus.error
+                                                    ? "text-danger"
+                                                    : "text-text-muted"
+                                            }`}
                                         >
-                                            <span
-                                                aria-hidden="true"
-                                                className="flex size-4 items-center justify-center rounded border border-border"
+                                            {postcardStatus.text}
+                                        </p>
+                                    )}
+                                    <Menu.Separator className="my-1 h-px bg-border" />
+                                    {TOGGLES.map(({ group, label, key }) => {
+                                        const count = data.repos.filter(
+                                            (repo) => repoGroup(repo) === group,
+                                        ).length;
+                                        return (
+                                            <Menu.CheckboxItem
+                                                key={key}
+                                                checked={settings[key]}
+                                                closeOnClick={false}
+                                                disabled={count === 0}
+                                                onCheckedChange={(checked) =>
+                                                    setFilters(data.repos, {
+                                                        [key]: checked,
+                                                    })
+                                                }
+                                                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none transition-colors data-disabled:cursor-default data-disabled:text-text-muted data-highlighted:bg-border data-highlighted:ring-1 data-highlighted:ring-accent data-highlighted:ring-inset"
                                             >
-                                                <Menu.CheckboxItemIndicator className="size-2 rounded-sm bg-accent" />
-                                            </span>
-                                            <span className="flex-1">
-                                                Show {label.toLowerCase()}
-                                            </span>
-                                            <span className="font-mono text-text-muted tabular-nums">
-                                                {formatNumber(count)}
-                                            </span>
-                                        </Menu.CheckboxItem>
-                                    );
-                                })}
-                            </Menu.Popup>
-                        </Menu.Positioner>
-                    </Menu.Portal>
-                )}
-            </AnimatePresence>
-        </Menu.Root>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="flex size-4 items-center justify-center rounded border border-text-muted"
+                                                >
+                                                    <Menu.CheckboxItemIndicator className="size-2 rounded-sm bg-accent" />
+                                                </span>
+                                                <span className="flex-1">
+                                                    Show {label.toLowerCase()}
+                                                </span>
+                                                <span className="font-mono text-text-muted tabular-nums">
+                                                    {formatNumber(count)}
+                                                </span>
+                                            </Menu.CheckboxItem>
+                                        );
+                                    })}
+                                </Menu.Popup>
+                            </Menu.Positioner>
+                        </Menu.Portal>
+                    )}
+                </AnimatePresence>
+            </Menu.Root>
+            <div aria-live="polite" aria-atomic="true" className="sr-only">
+                {!open && postcardStatus ? postcardStatus.text : ""}
+            </div>
+        </>
     );
 }

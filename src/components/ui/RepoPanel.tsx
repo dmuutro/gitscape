@@ -1,5 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
-import { type PointerEvent, useRef } from "react";
+import {
+    type KeyboardEvent,
+    type PointerEvent,
+    useEffect,
+    useRef,
+} from "react";
 import { BOTTOM_SHEET_DISMISS_PX, PANEL_SLIDE } from "@/constants/ui";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { CityData, Repo } from "@/lib/types";
@@ -28,8 +33,39 @@ export function RepoPanel({ data }: { data: CityData }) {
 function Panel({ repo, login }: { repo: Repo; login: string }) {
     const reducedMotion = useReducedMotion();
     const sheet = useRef<HTMLElement>(null);
+    const openerRef = useRef<HTMLElement | null>(null);
     const dragStartY = useRef<number | null>(null);
     const dragOffset = useRef(0);
+
+    useEffect(() => {
+        openerRef.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+    }, []);
+
+    const restoreFocus = () => {
+        const active = document.activeElement;
+        const focusInside =
+            active instanceof Node &&
+            (sheet.current?.contains(active) ?? false);
+        if (!focusInside) return;
+        const opener = openerRef.current;
+        if (opener && opener !== document.body && opener.isConnected) {
+            opener.focus();
+            return;
+        }
+        document.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+    };
+
+    const handleClose = () => {
+        restoreFocus();
+        close();
+    };
+
+    const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key === "Escape") restoreFocus();
+    };
 
     const onDragStart = (event: PointerEvent<HTMLDivElement>) => {
         if (event.pointerType === "mouse") return;
@@ -79,6 +115,7 @@ function Panel({ repo, login }: { repo: Repo; login: string }) {
             initial={{ opacity: 0, y: PANEL_SLIDE }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: PANEL_SLIDE }}
+            onKeyDown={onKeyDown}
             aria-label={`Repository ${repo.name}`}
             className="fixed inset-x-0 bottom-0 z-10 flex max-h-[60dvh] flex-col rounded-t-2xl border border-b-0 border-border bg-surface pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:top-20 sm:right-4 sm:bottom-auto sm:max-h-[calc(100dvh-6rem)] sm:w-80 sm:rounded-2xl sm:border-b sm:pb-0"
         >
@@ -99,11 +136,11 @@ function Panel({ repo, login }: { repo: Repo; login: string }) {
                     </h2>
                     <button
                         type="button"
-                        onClick={close}
+                        onClick={handleClose}
                         aria-label="Close"
-                        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-raised hover:text-text sm:size-8"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-raised hover:text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:size-8"
                     >
-                        ✕
+                        <span aria-hidden="true">✕</span>
                     </button>
                 </div>
             </div>
@@ -125,9 +162,10 @@ function Panel({ repo, login }: { repo: Repo; login: string }) {
                     href={`https://github.com/${login}/${repo.name}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 w-fit items-center text-accent transition-colors hover:text-accent-hover sm:min-h-0"
+                    className="inline-flex min-h-11 w-fit items-center rounded text-accent transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:min-h-0"
                 >
                     View on GitHub
+                    <span className="sr-only"> (opens in a new tab)</span>
                 </a>
             </div>
         </motion.aside>

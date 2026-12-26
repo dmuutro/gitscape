@@ -41,7 +41,7 @@ export function RepoList({
             }
             className={
                 visible
-                    ? "flex w-full max-w-sm flex-col rounded-2xl border border-border bg-surface p-2"
+                    ? "flex w-full max-w-sm flex-col rounded-2xl border border-border bg-surface p-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                     : "sr-only"
             }
             onFocus={() => {
@@ -70,7 +70,8 @@ export function RepoList({
                         }
                         className={cn(
                             "flex scroll-mt-20 cursor-pointer justify-between gap-4 rounded-xl px-3 py-2 transition-colors hover:bg-surface-raised",
-                            index === focused && "bg-surface-raised",
+                            index === focused &&
+                                "bg-surface-raised ring-1 ring-accent ring-inset",
                             index === selected && "text-accent",
                         )}
                     >
