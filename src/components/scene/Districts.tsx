@@ -1,5 +1,5 @@
 import { Billboard, Text } from "@react-three/drei";
-import { Suspense, useEffect, useMemo } from "react";
+import { memo, Suspense, useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 import {
     DISTRICT_GROUND_Y,
@@ -10,7 +10,7 @@ import type { CityData, District } from "@/lib/types";
 import { sceneColors } from "@/themes";
 import { districtTint, groundQuads, labelFontSize } from "./utils";
 
-export function Districts({
+export const Districts = memo(function Districts({
     districts,
     repos,
 }: {
@@ -55,14 +55,19 @@ export function Districts({
             </Suspense>
         </>
     );
-}
+});
 
-function DistrictLabel({ district }: { district: District }) {
+const DistrictLabel = memo(function DistrictLabel({
+    district,
+}: {
+    district: District;
+}) {
+    const fontSize = useMemo(() => labelFontSize(district), [district]);
     return (
         <Billboard position={district.labelPos}>
             <Text
                 font={LABEL_FONT_URL}
-                fontSize={labelFontSize(district)}
+                fontSize={fontSize}
                 anchorY="bottom"
                 color={sceneColors.label}
                 outlineWidth={LABEL_OUTLINE}
@@ -72,4 +77,4 @@ function DistrictLabel({ district }: { district: District }) {
             </Text>
         </Billboard>
     );
-}
+});

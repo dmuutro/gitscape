@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { ExtrudeGeometry } from "three";
 import { ISLAND_CURVE_SEGMENTS, ISLAND_DEPTH } from "@/constants/scene";
 import type { Rect } from "@/lib/types";
@@ -7,7 +7,7 @@ import { islandRect, roundedRect } from "./utils";
 
 // A slab whose top face is at y = 0. Extrusion runs along +z, so rotating
 // it a quarter turn about x sends the depth downward and maps shape y to z.
-export function Island({ bounds }: { bounds: Rect }) {
+export const Island = memo(function Island({ bounds }: { bounds: Rect }) {
     const geometry = useMemo(
         () =>
             new ExtrudeGeometry(roundedRect(islandRect(bounds)), {
@@ -32,4 +32,4 @@ export function Island({ bounds }: { bounds: Rect }) {
             />
         </mesh>
     );
-}
+});

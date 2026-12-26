@@ -1,9 +1,11 @@
 import { type ThreeEvent, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import {
     InstancedBufferAttribute,
     InstancedInterleavedBuffer,
     InterleavedBufferAttribute,
+    type MeshDepthMaterial,
+    type MeshStandardMaterial,
 } from "three";
 import { ATTRS_SIZE, REVEAL_ORDER_OFFSET, SHAPES } from "@/constants/layout";
 import { CLICK_SLOP, TOUCH_CLICK_SLOP } from "@/constants/scene";
@@ -22,12 +24,11 @@ import {
     syncBuildingUniforms,
 } from "./buildingUniforms";
 import { createShapeGeometry } from "./shapes";
-import type { BuildingUniforms } from "./types";
 import { visibleRepo } from "./utils";
 
 // `filters` replaces the saved filters when given (the landing demo).
 // `reveal` is the wave progress the intro tweens (see CameraRig).
-export function Buildings({
+export const Buildings = memo(function Buildings({
     meshes,
     filters,
     reveal,
@@ -36,11 +37,30 @@ export function Buildings({
     filters?: Filters;
     reveal: { value: number };
 }) {
-    const hovered = useSelection((state) => state.hovered);
     const canvas = useThree((state) => state.gl.domElement);
     const uniforms = useMemo(
         () => createBuildingUniforms(sceneColors, reveal),
         [reveal],
+    );
+
+    // Share 2 main materials (flat + curved) and 1 depth material across all
+    // 7 shape InstancedMeshes instead of allocating 14 materials.
+    const materials = useMemo(
+        () => ({
+            flat: createBuildingMaterial(uniforms, { curved: false }),
+            curved: createBuildingMaterial(uniforms, { curved: true }),
+            depth: createBuildingDepthMaterial(uniforms),
+        }),
+        [uniforms],
+    );
+
+    useEffect(
+        () => () => {
+            materials.flat.dispose();
+            materials.curved.dispose();
+            materials.depth.dispose();
+        },
+        [materials],
     );
 
     useEffect(
@@ -48,12 +68,23 @@ export function Buildings({
         [uniforms, filters],
     );
 
+    // Update the pointer cursor via store subscription so hovering buildings
+    // triggers zero React re-renders.
     useEffect(() => {
-        canvas.style.cursor = hovered === null ? "" : "pointer";
+        const syncCursor = (hovered: number | null) => {
+            canvas.style.cursor = hovered === null ? "" : "pointer";
+        };
+        syncCursor(useSelection.getState().hovered);
+        const unsubscribe = useSelection.subscribe((state, prev) => {
+            if ((state.hovered === null) !== (prev.hovered === null)) {
+                syncCursor(state.hovered);
+            }
+        });
         return () => {
+            unsubscribe();
             canvas.style.cursor = "";
         };
-    }, [canvas, hovered]);
+    }, [canvas]);
 
     return SHAPES.map((shape) =>
         meshes[shape].count > 0 ? (
@@ -61,23 +92,28 @@ export function Buildings({
                 key={shape}
                 shape={shape}
                 mesh={meshes[shape]}
-                uniforms={uniforms}
+                material={
+                    shape === "cylinder" ? materials.curved : materials.flat
+                }
+                depthMaterial={materials.depth}
                 filters={filters}
             />
         ) : null,
     );
-}
+});
 
-function ShapeInstances({
+const ShapeInstances = memo(function ShapeInstances({
     shape,
     mesh,
-    uniforms,
+    material,
+    depthMaterial,
     filters,
 }: {
     shape: Shape;
     mesh: ShapeMesh;
+    material: MeshStandardMaterial;
+    depthMaterial: MeshDepthMaterial;
     filters?: Filters;
-    uniforms: BuildingUniforms;
 }) {
     const geometry = useMemo(() => {
         const next = createShapeGeometry(shape);
@@ -97,20 +133,8 @@ function ShapeInstances({
         );
         return next;
     }, [shape, mesh]);
-    const material = useMemo(
-        () =>
-            createBuildingMaterial(uniforms, { curved: shape === "cylinder" }),
-        [uniforms, shape],
-    );
-
-    const depthMaterial = useMemo(
-        () => createBuildingDepthMaterial(uniforms),
-        [uniforms],
-    );
 
     useEffect(() => () => geometry.dispose(), [geometry]);
-    useEffect(() => () => material.dispose(), [material]);
-    useEffect(() => () => depthMaterial.dispose(), [depthMaterial]);
 
     const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
         if (!shouldHoverPointer(event.pointerType)) return;
@@ -152,4 +176,4 @@ function ShapeInstances({
             />
         </instancedMesh>
     );
-}
+});

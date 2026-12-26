@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import type { DirectionalLight } from "three";
 import {
     FILL_DIRECTION,
@@ -7,26 +7,46 @@ import {
     SHADOW_NEAR,
     SHADOW_NORMAL_BIAS,
 } from "@/constants/scene";
-import type { Rect } from "@/lib/types";
+import type { Rect, Vec3 } from "@/lib/types";
 import { useSettings } from "@/store/settings";
 import { useTuning } from "@/store/tuning";
 import { sceneColors } from "@/themes";
 import { sunShadowFrame } from "./utils";
 
-export function Lights({ island, height }: { island: Rect; height: number }) {
+const FILL_POSITION: Vec3 = [...FILL_DIRECTION];
+
+export const Lights = memo(function Lights({
+    island,
+    height,
+}: {
+    island: Rect;
+    height: number;
+}) {
     const sun = useRef<DirectionalLight>(null);
     const quality = QUALITY[useSettings((state) => state.quality)];
-    const { hemisphereIntensity, sunIntensity, fillIntensity } = useTuning();
-    const { position, half, far } = sunShadowFrame(island, height);
+    const hemisphereIntensity = useTuning((state) => state.hemisphereIntensity);
+    const sunIntensity = useTuning((state) => state.sunIntensity);
+    const fillIntensity = useTuning((state) => state.fillIntensity);
+    const { position, half, far } = useMemo(
+        () => sunShadowFrame(island, height),
+        [island, height],
+    );
 
-    // A new map size only takes effect once the old shadow map is dropped.
+    // A new map size only takes effect once the old shadow map is dropped, and
+    // disabling shadows or unmounting frees the GPU render target immediately.
     useEffect(() => {
         const shadow = sun.current?.shadow;
         if (!shadow) return;
-        shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
         shadow.map?.dispose();
         shadow.map = null;
-    }, [quality.shadowMapSize]);
+        if (quality.shadows) {
+            shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+        }
+        return () => {
+            shadow.map?.dispose();
+            shadow.map = null;
+        };
+    }, [quality.shadowMapSize, quality.shadows]);
 
     return (
         <>
@@ -55,8 +75,8 @@ export function Lights({ island, height }: { island: Rect; height: number }) {
             <directionalLight
                 color={sceneColors.hemiSky}
                 intensity={fillIntensity}
-                position={[...FILL_DIRECTION]}
+                position={FILL_POSITION}
             />
         </>
     );
-}
+});

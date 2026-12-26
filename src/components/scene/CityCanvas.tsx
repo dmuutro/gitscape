@@ -14,7 +14,6 @@ import { ArrowNavigation } from "./ArrowNavigation";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 import { Districts } from "./Districts";
-import { Effects } from "./Effects";
 import { FirstFrame } from "./FirstFrame";
 import { Fog } from "./Fog";
 import { Island } from "./Island";
@@ -22,6 +21,8 @@ import { Lights } from "./Lights";
 import { Sky } from "./Sky";
 import { Streets } from "./Streets";
 import { cityCameraBounds, islandRect } from "./utils";
+
+const Effects = lazy(() => import("./Effects"));
 
 const DevTools =
     process.env.NODE_ENV === "development"
@@ -32,6 +33,8 @@ const changeQuality = (step: 1 | -1) =>
     useSettings.setState(({ quality }) => ({
         quality: stepQuality(quality, step),
     }));
+const declineQuality = () => changeQuality(-1);
+const inclineQuality = () => changeQuality(1);
 
 // `hidden` keeps the scene mounted behind the fallback so a lost context can
 // come back. `drawn` turns true after the first frame and starts the intro.
@@ -96,8 +99,8 @@ export function CityCanvas({
             {/* Keep sampling: capped quality changes must not stop adaptation. */}
             {!qualityPinned && (
                 <PerformanceMonitor
-                    onDecline={() => changeQuality(-1)}
-                    onIncline={() => changeQuality(1)}
+                    onDecline={declineQuality}
+                    onIncline={inclineQuality}
                 />
             )}
             <Fog radius={radius} />
@@ -120,7 +123,11 @@ export function CityCanvas({
                 play={drawn}
             />
             {!hidden && <ArrowNavigation points={points} visible={shown} />}
-            <Effects />
+            {quality.bloom && (
+                <Suspense fallback={null}>
+                    <Effects />
+                </Suspense>
+            )}
             <FirstFrame onDrawn={onDrawn} />
             <Suspense fallback={null}>
                 <DevTools />

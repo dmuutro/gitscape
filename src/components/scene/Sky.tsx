@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import {
     BackSide,
     BufferAttribute,
@@ -11,7 +11,7 @@ import { SKY_SEGMENTS } from "@/constants/scene";
 import { skyColor } from "./utils";
 
 // A vertex-colored dome that follows the camera, so it never clips or drifts.
-export function Sky({ radius }: { radius: number }) {
+export const Sky = memo(function Sky({ radius }: { radius: number }) {
     const ref = useRef<Mesh>(null);
     const geometry = useMemo(() => {
         const next = new SphereGeometry(1, SKY_SEGMENTS, SKY_SEGMENTS);
@@ -40,4 +40,4 @@ export function Sky({ radius }: { radius: number }) {
             />
         </mesh>
     );
-}
+});

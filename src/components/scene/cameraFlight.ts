@@ -19,10 +19,18 @@ export function flyToView(
         ease: "power3.out",
         onUpdate: () => {
             controls.lerpLookAt(
-                ...from.position.toArray(),
-                ...from.target.toArray(),
-                ...to.position.toArray(),
-                ...to.target.toArray(),
+                from.position.x,
+                from.position.y,
+                from.position.z,
+                from.target.x,
+                from.target.y,
+                from.target.z,
+                to.position.x,
+                to.position.y,
+                to.position.z,
+                to.target.x,
+                to.target.y,
+                to.target.z,
                 progress.t,
                 false,
             );

@@ -41,6 +41,8 @@ export function createBuildingMaterial(
     { curved }: { curved: boolean },
 ): MeshStandardMaterial {
     const material = new MeshStandardMaterial();
+    material.customProgramCacheKey = () =>
+        curved ? "building-curved" : "building-flat";
     material.defines = {
         GROUP_FORKS: GROUP_CODES.forks.toFixed(1),
         GROUP_ARCHIVED: GROUP_CODES.archived.toFixed(1),
@@ -81,6 +83,7 @@ export function createBuildingDepthMaterial(
     uniforms: BuildingUniforms,
 ): MeshDepthMaterial {
     const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+    material.customProgramCacheKey = () => "building-depth";
     material.defines = {
         GROUP_FORKS: GROUP_CODES.forks.toFixed(1),
         GROUP_ARCHIVED: GROUP_CODES.archived.toFixed(1),

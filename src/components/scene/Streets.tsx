@@ -1,10 +1,14 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 import { ROAD_Y } from "@/constants/scene";
 import { sceneColors } from "@/themes";
 import { groundQuads, unpackRects } from "./utils";
 
-export function Streets({ streets }: { streets: Float32Array }) {
+export const Streets = memo(function Streets({
+    streets,
+}: {
+    streets: Float32Array;
+}) {
     const geometry = useMemo(() => {
         const next = new BufferGeometry();
         next.setAttribute(
@@ -26,4 +30,4 @@ export function Streets({ streets }: { streets: Float32Array }) {
             />
         </mesh>
     );
-}
+});

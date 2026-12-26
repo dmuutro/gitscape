@@ -1,6 +1,13 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+    lazy,
+    Suspense,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 import { CityFallback } from "@/components/ui/CityFallback";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
@@ -72,6 +79,8 @@ export default function CityScene({
         [shown],
     );
 
+    const onDrawn = useCallback(() => setDrawn(true), []);
+
     return (
         <>
             {supported && layout && (
@@ -83,7 +92,7 @@ export default function CityScene({
                     filters={filters}
                     hidden={fallback}
                     drawn={drawn}
-                    onDrawn={() => setDrawn(true)}
+                    onDrawn={onDrawn}
                 />
             )}
             <div
