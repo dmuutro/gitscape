@@ -1,10 +1,17 @@
 import { ImageResponse } from "next/og";
+import {
+    ICON_PADDING,
+    ICON_RADIUS,
+    ICON_SIZE,
+    LOGO_BAR_GAP,
+    LOGO_BAR_WIDTH,
+    LOGO_BARS,
+    LOGO_WINDOW,
+} from "@/constants/brand";
 import { ogColors as colors } from "@/themes/og";
 
-export const size = { width: 32, height: 32 };
+export const size = { width: ICON_SIZE, height: ICON_SIZE };
 export const contentType = "image/png";
-
-const BAR_HEIGHTS = [8, 14, 22];
 
 // DESIGN › Logo: three rising bars with a lit window on the tallest.
 export default function Icon() {
@@ -15,30 +22,30 @@ export default function Icon() {
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "center",
-                gap: 2,
-                paddingBottom: 5,
-                borderRadius: 7,
+                gap: LOGO_BAR_GAP,
+                paddingBottom: ICON_PADDING,
+                borderRadius: ICON_RADIUS,
                 background: colors.bg,
             }}
         >
-            {BAR_HEIGHTS.map((height, index) => (
+            {LOGO_BARS.map((bar, index) => (
                 <div
-                    key={height}
+                    key={bar.x}
                     style={{
                         display: "flex",
                         justifyContent: "center",
-                        width: 6,
-                        height,
-                        paddingTop: 3,
+                        width: LOGO_BAR_WIDTH,
+                        height: bar.height,
+                        paddingTop: LOGO_WINDOW.offsetTop,
                         background: colors.text,
                     }}
                 >
-                    {index === BAR_HEIGHTS.length - 1 && (
+                    {index === LOGO_BARS.length - 1 && (
                         <div
                             style={{
-                                width: 4,
-                                height: 4,
-                                borderRadius: 2,
+                                width: LOGO_WINDOW.size,
+                                height: LOGO_WINDOW.size,
+                                borderRadius: LOGO_WINDOW.size / 2,
                                 background: colors.accent,
                             }}
                         />
