@@ -21,15 +21,17 @@ export const POSTCARD_FORMATS = {
 
 // Framed 3/4 overview camera angles (radians) and sphere-fit breathing room.
 export const POSTCARD_AZIMUTH = Math.PI / 4;
-export const POSTCARD_POLAR = Math.PI / 3;
+// Any lower and slivers of horizon cut into the top corners in landscape.
+export const POSTCARD_POLAR = (52 * Math.PI) / 180;
 export const POSTCARD_FIT_PADDING = 1.12;
 export const POSTCARD_MULTISAMPLING = 4;
 
-// Subtle miniature tilt-shift blur for postcard mode.
+// Subtle miniature tilt-shift blur for postcard mode. Measured from the image
+// center (1 = edge): sharp up to `focusArea - feather`, so the city stays crisp.
 export const POSTCARD_TILT_SHIFT = {
     offset: 0,
     rotation: 0,
-    focusArea: 0.45,
+    focusArea: 0.95,
     feather: 0.35,
     resolutionScale: 0.5,
 } as const;

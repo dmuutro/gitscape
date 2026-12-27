@@ -23,7 +23,11 @@ import {
     type WebGLRenderer,
     WebGLRenderTarget,
 } from "three";
-import { BLOOM_SMOOTHING, DISTRICT_BILLBOARD_NAME } from "@/constants/scene";
+import {
+    BLOOM_SMOOTHING,
+    DISTRICT_BILLBOARD_NAME,
+    SKY_NAME,
+} from "@/constants/scene";
 import {
     POSTCARD_FORMATS,
     POSTCARD_MULTISAMPLING,
@@ -177,6 +181,8 @@ export async function capturePostcard({
 
     const savedUniforms = collectBuildingUniforms(scene);
     const savedBillboards = orientDistrictBillboards(scene, camera);
+    const sky = scene.getObjectByName(SKY_NAME);
+    const prevSkyPosition = sky?.position.clone();
 
     const { bloomIntensity, bloomThreshold, fogNear, fogFar } =
         useTuning.getState();
@@ -246,6 +252,9 @@ export async function capturePostcard({
             fog.far = reach * fogFar;
         }
 
+        // The dome follows the live camera; center it on the postcard one.
+        sky?.position.copy(camera.position);
+
         gl.setPixelRatio(1);
         composer.setSize(width, height, false);
         composer.render(0);
@@ -271,6 +280,7 @@ export async function capturePostcard({
             fog.near = prevFogNear;
             fog.far = prevFogFar;
         }
+        if (prevSkyPosition) sky?.position.copy(prevSkyPosition);
         for (const { inner, quaternion } of savedBillboards) {
             inner.quaternion.copy(quaternion);
             inner.updateMatrixWorld(true);

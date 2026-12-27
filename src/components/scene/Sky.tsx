@@ -7,7 +7,7 @@ import {
     type Mesh,
     SphereGeometry,
 } from "three";
-import { SKY_SEGMENTS } from "@/constants/scene";
+import { SKY_NAME, SKY_SEGMENTS } from "@/constants/scene";
 import { skyColor } from "./utils";
 
 // A vertex-colored dome that follows the camera, so it never clips or drifts.
@@ -31,7 +31,13 @@ export const Sky = memo(function Sky({ radius }: { radius: number }) {
     });
 
     return (
-        <mesh ref={ref} geometry={geometry} scale={radius} renderOrder={-1}>
+        <mesh
+            ref={ref}
+            name={SKY_NAME}
+            geometry={geometry}
+            scale={radius}
+            renderOrder={-1}
+        >
             <meshBasicMaterial
                 vertexColors
                 side={BackSide}

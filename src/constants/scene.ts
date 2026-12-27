@@ -62,6 +62,7 @@ export const SHADOW_NORMAL_BIAS = 0.04;
 export const CAMERA_FOV = 45;
 // Multiples of the city's framing radius.
 export const CAMERA_FAR = 12;
+export const SKY_NAME = "sky";
 export const SKY_RADIUS = 0.9 * CAMERA_FAR;
 export const FOG_NEAR = 1.5;
 export const FOG_FAR = 5;

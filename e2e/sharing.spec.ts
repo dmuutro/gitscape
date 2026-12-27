@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("restores selection on back and forward", async ({ page }) => {
@@ -206,4 +207,37 @@ test("exports landscape and portrait postcards from the city menu", async ({
         expect(bytes.readUInt32BE(16)).toBe(format.width);
         expect(bytes.readUInt32BE(20)).toBe(format.height);
     }
+});
+
+test("the postcard doesn't depend on the live camera", async ({ page }) => {
+    await page.goto("/u/torvalds?test=1");
+    const canvas = page.getByRole("main").locator("canvas");
+    await expect(canvas).toBeVisible();
+    await expect(page.locator(".animate-cloud-rise")).toHaveCount(0);
+
+    const menu = page.getByRole("button", { name: "City options" });
+    const landscape = page.getByRole("menuitem", { name: /Landscape/ });
+    const exportPostcard = async () => {
+        if (!(await landscape.isVisible())) await menu.click();
+        const [download] = await Promise.all([
+            page.waitForEvent("download"),
+            landscape.click(),
+        ]);
+        return readFile(await download.path());
+    };
+
+    const before = await exportPostcard();
+    await page.keyboard.press("Escape");
+    await expect(landscape).toBeHidden();
+    const view = await canvas.screenshot();
+    await page.mouse.move(640, 300);
+    await page.mouse.down();
+    await page.mouse.move(900, 200, { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, 1000);
+    await expect
+        .poll(async () => (await canvas.screenshot()).equals(view))
+        .toBe(false);
+
+    expect((await exportPostcard()).equals(before)).toBe(true);
 });
