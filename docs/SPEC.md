@@ -2,13 +2,12 @@
 
 Type a GitHub username and fly into a 3D city built from their repos.
 
-| Doc                               | Answers                                          |
-| --------------------------------- | ------------------------------------------------ |
-| SPEC (this)                       | What we build and why                            |
-| [DESIGN](./DESIGN.md)             | How it looks and moves                           |
-| [STACK](./STACK.md)               | Which tools we use                               |
-| [ARCHITECTURE](./ARCHITECTURE.md) | How it works inside                              |
-| [ROADMAP](./ROADMAP.md)           | In what order we build it (tasks live in Linear) |
+| Doc                               | Answers                |
+| --------------------------------- | ---------------------- |
+| SPEC (this)                       | What we build and why  |
+| [DESIGN](./DESIGN.md)             | How it looks and moves |
+| [STACK](./STACK.md)               | Which tools we use     |
+| [ARCHITECTURE](./ARCHITECTURE.md) | How it works inside    |
 
 ## Goals
 
@@ -19,7 +18,7 @@ Type a GitHub username and fly into a 3D city built from their repos.
 
 ## User Flow
 
-1. **Landing:** a slowly rotating demo city (`torvalds`) and one input: "Enter a GitHub username".
+1. **Landing:** a demo city (`torvalds`) and one input: "Enter a GitHub username".
 2. **Loading:** the camera rises into clouds while data loads.
 3. **Reveal:** buildings rise in a quick wave and the camera flies in.
 4. **Explore:** orbit, pan, zoom. Hover a building for a tooltip; click or tap it to fly there and open the repo panel.
@@ -125,6 +124,5 @@ Checked top to bottom; the first match wins. Percentiles are computed over all n
 
 ## Project
 
-- Hosted at `gitscape.vercel.app`; buy a domain later if it takes off.
-- Public repo, MIT license.
-- No time estimates.
+- Hosted at [gitscape-brown.vercel.app](https://gitscape-brown.vercel.app).
+- MIT license.

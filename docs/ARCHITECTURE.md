@@ -13,7 +13,7 @@ GET /u/<login> ────────────────► page.tsx (ser
                                      └─ on miss: GraphQL ─────────────► GitHub
 ◄──────── HTML + CityData ─────────┘
 <CityScene>
-  ├─ worker: buildLayout(data, seed) → CityLayout
+  ├─ worker: buildLayout(data) → CityLayout
   └─ <Canvas> renders it
 
 GET /api/city/<login> ─────────► getCityData → JSON
@@ -34,6 +34,7 @@ src/
   components/
     scene/                    everything inside <Canvas>
     ui/                       DOM overlay
+    og/                       link preview card
   lib/
     env.ts                    Zod-validated env vars
     github/                   queries, Zod schemas, normalize
@@ -166,7 +167,7 @@ Expected `FetchError` failures are caught by the server page and passed as a saf
 
 ### Boot
 
-1. `<CityScene>` (dynamic import, `ssr: false`) puts `CityData` in the store.
+1. `<CityScene>` (dynamic import, `ssr: false`) gets `CityData` as a prop.
 2. The worker builds `CityLayout`, seeded with a hash of the username.
 3. Instance data uploads to the GPU once.
 4. Reveal + intro camera play. Input enables when the reveal ends (= "interactive").
@@ -177,12 +178,20 @@ One repository list stays mounted while layout loads and if the worker fails to 
 
 ### Store (Zustand)
 
-| Slice       | Holds                                                  |
-| ----------- | ------------------------------------------------------ |
-| `city`      | data, layout, status                                   |
-| `selection` | hovered and selected repo index                        |
-| `settings`  | theme, quality, reducedMotion, showForks, showArchived |
-- `settings` persists to `localStorage`.
+One small store per concern, in `store/`:
+
+| Store       | Holds                                                 |
+| ----------- | ----------------------------------------------------- |
+| `selection` | hovered, focused, selected and force-shown repo index |
+| `settings`  | quality, pinned quality, showForks, showArchived      |
+| `intro`     | whether the city is interactive yet                   |
+| `loading`   | current loading step                                  |
+| `postcard`  | exporter and the format being exported                |
+| `tuning`    | light, fog and bloom values, adjustable in dev        |
+
+- City data and layout are not in a store: `<CityScene>` passes them down as props.
+- `settings` persists the filters and pinned quality to `localStorage`.
+- Reduced motion is read from the media query, not stored.
 - `?repo=<name>` is parsed with Zod on load, resolved to a repo index, and written back with `history.replaceState`.
 - No per-frame React state; per-frame values go to uniforms via `getState()`.
 
@@ -203,8 +212,6 @@ current URL with success or clipboard-failure feedback.
 5. Forks and archived repos go in an outer ring around the city.
 
 All repos in `CityData` are always laid out; filters only hide instances. Toggling a filter never moves another building.
-
-`CityLayout` below is the target. Fields are added by the features that need them, not upfront.
 
 ```ts
 type Shape =
@@ -228,7 +235,7 @@ type CityLayout = {
     >;
     instanceOf: Int32Array; // repo → (shape << 16 | instance)
     districts: { language: string; bounds: Rect; labelPos: Vec3 }[];
-    streets: Float32Array; // merged road geometry
+    streets: Float32Array; // 4 per road segment: minX, minZ, maxX, maxZ
     bounds: Rect;
 };
 ```
@@ -240,16 +247,18 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 ```
 <Canvas>
   <PerformanceMonitor/>   sets quality
-  <Sky/>                  gradient shader
-  <Lights/>               hemisphere + directional with shadows
+  <Fog/>
+  <Sky/>                  vertex-colored gradient dome
+  <Lights/>               hemisphere, sun with shadows, fill
   <Island/>               slab + cliffs
   <Districts/> <Streets/> merged geometry + labels
-  <Buildings/>            one InstancedMesh per shape (7 draw calls)
-  <Interaction/>          raycast hover / click
+  <Buildings/>            one InstancedMesh per shape, hover / click
   <CameraRig/>            CameraControls + GSAP
-  <Effects/>              subtle bloom, tilt-shift (postcard)
+  <ArrowNavigation/>      arrow keys step through buildings
+  <PostcardCapture/>      offscreen postcard render
+  <Effects/>              subtle bloom (high quality only)
+  <FirstFrame/>           starts the intro after the first frame
 </Canvas>
-<Overlay/>                DOM UI
 ```
 
 **Buildings:** `MeshStandardMaterial` + `onBeforeCompile`. The shader handles reveal (`uReveal` + per-instance delay), windows, freshness, grey for archived (including forks, via an independent attribute), hover/select tint, dimming and hidden groups (`uShowForks`, `uShowArchived`, plus a per-instance "force show" for a shared hidden repo).
@@ -263,7 +272,6 @@ Typed arrays are transferred from the worker without copying. Hover and selectio
 | Intro, fly-to                | GSAP on the camera                   |
 | Reveal                       | GSAP on `uReveal`                    |
 | Hover / select tint, dimming | GSAP on uniforms                     |
-| Theme change                 | GSAP on scene colors / uniforms      |
 | Camera damping               | CameraControls (its own update loop) |
 | DOM UI                       | Motion                               |
 | UI hover colors              | CSS transitions (`fast`, `ease`)     |
@@ -287,10 +295,10 @@ Phones start at medium; `PerformanceMonitor` moves up or down and keeps sampling
 
 - A theme is two files in `themes/`. Token names and values: [DESIGN](./DESIGN.md).
     - `<id>.css`: UI tokens as `--ui-*` CSS variables under `[data-theme="<id>"]`, imported in `app/globals.css`.
-    - `<id>.ts`: `{ id, scene }`, registered in `themes/index.ts`.
+    - `<id>.ts`: `{ id, ui, scene }`, registered in `themes/index.ts`.
 - Tailwind 4 `@theme inline` and shadcn reference only the `--ui-*` variables.
-- Scene components read `theme.scene` from the store for lights, fog and uniforms.
-- Adding a theme = two new files, one registry line and one CSS import.
+- Scene components import `sceneColors`, the default theme's scene tokens, from `themes/`.
+- There is one theme and no runtime switching. A new one needs two files, a registry line, a CSS import and a new `defaultThemeId`.
 
 ## Sharing
 
