@@ -15,6 +15,7 @@ import type { Filters } from "@/lib/visibility";
 import { useIntro } from "@/store/intro";
 import { useSelection } from "@/store/selection";
 import { sceneColors } from "@/themes";
+import { Beacon } from "./Beacon";
 import {
     createBuildingDepthMaterial,
     createBuildingMaterial,
@@ -24,6 +25,7 @@ import {
     syncBuildingUniforms,
 } from "./buildingUniforms";
 import { createShapeGeometry } from "./shapes";
+import type { BeaconSpot } from "./types";
 import { visibleRepo } from "./utils";
 
 // `filters` replaces the saved filters when given (the landing demo).
@@ -32,10 +34,12 @@ export const Buildings = memo(function Buildings({
     meshes,
     filters,
     reveal,
+    beacon,
 }: {
     meshes: CityLayout["meshes"];
     filters?: Filters;
     reveal: { value: number };
+    beacon: BeaconSpot | null;
 }) {
     const canvas = useThree((state) => state.gl.domElement);
     const uniforms = useMemo(
@@ -86,19 +90,26 @@ export const Buildings = memo(function Buildings({
         };
     }, [canvas]);
 
-    return SHAPES.map((shape) =>
-        meshes[shape].count > 0 ? (
-            <ShapeInstances
-                key={shape}
-                shape={shape}
-                mesh={meshes[shape]}
-                material={
-                    shape === "cylinder" ? materials.curved : materials.flat
-                }
-                depthMaterial={materials.depth}
-                filters={filters}
-            />
-        ) : null,
+    return (
+        <>
+            {SHAPES.map((shape) =>
+                meshes[shape].count > 0 ? (
+                    <ShapeInstances
+                        key={shape}
+                        shape={shape}
+                        mesh={meshes[shape]}
+                        material={
+                            shape === "cylinder"
+                                ? materials.curved
+                                : materials.flat
+                        }
+                        depthMaterial={materials.depth}
+                        filters={filters}
+                    />
+                ) : null,
+            )}
+            {beacon && <Beacon spot={beacon} uniforms={uniforms} />}
+        </>
     );
 });
 

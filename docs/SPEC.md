@@ -43,7 +43,7 @@ Type a GitHub username and fly into a 3D city built from their repos.
 | Repo                            | Building                                                                   |
 | Commits                         | Height: log scale, 1–40 floors                                             |
 | Disk size                       | Footprint: sqrt scale, 1–3 lot units                                       |
-| Stars                           | Lit windows; the #1 repo gets a beacon                                     |
+| Stars                           | Lit windows; the #1 repo gets a beacon if it has any stars                 |
 | Last push                       | Freshness: ≤ 90 days = full color, ≥ 2 years = fully faded, linear between |
 | Archived (incl. archived forks) | Grey color (shape unchanged)                                               |
 

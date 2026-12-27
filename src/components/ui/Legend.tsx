@@ -40,7 +40,7 @@ const MAPPING = [
     },
     {
         data: "Stars",
-        city: "Lit windows",
+        city: "Lit windows; the top repo gets a beacon",
         icon: icon(
             <>
                 <path d="M5 2h10v16H5z" />

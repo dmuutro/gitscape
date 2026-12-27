@@ -29,7 +29,7 @@ import type { BuildingUniforms } from "./types";
 
 // Shared by the main and shadow materials, so buildings and their shadows
 // rise together.
-const REVEAL_DEFINES = {
+export const REVEAL_DEFINES = {
     REVEAL_MS: REVEAL_MS.toFixed(1),
     REVEAL_STAGGER_MS: REVEAL_STAGGER_MS.toFixed(1),
     REVEAL_RISE_MS: REVEAL_RISE_MS.toFixed(1),

@@ -21,7 +21,7 @@ export const OUTER_RING_GAP = 3;
 
 export const DISTRICT_WEIGHT_PADDING = 1;
 // District labels float this far above the district's tallest building.
-export const DISTRICT_LABEL_GAP = 2;
+export const DISTRICT_LABEL_GAP = 4;
 
 // Order is the shape index packed into `CityLayout.instanceOf`.
 export const SHAPES = [

@@ -10,14 +10,15 @@ Type a GitHub username and get a 3D city built from their public repos.
 
 Each building is a repo.
 
-| In the city   | On GitHub        |
-| ------------- | ---------------- |
-| District      | Main language    |
-| Height        | Commits          |
-| Footprint     | Repo size        |
-| Lit windows   | Stars            |
-| Faded color   | No recent pushes |
-| Grey building | Archived         |
+| In the city   | On GitHub         |
+| ------------- | ----------------- |
+| District      | Main language     |
+| Height        | Commits           |
+| Footprint     | Repo size         |
+| Lit windows   | Stars             |
+| Rooftop light | Most-starred repo |
+| Faded color   | No recent pushes  |
+| Grey building | Archived          |
 
 Forks and archived repos are hidden by default. You can turn them on in the `⋯` menu.
 

@@ -1,5 +1,10 @@
 import { Color, MathUtils, Shape } from "three";
-import { ATTRS_SIZE, GROUP_CODES, GROUP_OFFSET } from "@/constants/layout";
+import {
+    ATTRS_SIZE,
+    GROUP_CODES,
+    GROUP_OFFSET,
+    REVEAL_ORDER_OFFSET,
+} from "@/constants/layout";
 import {
     CAMERA_FOV,
     DISTRICT_TINT,
@@ -11,6 +16,7 @@ import {
     SKY_TOP_HEIGHT,
     SUN_DIRECTION,
 } from "@/constants/scene";
+import { repoInstance, repoMatrix } from "@/lib/layout/instances";
 import { languageColor } from "@/lib/mapping/utils";
 import type {
     CityData,
@@ -25,6 +31,7 @@ import { type Filters, isGroupShown } from "@/lib/visibility";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import { sceneColors } from "@/themes";
+import type { BeaconSpot } from "./types";
 
 export function cityCameraBounds({ bounds, meshes }: CityLayout): {
     center: Vec3;
@@ -45,6 +52,22 @@ export function cityCameraBounds({ bounds, meshes }: CityLayout): {
             (bounds.minZ + bounds.maxZ) / 2,
         ],
         radius: Math.hypot(width, height, depth) / 2,
+    };
+}
+
+// The roof of the #1 repo (`repos` is already ranked), or null when nobody has
+// starred anything.
+export function beaconSpot(
+    repos: CityData["repos"],
+    layout: Pick<CityLayout, "instanceOf" | "meshes">,
+): BeaconSpot | null {
+    if (!repos[0]?.stars) return null;
+    const { mesh, instance } = repoInstance(layout, 0);
+    const matrix = repoMatrix(layout, 0);
+    return {
+        repo: 0,
+        roof: [matrix[12], matrix[13] + matrix[5], matrix[14]],
+        reveal: mesh.attrs[instance * ATTRS_SIZE + REVEAL_ORDER_OFFSET],
     };
 }
 

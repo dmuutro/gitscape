@@ -28,6 +28,19 @@ export const UNLIT_WINDOW_SHADE = 0.55;
 export const FADED_COLOR_KEEP = 0.25;
 export const FADED_SHADE = 0.6;
 
+// Rooftop light on the top repo, in world units. The lamp's top stays below
+// the district label (DISTRICT_LABEL_GAP).
+export const BEACON_MAST_HEIGHT = 0.9;
+export const BEACON_MAST_RADIUS = 0.07;
+export const BEACON_LAMP_RADIUS = 0.35;
+export const BEACON_HALO_RADIUS = 2.2;
+// Smallest radius per unit of camera distance, so big cities seen from afar
+// still show it.
+export const BEACON_LAMP_MIN_SIZE = 0.005;
+export const BEACON_HALO_MIN_SIZE = 0.026;
+export const BEACON_HALO_OPACITY = 0.7;
+export const BEACON_GLOW = 2.5;
+
 export const ISLAND_DEPTH = 6;
 export const ISLAND_CORNER_RADIUS = 6;
 // Ground layers sit just above the island top; polygon offset keeps them

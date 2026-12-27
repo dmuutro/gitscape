@@ -113,6 +113,7 @@ Language colors: GitHub's linguist colors, desaturated 20% and darkened 10%.
 - Island size = layout bounds + margin.
 - Orbit is limited: never below the island, never too far out.
 - Districts are tinted ground patches with a floating label.
+- Beacon: a steady lamp on a short mast with a soft halo, on the roof of the #1 repo. It rises, dims and hides with its building.
 - Loading: the camera rises into clouds with step labels ("Surveying land… Raising towers…").
 
 ## Motion

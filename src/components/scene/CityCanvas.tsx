@@ -22,7 +22,7 @@ import { Lights } from "./Lights";
 import { PostcardCapture } from "./PostcardCapture";
 import { Sky } from "./Sky";
 import { Streets } from "./Streets";
-import { cityCameraBounds, islandRect } from "./utils";
+import { beaconSpot, cityCameraBounds, islandRect } from "./utils";
 
 const Effects = lazy(() => import("./Effects"));
 
@@ -65,6 +65,10 @@ export function CityCanvas({
     );
     const island = useMemo(() => islandRect(layout.bounds), [layout]);
     const points = useMemo(() => repoPositions(layout), [layout]);
+    const beacon = useMemo(
+        () => beaconSpot(data.repos, layout),
+        [data.repos, layout],
+    );
     // Reveal progress, 0 → 1 (tweened by the intro); a fresh one per layout.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `layout` only resets it.
     const reveal = useMemo(() => ({ value: isTestMode() ? 1 : 0 }), [layout]);
@@ -115,6 +119,7 @@ export function CityCanvas({
                 meshes={layout.meshes}
                 filters={filters}
                 reveal={reveal}
+                beacon={beacon && shown[beacon.repo] ? beacon : null}
             />
             <CameraRig
                 layout={layout}
