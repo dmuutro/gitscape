@@ -116,13 +116,13 @@ type CityData = {
 
 1. Validate the username (Zod), else `notFound()`.
 2. **List per group:** three queries on owned repos, ordered by stars, light fields only, run in parallel:
-   - sources: `isFork: false, isArchived: false`
-   - forks: `isFork: true` (archived forks included)
-   - archived: `isFork: false, isArchived: true`
+    - sources: `isFork: false, isArchived: false`
+    - forks: `isFork: true` (archived forks included)
+    - archived: `isFork: false, isArchived: true`
 
-   Each pages (100 per page) until its cap is reached. While the last fetched repo ties on stars with the cap-th repo, fetch more, at most 2 extra pages; when the cap falls on a page boundary this always costs one extra page. `totalCount` of each query is the group total.
+    Each pages (100 per page) until its cap is reached. While the last fetched repo ties on stars with the cap-th repo, fetch more, at most 2 extra pages; when the cap falls on a page boundary this always costs one extra page. `totalCount` of each query is the group total.
 
-   The first query also asks for `repositoryOwner(login:) { __typename }`: `user` is `null` with a `NOT_FOUND` error both for organizations and for unknown logins, and `__typename` (`Organization` or `null`) tells them apart.
+    The first query also asks for `repositoryOwner(login:) { __typename }`: `user` is `null` with a `NOT_FOUND` error both for organizations and for unknown logins, and `__typename` (`Organization` or `null`) tells them apart.
 3. **Rank and cap** locally with the full SPEC tie-break.
 4. **Commits:** for the selected repos only (≤ 500), fetch `history.totalCount` via `nodes(ids:)`, 25 per request, in parallel. Counting history is slow on big repos: 100 per request took up to 9 s, close to GitHub's 10 s limit. `defaultBranchRef: null` means an empty repo (0 commits).
 5. Parse with Zod, normalize, return.
@@ -286,8 +286,8 @@ Phones start at medium; `PerformanceMonitor` moves up or down and keeps sampling
 ## Theming
 
 - A theme is two files in `themes/`. Token names and values: [DESIGN](./DESIGN.md).
-  - `<id>.css`: UI tokens as `--ui-*` CSS variables under `[data-theme="<id>"]`, imported in `app/globals.css`.
-  - `<id>.ts`: `{ id, scene }`, registered in `themes/index.ts`.
+    - `<id>.css`: UI tokens as `--ui-*` CSS variables under `[data-theme="<id>"]`, imported in `app/globals.css`.
+    - `<id>.ts`: `{ id, scene }`, registered in `themes/index.ts`.
 - Tailwind 4 `@theme inline` and shadcn reference only the `--ui-*` variables.
 - Scene components read `theme.scene` from the store for lights, fog and uniforms.
 - Adding a theme = two new files, one registry line and one CSS import.

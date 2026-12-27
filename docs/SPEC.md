@@ -30,9 +30,9 @@ Type a GitHub username and fly into a 3D city built from their repos.
 - **Repos:** public repos the user **owns**. No org repos, no repos they only contributed to.
 - **Commits:** total commits on the default branch, by **all** authors.
 - **Groups:** every repo is in exactly one.
-  - **Source:** not a fork, not archived.
-  - **Fork:** any fork, archived or not.
-  - **Archived:** archived, not a fork.
+    - **Source:** not a fork, not archived.
+    - **Fork:** any fork, archived or not.
+    - **Archived:** archived, not a fork.
 - **Empty repo** (no default branch or 0 commits): a foundation slab, unless it's a fork (forks are always houses).
 - **Snapshot date:** all time-based values (freshness) are relative to `fetchedAt`, not the viewer's clock, so the same data always renders the same city.
 

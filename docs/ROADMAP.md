@@ -1,6 +1,7 @@
 # Gitscape: Roadmap
 
 Order and checkpoints only. Tasks live in Linear (one milestone per step). No time estimates.
+
 1. **Working slice** (fixture data only): fixture → layout → boxes → orbit → select → repo panel. Includes keyboard access, reduced motion, WebGL fallback, one Playwright smoke test, and measuring FPS on the reference phone.
    _In parallel:_ spike the GitHub queries against real accounts: latency, rate-limit cost, edge cases (empty repos, archived forks, star ties at a cap, 300+ repos, orgs).
    **Done:** the demo city is selectable by mouse, touch and keyboard, and phone FPS is known.

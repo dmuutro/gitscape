@@ -12,6 +12,7 @@ Run `check`, `typecheck` and `test` before finishing.
 ## Git
 
 Branches, by how many tasks they cover:
+
 - One task: `<task-id>/<short-title>`, e.g. `gs-12/district-layout`
 - Two tasks: `<id1>-<id2>/<shared-title>`, e.g. `gs-12-13/layout-and-streets`
 - More: `<type>/<shared-title>`, e.g. `feat/city-lighting`

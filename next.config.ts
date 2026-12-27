@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     turbopack: { rules: { "*.glsl": { type: "raw" } } },
     partialPrefetching: true,
     experimental: {
+        agentUpgrade: false,
         optimizePackageImports: [
             "@base-ui/react",
             "@react-three/drei",
@@ -13,7 +14,8 @@ const nextConfig: NextConfig = {
             "three",
         ],
     },
-    // Our AGENTS.md is hand-written; don't let `next dev` inject its block.
+    // Our AGENTS.md is hand-written; don't let `next dev` inject its blocks
+    // (`agentUpgrade` above does the same).
     agentRules: false,
 };
 

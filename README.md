@@ -27,6 +27,7 @@ Gitscape includes **public repositories owned by the user** (no organization rep
 | Archived (incl. archived forks)       | **Grey material** — shape stays unchanged                                                                               |
 
 **Building shapes** are matched top to bottom (percentiles computed over all non-fork repos so toggling filters never changes a shape):
+
 - **House** — fork
 - **Foundation** — empty repo (no default branch or 0 commits)
 - **Glass tower** — top 10% by stars, with `≥ 10` stars
@@ -51,7 +52,7 @@ For full details, see the docs in [`docs/`](./docs):
 
 ## Local Development
 
-**Requirements:** Node 24 LTS (see `.nvmrc`) and `pnpm` (Corepack-pinned via `package.json`).
+**Requirements:** Node 26 LTS (see `.nvmrc`) and `pnpm` (Corepack-pinned via `package.json`).
 
 ```bash
 pnpm install
@@ -60,6 +61,7 @@ pnpm install
 ### Fixture mode (default for `pnpm dev`)
 
 `.env.development` sets `USE_FIXTURES=1`, so you can run the app immediately with no GitHub token or Redis credentials. In fixture mode:
+
 - GitHub queries are served from `tests/fixtures/github/` (`torvalds`, `gaearon`, `sindresorhus`).
 - Caching uses an in-memory map, and rate limiting is disabled.
 - `NEXT_PUBLIC_SITE_URL` defaults to `http://localhost:3000`.
