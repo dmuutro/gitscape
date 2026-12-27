@@ -25,15 +25,18 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         await expect(
             page.getByRole("link", { name: "gitscape" }),
         ).toBeVisible();
+        // The loading and city pages each mount a top bar and hand the morph
+        // over, so animations can pause briefly before it has settled.
         await expect
             .poll(() =>
-                topBarSearch(page).evaluate((el) => el.getAnimations().length),
+                topBarSearch(page).evaluate((el) => {
+                    const { y, height } = el.getBoundingClientRect();
+                    return { y, height, moving: el.getAnimations().length > 0 };
+                }),
             )
-            .toBe(0);
+            .toEqual({ y: 16, height: 44, moving: false });
 
         const settled = await topBarSearch(page).boundingBox();
-        expect(settled?.y).toBe(16);
-        expect(settled?.height).toBe(44);
         expect(settled?.width).toBeLessThan(landing?.width ?? 0);
     });
 }
